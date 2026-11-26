@@ -62,6 +62,8 @@ WEB = f"https://github.com/{REPO}"
 SRS = RUSTINFER / "docs/SRS-RI-v0.1.md"
 SNAPSHOT = SITE / "data" / "progress-snapshot.json"
 EPIC = 1
+# The Release 2 epic (2026-11-26): its checklist gates R2 as Epic #1's gated R1.
+EPIC_R2 = 255
 SEQUENCE = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]  # the Release 1 issues, the Epic's order
 REQ_ID = re.compile(r"\bRI-[A-Z]+-\d{3}\b")
 # One Epic checklist line: `- [ ] #5 Target ... (RI-TGT-001 to -004; RI-RV-001, -002)`.
@@ -307,6 +309,8 @@ def _live_state():
         epic = next((i for i in issues if i["number"] == EPIC), {})
         assigned = checklist_requirements(epic.get("body"))
         checklist = epic_checklist(epic.get("body"))
+        epic_r2 = next((i for i in issues if i["number"] == EPIC_R2), {})
+        checklist_r2 = [dict(x, release="R2") for x in epic_checklist(epic_r2.get("body"))]
         try:
             previous = json.loads(SNAPSHOT.read_text(encoding="utf-8")).get("pull_tags", {})
         except (OSError, ValueError):
@@ -343,6 +347,7 @@ def _live_state():
                  for r in runs],
         "branches": sorted(b["name"] for b in branches),
         "epic_checklist": checklist,
+        "epic_checklist_r2": checklist_r2,
         "pull_tags": tags_of_pulls,
     }
 
@@ -454,11 +459,19 @@ def state_counts(states, release=None):
 
 
 R1_DATA = SITE / "data" / "r1-progress.json"
+R2_DATA = SITE / "data" / "r2-progress.json"
+# Each release's epic and the tracker-state key of its checklist.
+RELEASE_EPICS = {"R1": (EPIC, "epic_checklist"), "R2": (EPIC_R2, "epic_checklist_r2")}
 
 
 def r1_progress(states, state, source):
-    """The Release 1 headline the Progress page draws above the site-wide pie,
-    written to data/r1-progress.json by gen_srs.py:
+    """The Release 1 headline (`release_progress` for R1)."""
+    return release_progress(states, state, source, "R1")
+
+
+def release_progress(states, state, source, release):
+    """A release's headline the Progress page draws above the site-wide pie,
+    written to data/r1-progress.json and data/r2-progress.json by gen_srs.py:
 
     * `requirements`: the R1 requirements (first release R1) by the state
       `requirement_states` derives, the same numbers as the requirements page;
@@ -470,18 +483,19 @@ def r1_progress(states, state, source):
       pull request (any base: the stacked ones reach main through it), with
       the pull requests; None when the heads could
       not be read (no `gh`, or a snapshot from before they were recorded)."""
-    c = state_counts(states, "R1")
+    c = state_counts(states, release)
     issues = {i["number"]: i for i in state["issues"]}
     epic = None
-    if state.get("epic_checklist"):
-        gate = [x for x in state["epic_checklist"] if x["release"] == "R1"]
+    epic_number, checklist_key = RELEASE_EPICS[release]
+    if state.get(checklist_key):
+        gate = [x for x in state[checklist_key] if x["release"] == release]
         closed = [x["number"] for x in gate if issues.get(x["number"], {}).get("state") == "closed"]
-        epic = {"total": len(gate), "closed": len(closed), "closed_issues": closed,
+        epic = {"number": epic_number, "total": len(gate), "closed": len(closed), "closed_issues": closed,
                 "open_issues": [x["number"] for x in gate if x["number"] not in closed]}
     open_pulls = None
     if "pull_tags" in state:
         not_on_main = {rid for rid, v in states.items()
-                       if v["tag"] == "R1" and v["state"] in (PLANNED, RESERVED_ONLY)}
+                       if v["tag"] == release and v["state"] in (PLANNED, RESERVED_ONLY)}
         found = {}
         for n, t in sorted(state["pull_tags"].items(), key=lambda kv: int(kv[0])):
             for rid in set(t["verifies"]) | set(t["groundwork"]):
@@ -489,7 +503,7 @@ def r1_progress(states, state, source):
                     found.setdefault(rid, []).append(int(n))
         open_pulls = {"count": len(found), "pulls_read": sorted(int(n) for n in state["pull_tags"]),
                       "requirements": {rid: found[rid] for rid in sorted(found)}}
-    return {"commit": commit(), "tracker": source, "fetched_at": state["fetched_at"],
+    return {"release": release, "commit": commit(), "tracker": source, "fetched_at": state["fetched_at"],
             "requirements": {"total": c["total"], "implemented": c[IMPLEMENTED],
                              "partial": c[PARTIAL], "planned": c[PLANNED] + c[RESERVED_ONLY],
                              "reserved_only": c[RESERVED_ONLY]},

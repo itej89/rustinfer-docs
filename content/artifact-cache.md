@@ -9,10 +9,11 @@ summary: ADR-006; the .rie file is a cache of build decisions that run and serve
 # Build on first load, and strict mode
 
 Read from ADR-006, RI-CLI-003, RI-CLI-004, RI-PLN-004 and
-`docs/uml/sequence-diagram.md` §2 at commit `082df51`. On the scaffold
-branch the refusal half of this page is implemented and tested
-(`test_run_with_require_prebuilt_refuses_a_directory`); the build half is
-issue #11.
+`docs/uml/sequence-diagram.md` §2 at commit `082df51`; what exists re-read
+from `crates/rustinfer-cli/src/first_load.rs` at `cf19e53d` (2026-11-26).
+Both halves are in the code: the refusal since the scaffold
+(`test_run_with_require_prebuilt_refuses_a_directory`), and the build on
+first load since #11 (GitHub PR #73, merged 2026-11-19).
 
 ## The decision
 
@@ -70,5 +71,15 @@ error=invalid component=cli detail="./some-model-dir is a model directory and --
 ```
 
 The refusal is reported under the `invalid` code by the CLI; whether it gets
-its own code is not decided in the tree. Everything after the refusal, the
-cache lookup and the build, is Planned R1 under issue #11.
+its own code is not decided in the tree. Without the flag, `run` and `serve`
+build a model directory into `RUSTINFER_CACHE_DIR` under the name its
+`FirstLoadKey` gives (model hash, target, precision, KV dtype, activation
+format, profile) and reuse that artifact only while its whole checkpoint
+identity (RI-ART-008) still matches; a stale or unreadable entry is rebuilt,
+not refused, and the log line names `cache_hit`, `cache_miss` or
+`cache_stale`. The entry is written through a temporary file and a rename
+(RI-ART-004), so a failed first load leaves no partial entry
+(`first_load.rs`). By the test tags RI-CLI-003 is implemented and
+RI-CLI-004 partial, its server key `strict_artifact` being R3
+([requirements](ref-requirements.html)). `serve` builds on first load and
+then answers `not_implemented` until its release (R3).

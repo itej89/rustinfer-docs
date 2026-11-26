@@ -47,6 +47,36 @@ RULE = re.compile(r"^\|[\s:|-]+\|$")
 # One line on what each non-mandatory reference of SRS §1.4 is for. A new
 # §1.4 row that is not mandatory needs a line here, or the script stops.
 PURPOSE = {
+    "ADR-014": "The tuner's search: successive halving, shape rules, roofline and resource "
+               "pruning, guard checks and the compile pipeline.",
+    "ADR-015": "Own collectives, no RCCL or NCCL: generated, tuned all-reduce over xGMI peer "
+               "memory and expert-parallel all-to-all.",
+    "DEEPEP": "DeepSeek's expert-parallel all-to-all (normal and low-latency modes): the design "
+              "the R3 expert-parallel collectives are compared with, never linked.",
+    "MORI": "AMD's ROCm communication library for wide expert parallelism: prior art for the "
+            "expert-parallel collectives, never linked.",
+    "IRIS": "AMD's Triton multi-GPU symmetric heap: prior art for peer-memory loads, stores and "
+            "atomics in the own collectives.",
+    "DSV2-MLA": "Multi-head latent attention: the attention form the DeepSeek models after R3 need.",
+    "MOE-MODELS": "The DeepSeek and Kimi model configurations the post-R3 mixture-of-experts "
+                  "scope was drawn from.",
+    "NCCL-DEMYST": "An analysis of NCCL's protocols and algorithms: the background the own "
+                   "collectives' protocol choices cite.",
+    "NCCL-TESTS": "The bus-bandwidth definition the collectives' benchmarks report against.",
+    "OVERLAP": "Fine-grained compute and communication overlap (Flux, TileLink, FlashOverlap, "
+               "T3, Triton-distributed): prior art for fused collectives.",
+    "QR-BLOG": "AMD's QuickReduce posts (MI300X, MI355 with FP4): the quantized all-reduce "
+               "baseline on AMD.",
+    "QR-REPO": "QuickReduce's README: the RCCL all-reduce latency figures on 8 MI300X the "
+               "collectives' targets start from.",
+    "RCCL": "ROCm's collectives library: a measured baseline only; rustinfer neither links nor "
+            "falls back to it (ADR-015).",
+    "VLLM-CAR": "vLLM's custom all-reduce and QuickReduce: the one-shot and two-shot peer-memory "
+                "all-reduces the own collectives of ADR-015 are measured against, never linked.",
+    "TRTLLM-AR": "TensorRT-LLM's custom and fused all-reduce: the fused norm-and-all-reduce "
+                 "designs ADR-015 cites as prior art.",
+    "TORCH-SYMM": "PyTorch symmetric memory and async tensor parallelism: the peer-buffer and "
+                  "compute-overlap designs ADR-015 cites as prior art.",
     "SWG-001": "The engineering standard the project is developed under: requirement format, "
                "reviews, logging, tests; adapted by ADR-001, ADR-004 and ADR-008.",
     "IEEE-830": "The structure of the SRS and the qualities a requirement must have.",

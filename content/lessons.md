@@ -57,15 +57,15 @@ the SRS assigns.
 | Scheduler policies `MAX_UTILIZATION`, `GUARANTEED_NO_EVICT`, `STATIC_BATCH` | the three policies; static batch is the R1 mode; `max_utilization` the default from R2 | R1, R2 |
 | Chunked prefill aligned to the KV block | adopted, on by default with the R2 scheduler | R2 |
 | Overlap scheduler, one step of added latency, on by default | adopted, disable-able per executor | R2 |
-| CUDA graphs for the decode step | HIP graphs per batch-size bucket; the static Plan makes capture natural | R2 |
+| CUDA graphs for the decode step | HIP graphs per batch-size bucket; the static Plan makes capture natural; the static batch's prefill and decode buckets replay as graphs since R1 (ADR-013, PRs #174 and #177), every sub-plan in R2 (RI-ROC-007) | R1, R2 |
 | Paged KV, `free_gpu_memory_fraction` 0.9, power-of-two block size, per-layer windows | adopted; the block size and fraction are constants in `rustinfer-core` | R1, R2 |
 | Block reuse by prefix | adopted, on by default | R2 |
 | Prioritised LRU eviction with priority 0 to 100 and retention windows; host offload | adopted | R3 |
-| Quantized KV: FP8 | adopted; FP4 later | R2 |
+| Quantized KV: FP8 | adopted, with MXFP4 (SRS v0.4, ADR-010): bf16, fp8 and MXFP4 KV by `--kv-dtype` pass on gfx950 (#120); INT8 and per-block fp8 in R2 (RI-KVC-008) | R1, R2 |
 | Sampling, penalties, stop and bad words, logprobs, logits post-processor | adopted | R1 core, R2 rest |
 | Beam search, guided decoding (XGrammar, LLGuidance backends) | adopted; the grammar backend is open issue OI-006 | R3 |
 | Speculative decoding: draft/target, EAGLE-3, MTP, tree modes; not with pipeline parallel; tree not with sliding window or MLA | draft/target and MTP first, EAGLE-3 next; the refusals in the feature matrix | R3, R4 |
-| TP, PP, DP, EP with hybrid ETP, context parallel, attention DP, Helix, Wide-EP with EPLB | TP on one node over RCCL, then EP and attention DP, then the rest | R2, R3, R4 |
+| TP, PP, DP, EP with hybrid ETP, context parallel, attention DP, Helix, Wide-EP with EPLB | TP on one node over rustinfer's own generated collectives, never RCCL or NCCL (SRS v0.5.18, ADR-015, RI-ROC-006), then EP and attention DP, then the rest | R2, R3, R4 |
 | Disaggregated serving with KV transfer over NIXL | the executor API is designed so a KV transceiver can be added | R4 |
 | Multi-LoRA with host and device caches, `max_loras`, `max_lora_rank` | adopted | R3 |
 | `trtllm-serve` endpoints, YAML config with `--set`, `/health`, `/metrics`, profiling toggles | `rustinfer serve` with the same endpoints, one process, async frontend | R3 |

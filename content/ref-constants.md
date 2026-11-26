@@ -8,8 +8,8 @@ summary: Every named constant of rustinfer-core, the single definition of each d
 # Constants
 
 Generated from `crates/rustinfer-core/src/config/constants.rs` at commit
-53af206 2026-11-19. The file's own header says a literal that encodes a concept appears
-there and nowhere else (design heuristics G25 and G35 of SWG-001); 300
+cf19e53d 2026-11-26. The file's own header says a literal that encodes a concept appears
+there and nowhere else (design heuristics G25 and G35 of SWG-001); 416
 constants are defined. The requirement id in a note is the one the source cites.
 
 | constant | type | value | what it is for |
@@ -160,6 +160,22 @@ constants are defined. The requirement id in a note is the one the source cites.
     "/usr/lib64/libamdhip64.so.7",
     "/usr/lib/libamdhip64.so.7",
 ]` | Where the `ROCm` target loads the HIP runtime from, in order (RI-SEC-001): absolute paths in the system library directories only, so neither `LD_LIBRARY_PATH` nor the working directory can substitute the library. The soname pins the HIP major version the binding is written against (`ROCM_HIP_RUNTIME_MAJOR`). |
+| `ROCM_ROCTX_LIBRARY_PATHS` | `&[&str]` | `&[
+    "/opt/rocm/lib/librocprofiler-sdk-roctx.so.1",
+    "/usr/lib/x86_64-linux-gnu/librocprofiler-sdk-roctx.so.1",
+    "/usr/lib64/librocprofiler-sdk-roctx.so.1",
+    "/usr/lib/librocprofiler-sdk-roctx.so.1",
+]` | Where the `ROCm` target loads `roctx`, the marker library of rocprofiler-sdk, from when a profile is on (RI-OBS-007, ADR-012), in order: absolute paths in the system library directories only, as for HIP (RI-SEC-001). Absent, the profile makes no marker call. |
+| `ROCM_ROCPROFILER_SDK_LIBRARY_PATHS` | `&[&str]` | `&[
+    "/opt/rocm/lib/librocprofiler-sdk.so.1",
+    "/usr/lib/x86_64-linux-gnu/librocprofiler-sdk.so.1",
+    "/usr/lib64/librocprofiler-sdk.so.1",
+    "/usr/lib/librocprofiler-sdk.so.1",
+]` | Where the `ROCm` target loads rocprofiler-sdk from for its timing method (RI-OBS-007, ADR-012), in order: absolute paths in the system library directories only, as for HIP (RI-SEC-001). Absent, the profile falls back to event pairs and logs why. |
+| `ROCM_ROCPROFILER_SDK_MAJOR` | `u32` | `1` | The rocprofiler-sdk major version whose structs the binding declares (`rocprofiler_get_version`): 1, as in `ROCm` 7.0 (1.0.0) to 7.2 (1.1.0). |
+| `ROCM_ROCPROFILER_SDK_MINORS` | `std::ops::RangeInclusive<u32>` | `0..=1` | The rocprofiler-sdk minor versions checked to declare the bound structs and functions identically (`rocm-7.0.0` and `rocm-7.2.0` headers): 0 to 1. Another minor version falls back to event pairs. |
+| `ROCM_ROCPROFILER_BUFFER_BYTES` | `usize` | `1 << 22` | Bytes of the rocprofiler-sdk buffer the kernel-dispatch records go into (ADR-012); the SDK delivers them to the profiler when it is three quarters full or flushed. |
+| `ROCM_ROCPROFILER_MAX_RECORDS` | `usize` | `1 << 16` | Dispatch records the profiler holds between two drains, allocated when the SDK starts; a record past it is dropped and counted. |
 | `ENV_HIP_LIBRARY` | `&str` | `"RUSTINFER_HIP_LIBRARY"` | Environment variable naming a specific HIP runtime library to load instead of searching `ROCM_HIP_LIBRARY_PATHS`; validated at startup (RI-SEC-001). |
 | `ROCM_HIP_SONAME_PREFIX` | `&str` | `"libamdhip64.so.7"` | The file-name prefix every accepted HIP 7 runtime library shares, so a `RUSTINFER_HIP_LIBRARY` override still names the pinned major version. |
 | `ROCM_HIP_RUNTIME_MAJOR` | `i32` | `7` | The HIP runtime major version the binding is written against (`ROCm` 7.0 to 7.2, SRS §1.4 HIP; RI-NFR-017): `hipRuntimeGetVersion` divided by `ROCM_HIP_VERSION_MAJOR_FACTOR` must equal it. |
@@ -171,18 +187,21 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `ROCM_SIMDS_PER_CU` | `u64` | `4` | SIMDs per compute unit on CDNA 3 and CDNA 4: the waves of one work group are spread over them, so each SIMD's register file holds a quarter. |
 | `ROCM_VGPRS_PER_SIMD` | `u64` | `512` | Vector registers per lane in one SIMD's register file (gfx942, gfx950). |
 | `ROCM_MAX_WORK_ITEMS_PER_DIMENSION` | `u64` | `1 << 32` | Exclusive upper bound on grid size times block size in one dimension of a HIP launch (HIP reference, `hipModuleLaunchKernel`: "gridDim x blockDim >= 2^32" is not supported). |
+| `ROCM_TRACKED_STREAM_WAITS` | `usize` | `64` | Event waits of one stream the `ROCm` device remembers to infer that the waited-on work completed (`device/lifetime.rs`): a wait on a stream that never completes past it is dropped, the oldest first, beyond this many. Dropping one loses only an inference, never a wait. |
 | `ROCM_MAX_CODE_OBJECT_BYTES` | `usize` | `256 * 1024 * 1024` | Upper bound on the size of a code object the `ROCm` target parses before handing it to HIP (RI-SEC-002 style bound on an external input). |
+| `ROCM_MAX_EXPLICIT_KERNARG_BYTES` | `u64` | `4096` | Upper bound on where a kernel's explicit arguments may end in its kernarg segment, checked when its code object is loaded (an external input's bound, as above): the 4 KiB HIP's kernel-argument limit has always allowed, 512 of the 8-byte pointers an R1 kernel takes. The launcher packs that many bytes per launch (RI-NFR-001). |
 | `ROCM_MAX_METADATA_DEPTH` | `usize` | `16` | Upper bound on the nesting depth of the `NT_AMDGPU_METADATA` `MessagePack` document the `ROCm` target decodes. |
 | `ROCM_MAX_METADATA_ITEMS` | `usize` | `65_536` | Upper bound on the elements of one `MessagePack` map or array in the metadata. |
 | `SAMPLE_MASS_CHUNK` | `usize` | `16` | Weights per chunk of the sampler's mass sums (RI-SMP-001): each chunk is summed in index order and the chunk sums added in order, in `f32`, by the CPU reference and the device sampler alike, so both keep the same tokens and invert a draw to the same one. Every `sample` kernel's `tile_n` is a multiple of it. |
 | `MEMORY_OVERWRITTEN_ROOT` | `&str` | `""` | The root the memory planner gives an activation a launch overwrote in place (RI-GC-006): the name of no activation, so a later read of the overwritten input is refused instead of reading the result's bytes. |
 | `PLAN_SCRATCH_SEPARATOR` | `&str` | `"#scratch"` | What joins a node's name and a scratch index in the arena-offset key of that launch's scratch buffer (RI-GC-006): `<node>#scratch<index>`. |
+| `PLAN_WORKSPACE_SEPARATOR` | `&str` | `"#workspace"` | What joins a node's name and a workspace index in the arena-offset key of a staged node's workspace buffer (RI-KC-028, #10): `<node>#workspace<index>`. |
 | `PLAN_MAX_GRID_EXTENT` | `u32` | `65_535` | Most work groups along one axis of a Plan launch's grid (RI-GC-007): the Kernel IR's grid bound. |
 | `PLAN_MAX_WORK_GROUP_ITEMS` | `u64` | `1024` | Most work items of one Plan launch's work group (RI-GC-007): the AMD flat maximum. |
-| `SAMPLE_SEARCH_RADIX` | `u64` | `16` | Candidates the device sampler measures per pass over a row (RI-SMP-001): its threshold searches fix one base-16 digit per pass. |
-| `SAMPLE_KEY_DIGITS` | `u64` | `8` | Base-16 digits of a sampler key: every key lies below [`SAMPLE_KEY_END`], below 2^32. |
+| `SAMPLE_KEY_BITS` | `u64` | `30` | Bisection steps of a sampler key threshold (RI-SMP-001, #152): every key lies below [`SAMPLE_KEY_END`], below 2^30, so 30 halvings of `0..SAMPLE_KEY_END` leave one key. |
 | `SAMPLE_KEY_END` | `u32` | `0x3F80_0001` | One past the largest sampler key (RI-SMP-001): the key of a weight is its `f32` bits, and the largest weight is 1.0 (`0x3F80_0000`). |
-| `SAMPLE_VALIDATION_MARGIN` | `f32` | `1e-3` | How far the `sample` validation case keeps every draw and top-p mass from a boundary of its row's CDF (RI-SMP-001): the device `exp` is not correctly rounded, so hardware matches the reference exactly only on rows whose token does not change when either moves by this much. |
+| `SAMPLE_VALIDATION_MARGIN` | `f32` | `1.0 / 524_288.0` | The least margin by which the `sample` validation case keeps every draw and top-p mass from a boundary of its row's CDF (RI-SMP-001): the device `exp` is not correctly rounded (a few ulps, about `4 × 2^-24` relative), which moves every mass by that fraction; `2^-19` is five times that. A wide row's margin is larger, set by the order of its sums (`SAMPLE_VALIDATION_SIGMAS`, `rustinfer_kc::validation::sample_margin`). |
+| `SAMPLE_VALIDATION_SIGMAS` | `f64` | `8.0` | Standard deviations of the rounding of an `f32` sum of a row's chunk sums (`2^-24 × √chunks`) the `sample` validation case keeps every draw and top-p mass from a boundary of the row's CDF (RI-SMP-001): the device adds the chunk sums in a tree and the reference in order, so their masses differ by about that much (about 5e-6 at 128 256 tokens, which moved a token of #157's batch-256 row); 8 makes a miss improbable. |
 | `SAMPLE_VALIDATION_TRIES` | `usize` | `16` | Draws the `sample` validation case tries for a row before it sets the row's top-p to 1 and draws once more (RI-SMP-001). |
 | `DEVICE_DESCRIPTION_MAX_COUNT` | `u32` | `1 << 20` | Upper bound on a count of a device description (compute units, compute dies, cache instances, copy engines, lanes, work-group size): a value past it is refused as a bad reading, not a device (RI-ROC-011, SWG-001 §8.7). |
 | `ROCM_GFX942_SPX_COMPUTE_UNITS` | `u32` | `304` | The compute units an MI300X or MI325X (gfx942) has in SPX mode: 8 XCDs of 38 active CUs, 304 (AMD-CDNA3-WP p. 5, Table 2 p. 23; AMD-INV, row WD-01). The compile-only default of gfx942: a build without a device assumes it; an opened device's own count replaces it (an MI300A has 228). |
@@ -202,6 +221,22 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `ROCM_GPU_PAGE_BYTES` | `u64` | `4096` | One GPU page of the `amdgpu` virtual memory manager in bytes (`AMDGPU_GPU_PAGE_SIZE`, Linux `amdgpu_object.h`): the unit `vm_fragment_size` counts in powers of two. |
 | `ROCM_MAX_VM_FRAGMENT_SHIFT` | `u32` | `31` | Upper bound on `vm_fragment_size`: a fragment of `4 KiB << 31` would exceed any device (`amdgpu` accepts 4 to 31). |
 | `ROCM_DEFAULT_LARGE_PAGE_FRAGMENT_BYTES` | `u64` | `2 * 1024 * 1024` | The large-page fragment every device allocation of the `ROCm` target is aligned to when the device description (RI-ROC-011) reports none: 2 MiB, the default VRAM page-table fragment of GC 9.4.3 and 9.5.0 (LINUX-AMDGPU v6.17, `gmc_v9_0.c`; AMD-INV row CE-14). A named default, not an architecture branch: the description's value replaces it (RI-ROC-008). |
+| `ROCM_RECORDED_ENVIRONMENT` | `&[(&str, Option<&str>)]` | `&[
+    ("HSA_ENABLE_SDMA", Some("1")),
+    ("HSA_ENABLE_PEER_SDMA", Some("1")),
+    ("HSA_FORCE_SDMA_SIZE", Some("1048576")),
+    ("HSA_XNACK", Some("0")),
+    ("HSA_CU_MASK", None),
+    ("ROC_GLOBAL_CU_MASK", None),
+    ("GPU_MAX_HW_QUEUES", Some("4")),
+    ("HIP_FORCE_DEV_KERNARG", Some("1")),
+    ("HIP_HOST_COHERENT", Some("0")),
+    ("GPU_FORCE_BLIT_COPY_SIZE", Some("16")),
+    ("ROC_P2P_SDMA_SIZE", Some("1024")),
+    ("AMD_SERIALIZE_KERNEL", Some("0")),
+    ("AMD_SERIALIZE_COPY", Some("0")),
+]` | The HIP and HSA environment settings that change copy, queue, memory or launch behaviour, which the version manifest records set or unset (RI-ROC-015), each with the runtime's default as `ROCm` 7.2.4 documents it (HIP-ENV; ROCM-SRC, `ROCr` `flag.h` and CLR `rocsettings.cpp`): `None` where the variable has no value by default, so any value differs. rustinfer reads them and never sets them. |
+| `ROCM_ENVIRONMENT_MAX_VALUE_BYTES` | `usize` | `256` | The most bytes of one recorded environment value kept (RI-ROC-015): a longer value is recorded cut to this length. |
 | `CPU_SAMPLE_SEED` | `u64` | `0x5EED_0000_0000_0005` | Seed of the CPU reference sampler's deterministic generator (RI-TGT-003). |
 | `RUNTIME_SAMPLE_SEED` | `u64` | `0x5EED_0000_0000_0013` | Seed of the executor's uniform draws (RI-SMP-001, RI-RT-010): the per-row draws a device sampler reads (`random` arguments), made on the host when a static batch's iterations are known (a prefill's with its upload, the decode steps' at admission) and kept on the device. |
 | `RUNTIME_CONSTANT_ALIGNMENT` | `u64` | `COMPILER_ARENA_ALIGNMENT` | Alignment in bytes of every constant the executor uploads at load (RI-GC-007): a scalar, rope's table, a layer's KV scales; the arena's. |
@@ -218,6 +253,17 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `SAMPLING_TOP_P_ALL` | `f32` | `1.0` | A top-p that keeps every token (RI-SMP-001). |
 | `RUN_DEFAULT_MAX_NEW_TOKENS` | `u32` | `16` | Tokens `rustinfer run` generates when `--max-new-tokens` is not given (RI-CLI-006). |
 | `RUN_BATCH_SIZE` | `u32` | `1` | Requests in the static batch of `rustinfer run`: the one request of the command line (RI-CLI-006, RI-SCH-003). |
+| `LOGITS_FILE_MAGIC` | `[u8; 8]` | `*b"RILOGIT1"` | The first bytes of a `run --logits-out` file (RI-CLI-006, RI-RT-011): the format and its version. |
+| `LOGITS_FILE_DTYPE_F32` | `u32` | `1` | The `dtype` code of a logits file's values: little-endian `f32`. |
+| `LOGITS_FILE_HEADER_BYTES` | `usize` | `32` | Bytes of a logits file's header: magic, dtype, a reserved zero, then the vocabulary and the steps as `u64`. |
+| `LOGITS_FILE_MAX_BYTES` | `u64` | `1 << 28` | Most bytes of a logits file `run --logits-out` writes or `compare-logits` reads (RI-SEC-003): 256 steps of a 256 Ki-token vocabulary. |
+| `LOGITS_TOLERANCE_SAFETY` | `f64` | `2.0` | How far above the largest measured distance of a correct device the logits tolerances sit (RI-CLI-013): `LOGITS_TOLERANCE_SAFETY` times for |Δlogit|, its square for KL (KL grows with the square of a small logit perturbation). Derivation: `docs/testing.md`, "Logits tolerances". |
+| `LOGITS_ATOL_BF16_KV` | `f64` | `1.0` | `compare-logits`'s default largest |Δlogit| per step with bf16 KV (RI-CLI-013): TinyLlama-1.1B's teacher-forced logits under injected device rounding moved by at most 0.493, times `LOGITS_TOLERANCE_SAFETY` and rounded up. |
+| `LOGITS_KL_BF16_KV` | `f64` | `1.25e-2` | `compare-logits`'s default largest `KL(p_ref ‖ p_cand)` per step with bf16 KV (RI-CLI-013): at most `3.12e-3` measured, times the safety factor squared. |
+| `LOGITS_ATOL_FP8_KV` | `f64` | `1.3` | `compare-logits`'s default largest |Δlogit| per step with fp8 KV (RI-CLI-013): at most 0.648 measured (device rounding through the fp8 quantization; a ±0.1 % shift of the KV scales gave 0.523), times the safety factor, rounded up. |
+| `LOGITS_KL_FP8_KV` | `f64` | `9.2e-2` | `compare-logits`'s default largest KL per step with fp8 KV (RI-CLI-013): at most `2.29e-2` measured, times the safety factor squared. |
+| `LOGITS_ATOL_MXFP4_KV` | `f64` | `4.2` | `compare-logits`'s default largest |Δlogit| per step with MXFP4 KV (RI-CLI-013): at most 2.093 measured, times the safety factor, rounded up. |
+| `LOGITS_KL_MXFP4_KV` | `f64` | `0.92` | `compare-logits`'s default largest KL per step with MXFP4 KV (RI-CLI-013): at most 0.229 measured, times the safety factor squared. |
 | `MANIFEST_ENVIRONMENT_VARIABLES` | `[&str; 13]` | `[
     "HSA_ENABLE_SDMA",
     "HSA_ENABLE_PEER_SDMA",
@@ -239,11 +285,39 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `RUNTIME_IDLE_WAIT_MS` | `u64` | `50` | How long the idle executor thread waits on the queue before it looks again, in milliseconds; a request or a stop wakes it at once. |
 | `RUNTIME_PROFILE_DEFAULT_SPANS` | `usize` | `1 << 18` | Spans the profiler holds by default (RI-OBS-007): its buffer is allocated once, before the first iteration, and a span past it is dropped and counted. |
 | `RUNTIME_PROFILE_MAX_SPANS` | `usize` | `1 << 20` | Most spans a profile may hold (RI-OBS-007), which bounds its memory and the size of its trace file (a few hundred bytes a span). |
+| `RUNTIME_PROFILE_REPORT_TOP` | `usize` | `10` | Rows of each list of the profiler's gap report (RI-OBS-007): the largest gaps, the kernels by device time and by share of the iteration. |
+| `PROFILE_REPORT_MAX_BYTES` | `usize` | `1 << 30` | Most bytes `rustinfer profile report` reads of a trace (RI-OBS-007, RI-SEC-003): a trace of `RUNTIME_PROFILE_MAX_SPANS` spans with its device and gap tracks is below it. |
+| `PROFILE_REPORT_MAX_TOP` | `usize` | `1000` | Most rows `rustinfer profile report --top` asks for in each list. |
+| `PROFILE_REPORT_MAX_US` | `f64` | `1e12` | Most microseconds a time in a trace `rustinfer profile report` reads may hold (about 11.6 days from the profile's start); larger is refused as not a trace of a run (RI-SEC-003). |
+| `PROFILE_INPUT_MAX_BYTES` | `usize` | `1 << 20` | Most bytes `profile report` reads of a `--peaks` or `--reference` file (RI-SEC-003). |
+| `PROFILE_REPORT_MAX_EVENTS` | `usize` | `4 * RUNTIME_PROFILE_MAX_SPANS` | Most events `rustinfer profile report` accepts in a trace (RI-SEC-003): each span, and each kernel and gap of the device tracks, is one event. |
+| `PROFILER_EVENT_PAIR_US_PER_LAUNCH` | `f64` | `9.7` | The event-pair profiler's cost per event-timed launch (or replay), in microseconds: two `hipEventRecord` calls and their bookkeeping. GPU test #178 measured it on an MI350X: eager `TinyLlama` decode at 7.781 ms a step profiled against 4.752 ms unprofiled (210.44 tokens/s), over its 312 launches: (7.781 − 4.752) / 312 ≈ 9.7 µs. |
+| `DIAG_PROFILER_OVERHEAD_PCT` | `f64` | `10.0` | Above this percent of a phase's profiled wall time the profiler's own estimated cost is a `profiler_overhead` finding: a comparison across timing modes or overhead classes is distorted. |
+| `DIAG_PROFILER_EXCESS_PCT` | `f64` | `10.0` | A profiled wall per iteration more than this percent over the unprofiled one (`profile report --unprofiled`) is a `profiler_overhead` finding of severity `high`. |
+| `DIAG_LATENCY_BOUND_PCT` | `f64` | `10.0` | Below this percent of its roofline a kernel is latency-bound: neither its memory nor its arithmetic is near its peak (RI-OBS-007). |
+| `DIAG_KERNEL_SHARE_PCT` | `f64` | `25.0` | A kernel above this percent of its phase's wall time is reported (`kernel_dominates`). |
+| `DIAG_KERNEL_CRITICAL_PCT` | `f64` | `50.0` | Above this percent `kernel_dominates` is of severity `high`. |
+| `DIAG_ROOFLINE_LOW_PCT` | `f64` | `10.0` | A kernel below this percent of its roofline is reported (`below_roofline`) when it takes at least `DIAG_MIN_SHARE_PCT` of its phase. |
+| `DIAG_MIN_SHARE_PCT` | `f64` | `1.0` | The share of its phase a kernel needs for `below_roofline`, in percent. |
+| `DIAG_ISSUE_IDLE_PCT` | `f64` | `5.0` | Idle on the host's launch issue above this percent of a phase is reported (`host_issue_idle`). |
+| `DIAG_COPY_IDLE_PCT` | `f64` | `5.0` | Idle on copies and readback above this percent of a phase is reported (`copy_on_critical_path`). |
+| `DIAG_LEAD_GAP_MIN_US` | `f64` | `1000.0` | A stretch before an iteration's first kernel longer than this many microseconds is reported (`lead_gap`). |
+| `DIAG_LAUNCH_RATIO` | `f64` | `3.0` | Prefill's mean launch call above this many times decode's is reported (`prefill_launch_slow`). |
+| `DIFF_REGRESSION_PCT` | `f64` | `5.0` | A `profile diff` change worse than this percent is a regression. |
+| `RUNTIME_PROFILE_MAX_REQUESTS` | `usize` | `1 << 12` | Requests whose sampling configuration a profile records (RI-OBS-007), allocated at load; a request past it keeps its span only. |
 | `RUNTIME_THREAD_NAME` | `&str` | `"rustinfer-executor"` | The name of the executor thread. |
 | `ENV_STAGING_BYTES` | `&str` | `"RUSTINFER_STAGING_BYTES"` | Environment variable bounding the host staging memory of the weight streamer, in bytes (RI-WST-002). |
 | `DEFAULT_STAGING_BYTES` | `u64` | `1024 * 1024 * 1024` | The staging budget when `ENV_STAGING_BYTES` is unset: 1 GiB (RI-WST-002). |
 | `STAGING_MIN_BYTES` | `u64` | `64 * 1024` | Smallest staging budget accepted; below it a chunk could not hold one row of a small weight and the pipeline would degenerate to one element per read. |
-| `SLUICE_STAGING_CHUNKS` | `u64` | `4` | Staging chunks in flight: the depth of the host pool, of the device scratch ring and the capacity of every bounded channel between the read, copy and transform stages (RI-WST-004). The chunk size is the budget divided by this count. |
+| `SLUICE_MIN_STAGING_CHUNKS` | `u64` | `4` | Fewest staging chunks of a load: the depth of the host pool, of the device scratch ring and the capacity of every bounded channel between the read, copy and transform stages (RI-WST-004) at the smallest budget. The chunk count is the budget over `SLUICE_MIN_CHUNK_BYTES`, clamped to this and `SLUICE_MAX_STAGING_CHUNKS`; the chunk size is the budget divided by the count. |
+| `SLUICE_MAX_STAGING_CHUNKS` | `u64` | `32` | Most staging chunks of a load (RI-WST-006): 32 chunks of 32 MiB under the 1 GiB default budget. The first upload waits for one chunk's read, which nothing overlaps: one thread reads a 256 MiB chunk in about 19 ms at 14 GB/s, a quarter of the 75 ms a 4 GiB upload takes at 57 GB/s (#114), and a 32 MiB chunk in about 2.4 ms, while a 32 MiB `hipMemcpyAsync` still runs at the link rate. |
+| `SLUICE_MIN_CHUNK_BYTES` | `u64` | `16 * 1024` | Smallest chunk the budget is divided into while it allows more than `SLUICE_MIN_STAGING_CHUNKS` chunks: 16 KiB, the chunk of the minimum budget. |
+| `ENV_READ_THREADS` | `&str` | `"RUSTINFER_READ_THREADS"` | Environment variable setting the number of reader threads of a weight load (RI-WST-006). |
+| `SLUICE_DEFAULT_READ_THREADS` | `u32` | `8` | Reader threads when `ENV_READ_THREADS` is unset (RI-WST-006). One thread reads the page cache into page-locked memory at about 14 GB/s on the gfx950 host (#114: fed by one reader, the copy stream moved 4 GiB in 288 ms of device time), a quarter of the 57 GB/s of the host-to-device link, so eight readers keep the copy engine busy with room to spare. |
+| `SLUICE_MAX_READ_THREADS` | `u32` | `32` | Most reader threads a load may use: each needs a staging chunk of its own, so a load uses at most its chunk count of them. |
+| `ENV_COPY_STREAMS` | `&str` | `"RUSTINFER_COPY_STREAMS"` | Environment variable setting the number of copy streams a weight load uploads on (RI-WST-006). |
+| `SLUICE_DEFAULT_COPY_STREAMS` | `u32` | `1` | Copy streams when `ENV_COPY_STREAMS` is unset (RI-WST-006). |
+| `SLUICE_MAX_COPY_STREAMS` | `u32` | `4` | Most copy streams a load may use: HIP pools streams onto `GPU_MAX_HW_QUEUES` (default 4) hardware queues, and host traffic uses at most two host-facing SDMA engines (AMD-INV rows QU-01, CE-01, CE-06), so more streams add queues, not bandwidth. |
 | `SAFETENSORS_HEADER_LENGTH_BYTES` | `usize` | `8` | Bytes of the little-endian header length that starts a safetensors file. |
 | `SAFETENSORS_MAX_HEADER_BYTES` | `u64` | `100_000_000` | Upper bound on a safetensors header, checked before the header is allocated or read (RI-SEC-003); the format's own limit of 100 MB. |
 | `SAFETENSORS_MAX_TENSORS` | `usize` | `65_536` | Upper bound on the tensors of one safetensors header (RI-SEC-003). |
@@ -253,11 +327,13 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `CHECKPOINT_MAX_CONFIG_BYTES` | `u64` | `16 * 1024 * 1024` | Upper bound on `config.json`, checked before it is read (RI-SEC-003). |
 | `WEIGHT_LAYOUT_ROW_MAJOR` | `&str` | `"row_major"` | The only source layout the weight streamer accepts in this release. |
 | `WEIGHT_LAYOUT_COLUMN_MAJOR` | `&str` | `"column_major"` | The target layout of a weight the layout pass transposes at load: the source's columns contiguous (RI-GC-008). |
+| `WEIGHT_LAYOUT_TILED` | `&str` | `"tiled"` | The target layout of a weight stored in the matrix unit's operand layout (RI-GC-008, #121): elements arranged so each lane loads its fragment values contiguously from global memory, with no LDS staging of that operand. |
 | `WEIGHT_TRANSFORM_IDENTITY` | `&str` | `"identity"` | Manifest transform leaving the source layout unchanged (RI-GC-008). |
 | `WEIGHT_TRANSFORM_TRANSPOSE` | `&str` | `"transpose"` | Manifest transform turning a rank-2 row-major tensor into its transpose. |
 | `WEIGHT_TRANSFORM_PAD` | `&str` | `"pad"` | Manifest transform zero-padding a rank-2 tensor: `pad:<rows>x<cols>`. |
 | `WEIGHT_TRANSFORM_DEQUANTIZE_MX` | `&str` | `"dequantize_mx"` | Manifest transform of the at-load fallback of RI-MIR-011: an `mx` weight (packed `fp4x2` values and `ue8m0` scales) dequantized to bf16 at load. |
 | `WEIGHT_TRANSFORM_QUANTIZE_MX` | `&str` | `"quantize_mx"` | Manifest transform of a weight quantized at build (RI-GC-004): a float source quantized to `fp4x2` values and `ue8m0` scales at load by RI-MIR-012. |
+| `WEIGHT_TRANSFORM_TILE` | `&str` | `"tile"` | Manifest transform that rearranges a rank-2 row-major tensor into the matrix unit's operand layout (#121, RI-WST-003): `tile:<tile_rows>x<tile_cols>x<tile_k>x<mfma_m>x<mfma_k>x<lanes>x<chunks>`. The tile shape (`tile_rows × tile_cols × tile_k`) and the MFMA's fragment dimensions (`mfma_m × mfma_k`, `lanes`, `chunks`) fully determine the element permutation: derived from the capability's operand layout data and the GEMM's tile settings, never written per architecture. |
 | `MX_SCALE_WEIGHT_SUFFIX` | `&str` | `".mx_scale"` | Suffix of the Model IR weight holding the `ue8m0` scales of a weight quantized at build (RI-GC-004): `<weight>.mx_scale`. It has no checkpoint source and no manifest entry of its own; the weight's `quantize_mx` transform writes it (RI-ART-005, RI-WST-003). |
 | `WEIGHT_SCALE_DIGEST_SUFFIX` | `&str` | `"#scale"` | Suffix of a scale tensor's key among the weight digests of `--verify-weights`: `<weight>#scale` (RI-WST-005). |
 | `WEIGHT_TRANSFORM_ARGUMENT_SEPARATOR` | `&str` | `":"` | Separator between a transform name and its arguments: `pad:64x128`. |
@@ -286,6 +362,7 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KIR_MAX_DIMENSION` | `u64` | `1 << 20` | Upper bound on one dimension of a Kernel IR tile or buffer. |
 | `KIR_MAX_NAME_LENGTH` | `usize` | `128` | Upper bound on the byte length of a kernel name. |
 | `KIR_MAX_BUFFERS` | `usize` | `64` | Upper bound on the buffers (function arguments) of one kernel. |
+| `KIR_MAX_STAGES` | `usize` | `4` | Upper bound on the stages of one kernel module, the first included: a split-K GEMM is two, its partial products and their combine (RI-KC-028). |
 | `KIR_MAX_OPERATIONS` | `usize` | `65_536` | Upper bound on the operations of one kernel, loops included. |
 | `KIR_MAX_LOOP_DEPTH` | `usize` | `8` | Upper bound on loop nesting in one kernel. |
 | `KIR_MAX_GRID_AXES` | `usize` | `3` | Axes of the launch grid a kernel may index with `kir.program_id` and `kir.num_programs` (RI-KC-002, #64): `x`, `y`, `z`. |
@@ -304,7 +381,11 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_DEFAULT_WAVES` | `u64` | `4` | Waves of one work group when the compiler settings name none (#64): the AMD lowering distributes each tile over `4 x 64` lanes. |
 | `KC_MAX_WAVES` | `u64` | `16` | The most waves of one work group a setting may ask for: 16 waves of 64 lanes is the 1024 work items of the largest AMD work group. |
 | `KC_TUNE_WAVES` | `[u64; 4]` | `[1, 2, 4, 8]` | The waves of a work group the tuner tries around the fastest point of a space (RI-KC-017): 1 to 8, the default 4 among them; 16 stays a setting a catalog may name but is not searched (half the register file per lane, so the R1 tiles rarely fit). |
+| `KC_TUNE_WAVE_GROUPS` | `[u64; 2]` | `[1, 2]` | The wave group counts of `wave-pingpong` the tuner tries (RI-KC-025, #96): 1 (the pass off) and 2, the two groups of FA3 section 3.1 that alternate matrix and vector phases. |
+| `KC_RAISED_WAVE_PRIORITY` | `u64` | `1` | The wave priority `wave-pingpong` raises a wave to for its matrix phase (RI-KC-025): one level above the base level 0, on a target with at least two priority levels (RI-KC-015 (viii)). |
 | `KC_MAX_WAVES_PER_EU` | `u64` | `16` | The largest minimum occupancy (waves per SIMD-equivalent) the `waves_per_eu` setting may ask for (RI-KC-022, #85): the most any backend target accepts; one above its own target's limit is ignored by the backend, so the tuner measures the default instead. |
+| `KC_MAX_RESCALE_THRESHOLD` | `u64` | `64` | The largest lazy-rescaling threshold (RI-KC-026 (d), #88), in powers of two: between rescales a softmax probability is at most `2^threshold`, which stays finite in `bf16` and `f32` times any sequence length. |
+| `KC_DEFAULT_RESCALE_THRESHOLD` | `u64` | `8` | The lazy-rescaling threshold a kernel takes when its settings name none (RI-KC-026 (d), #88): FA4's default of 8 in base 2 (FA4 section 3.1.4), a probability growth of 256 before the running output and denominator are rescaled. |
 | `KC_TUNE_WAVES_PER_EU` | `[u64; 5]` | `[0, 1, 2, 3, 4]` | The `waves_per_eu` values the tuner tries (RI-KC-017, #85): the backend's choice (0) and a minimum occupancy of 1 to 4 waves. |
 | `KC_SCHED_STRATEGIES` | `u64` | `5` | Backend scheduling strategies the `sched_strategy` setting selects (RI-KC-022, #85): 1 to this count, 0 the backend's default. |
 | `KC_AMD_VECTOR_BYTES` | `u64` | `16` | The widest global access of one AMD lane in bytes: `GLOBAL_LOAD_DWORDX4` and `BUFFER_LOAD_DWORDX4` (AMD-FNUZ and AMD-CDNA4-ISA, the global and buffer instruction lists: 4 dwords). |
@@ -320,6 +401,20 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_GFX950_DIRECT_TO_LDS_WIDTHS` | `[u64; 5]` | `[1, 2, 4, 12, 16]` | The per-lane direct-to-LDS load widths of gfx950 in bytes: gfx942's and `GLOBAL_LOAD_LDS_DWORDX3`/`DWORDX4` (AMD-CDNA4-ISA section 10.1; LLVM-AMDGPU-DMA). |
 | `KC_GFX950_TRANSPOSED_LDS_READ_BITS` | `[u64; 4]` | `[4, 6, 8, 16]` | The element widths in bits gfx950 reads transposed from LDS: `DS_READ_B64_TR_B4`, `_TR_B8`, `_TR_B16` and `DS_READ_B96_TR_B6` (AMD-CDNA4-ISA, the LDS instructions; LLVM 23 `ROCDLOps.td`, "LDS transpose intrinsics (available in GFX950)": `rocdl.ds.read.tr4.b64`, `tr6.b96`, `tr8.b64`, `tr16.b64`). gfx942 has none. |
 | `KC_AMD_BUFFER_RSRC_FLAGS` | `u32` | `(7 << 12) | (4 << 15)` | The flags word (word 3) of a raw buffer resource on gfx942 and gfx950: `DST_SEL`/`NUM_FORMAT`/`DATA_FORMAT` for 32-bit untyped access, `(7 << 12) | (4 << 15)` = 159 744, the word MLIR 23's `amdgpu.fat_raw_buffer_cast` lowering builds for gfx9 (AMD-FNUZ and AMD-CDNA4-ISA, the buffer resource table, §9.1.8). |
+| `KC_GFX942_LDS_ALLOC_GRANULE` | `u64` | `512` | LDS allocation granule of gfx942 in bytes: shared memory is allocated in multiples of 512 B (AMD-FNUZ §3.6.5, the LDS allocation). |
+| `KC_GFX950_LDS_ALLOC_GRANULE` | `u64` | `1280` | LDS allocation granule of gfx950 in bytes: shared memory is allocated in multiples of 1280 B (AMD-CDNA4-ISA §3.6.5, the LDS allocation). |
+| `KC_AMD_DPP_ROW_LANES` | `u64` | `16` | Lanes of one DPP row on gfx942 and gfx950: 16 (AMD-FNUZ §2.3.2.5, AMD-CDNA4-ISA §2.3.2.5: the row of a `v_mov_b32 dpp` with `row_shr`, `row_shl`, `row_ror`, `row_bcast`). |
+| `KC_AMD_DS_SWIZZLE_GROUP` | `u64` | `32` | Lanes of the group a `ds_swizzle_b32` addresses: 32 on gfx942 and gfx950 (AMD-FNUZ §3.6.6, AMD-CDNA4-ISA §3.6.6: the offset encodes an XOR, AND, OR pattern over 5 lane bits). |
+| `KC_GFX950_LANE_HALF_SWAPS` | `[u64; 2]` | `[16, 32]` | The lane halves gfx950 swaps in one VALU instruction: 16 and 32 (`V_PERMLANE16_SWAP_B32`, `V_PERMLANE32_SWAP_B32`, AMD-CDNA4-ISA section 12.8; gfx942 has neither, inventory row XL-02). |
+| `KC_GFX942_WAVE_SLOTS` | `u64` | `5` | Wave slots per SIMD-equivalent of gfx942: 5 (LLVM `GCNSubtarget` `getMaxWavesPerEU()` for gfx942, AMDGPU-ABI). |
+| `KC_GFX950_WAVE_SLOTS` | `u64` | `4` | Wave slots per SIMD-equivalent of gfx950: 4 (LLVM `GCNSubtarget` `getMaxWavesPerEU()` for gfx950, AMDGPU-ABI). |
+| `KC_AMD_SIMDS_PER_CU` | `u64` | `4` | SIMD-equivalents per compute unit on gfx942 and gfx950: 4 (AMD-CDNA3-WP p. 9, AMD-CDNA4-WP p. 9). |
+| `KC_AMD_VGPR_GRANULE` | `u64` | `8` | VGPR allocation granule in registers on gfx942 and gfx950: 8 (AMDGPU-ABI, `compute_pgm_rsrc1`). |
+| `KC_AMD_SCALAR_REGISTERS` | `u64` | `106` | Usable scalar registers per wave on gfx942 and gfx950: 106 (AMDGPU-ABI, `compute_pgm_rsrc1`; AMD-FNUZ §3.6.3, AMD-CDNA4-ISA §3.6.3). |
+| `KC_AMD_MAX_WORKGROUP_SIZE` | `u64` | `1024` | Largest work group in work items on gfx942 and gfx950: 1024 (AMD-FNUZ §3.1, AMD-CDNA4-ISA §3.1). |
+| `KC_AMD_PRIORITY_LEVELS` | `u64` | `4` | Wave priority levels on gfx942 and gfx950: 4 (priorities 0 to 3; AMD-FNUZ §2.3.1, AMD-CDNA4-ISA §2.3.1). |
+| `KC_AMD_PACKED_WIDTH` | `u64` | `2` | Elements of one packed vector instruction on gfx942 and gfx950: 2 (the `v_pk_*` f32, f16 and bf16 instructions; AMD-FNUZ §6.7, AMD-CDNA4-ISA §6.7). |
+| `KC_AMD_DOT_LENGTH` | `u64` | `2` | Elements of `a` (and of `b`) one native dot product of gfx942 and gfx950 reduces: 2 (`v_dot2c_f32_f16`, `v_dot2_f32_bf16`; AMD-CDNA4-ISA §12.10). |
 | `KC_FP8_E4M3_MAX` | `f64` | `448.0` | The largest finite value of fp8 E4M3 (OCP): the quantize kernels' scale denominator (OFP8 Rev 1.1 §5.1). |
 | `KC_FP8_E4M3_FNUZ_MAX` | `f64` | `240.0` | The largest finite value of fp8 E4M3 FNUZ (AMD-FNUZ). |
 | `KC_CATALOG_FORMAT` | `&str` | `"rustinfer-kernel-catalog"` | The `format` of a tuning catalog file (RI-KC-006, RI-ART-010). |
@@ -328,13 +423,64 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_CATALOG_MAX_ENTRIES` | `usize` | `65_536` | Upper bound on the entries of one catalog file. |
 | `KC_SHAPES_MAX_BYTES` | `usize` | `1024 * 1024` | Upper bound on the byte length of a `tune --shapes` file (RI-SEC-003). |
 | `KC_SHAPES_MAX_ENTRIES` | `usize` | `4096` | Upper bound on the entries of a shapes file. |
-| `KC_PASS_PIPELINE_VERSION` | `u32` | `7` | The version of the Kernel IR to MLIR to LLVM pass pipeline a catalog entry was compiled with (RI-KC-006, RI-ART-010; SRS v0.4.11). Bumped whenever a pass or pipeline change can change a kernel's code or speed, or a change of how the tuner times a kernel changes its recorded cost: the entries of another version are refused. 5: loads from read-only arguments through the constant address space (#86). 6: f32 division by the native reciprocal, `exp` as `exp2` (#84). 7: costs timed from graph replays, not from host-issued launches (#146). |
+| `KC_PASS_PIPELINE_VERSION` | `u32` | `14` | The version of the Kernel IR to MLIR to LLVM pass pipeline a catalog entry was compiled with (RI-KC-006, RI-ART-010; SRS v0.4.11). Bumped whenever a pass or pipeline change can change a kernel's code or speed, or a change of how the tuner times a kernel changes its recorded cost: the entries of another version are refused. 5: loads from read-only arguments through the constant address space (#86). 6: f32 division by the native reciprocal, `exp` as `exp2` (#84). 7: costs timed from graph replays, not from host-issued launches (#146). 8: the line views of a linear tile (a row reduction inside the lanes and waves of its lines, its broadcast back and a broadcast row of columns without shared memory), cross-lane sums by data-parallel primitive moves, a transpose with a unit axis in place and a loop of at most one iteration as a condition (#153). 9: the register pipeline of loops without a matrix op and its scheduling fence, loop-carried global loads as buffer loads, and loads of one buffer at places apart streamed (#150). 10: every asynchronous copy whose lanes hold whole 16-byte moves by the direct-to-LDS mover, the shared pipeline's steps after its whole rings (each tile copied once), the matrix instruction that spreads a tile over every wave, and the GEMM's LDS budget of its ring alone (#151). 11: each step of a cross-lane reduction by the cheapest exchange the target lists: the swap of lane halves on gfx950, the lane swizzle below 32 lanes, shared memory on a target with none (#83). 12: f32 multiplies and adds contracted into packed fused multiply-adds and `kir.dot` by the native dot product (#84). 13: `wave-pingpong` and its `wave_groups` setting in the tuner's search (RI-KC-025, #96). 14: a kernel writing bit-exact outputs (integer and MX codes) does not contract f32 multiply-adds (#84, RI-MIR-012). A pull request that merges main takes the next unused number above main's and re-records its pins. |
 | `KC_TUNE_SEED` | `u64` | `9` | The seed of the tuner's validation inputs. |
 | `KC_TUNE_MAX_DEVICES` | `u32` | `64` | The most devices one `tune --devices` run tunes on at once (#123): the bound of the device list a run accepts. |
 | `KC_TUNE_LAUNCHES` | `u32` | `10` | Timed launches per timing sample: on `ROCm` the first count N of the graph pair (N and 2N launches, #146), doubled while the pair is too short (`KC_TUNE_GRAPH_MIN_DEVICE_US`). |
 | `KC_TUNE_GRAPH_MIN_DEVICE_US` | `f64` | `50.0` | The least device time, in microseconds, of the longer replay (2N launches) of a graph timing sample (#146): N doubles from `KC_TUNE_LAUNCHES` until `2 × (T(2N) − T(N))`, the 2N launches' own device time, reaches it. 50 µs keeps a 1 µs timer or dispatch jitter (event timestamps resolve far finer; the jitter between two replays is the larger term) to at most 2% of the measured difference, and is 3× the 16.7 µs host issue floor GPU test #144 measured, so the smallest kernels (1 to 3 µs on MI350X) run 16 to 50 times back to back per replay. |
-| `KC_TUNE_GRAPH_MAX_LAUNCHES` | `u32` | `256` | The most launches N of a graph timing sample's shorter replay (#146): the longer one queues 2N = 512 kernel nodes behind the stream gate. The bound keeps them, with their barrier packets, under the packets of one `ROCm` hardware queue (an assumption GPU test #148 checks: a full queue would make the host wait on the closed stream, which the watchdog catches and logs); at N = 256 the doubling stops for kernels under about 0.1 µs. |
+| `KC_TUNE_GRAPH_MAX_LAUNCHES` | `u32` | `256` | The most launches N of a graph timing sample's shorter replay (#146): the longer one queues 2N = 512 kernel nodes behind the stream gate. The bound keeps them, with their barrier packets, under the packets of one `ROCm` hardware queue (an assumption GPU test #148 checks: a full queue would make the host wait on the closed stream, which the watchdog catches and logs); at N = 256 the doubling stops for kernels under about 0.1 µs. Every launch of a kernel of several stages (split-K, RI-KC-028) is a node per stage, so its N is at most this over its stages (128 for a split-K GEMM's two): stages × 2N stays within the 512 nodes. |
 | `KC_TUNE_GATE_WATCHDOG_MS` | `u64` | `1000` | Milliseconds after which the stream gate's watchdog opens the gate itself (#146): queueing the gated sequence is host work of at most a few milliseconds (2 × `KC_TUNE_GRAPH_MAX_LAUNCHES` nodes), so a gate still closed after a second means a HIP call blocked on the closed stream; the watchdog opens it so the stream cannot deadlock, and the sample is logged as `timing=graph_ungated`. |
 | `KC_TUNE_SAMPLES` | `u32` | `5` | Timing samples per variant; the cost is their median (review of #68). |
 | `KC_TUNE_VARIANT_TIMEOUT_MS` | `u64` | `10_000` | The wall-clock limit of one timing sample (`KC_TUNE_LAUNCHES` launches) in milliseconds; a slower variant is rejected (review of #68). |
 | `KC_TUNE_WARMUP_LAUNCHES` | `u32` | `2` | Untimed launches before the timed ones. |
+| `KC_TUNE_PROGRESS_INTERVAL_MS` | `u64` | `30_000` | Milliseconds between two progress lines of a key being tuned (RI-OBS-008): often enough to see a long key move, rarely enough that a key of thousands of variants logs a few hundred lines, not one per variant. |
+| `NFR_REFERENCE_GATE` | `f64` | `1.0` | The RI-NFR-006 gate: a tuned key meets it when the reference's time over its cost is at least this (`row=vs_reference`). |
+| `NFR_REFERENCE_PARITY` | `f64` | `0.02` | Above the gate by less than this the verdict is `parity`, not `ahead`: the tuner's timing noise (#146's 2 %). |
+| `KC_TUNE_PROFILE_MAX_KEYS` | `usize` | `100_000` | The most keys (tuned and pending) a tune profile file holds that `rustinfer profile report` reads (RI-SEC-003): a run of every R1 key is under a hundred. |
+| `KC_TUNE_DIAG_COMPILE_PCT` | `f64` | `60.0` | Above this percent of the wall time the compile on the critical path (on the device thread, or the device thread's wait for a compile worker) is a `compile_bound` finding (RI-OBS-008; the coordinator's rule of 2026-11-20). |
+| `KC_TUNE_DIAG_RUNQUEUE_PCT` | `f64` | `10.0` | Above this percent of their scheduled time spent runnable but waiting for a CPU the compile threads are contended (`cpu_contention`): other processes (another tune on the same host) hold the cores. |
+| `KC_TUNE_DIAG_CPU_UTILISATION` | `f64` | `0.8` | Below this fraction of its compile time on a CPU a compile thread is held up (`cpu_contention`): waiting for a CPU or for its files. |
+| `KC_TUNE_DIAG_CORES_FRACTION` | `f64` | `0.5` | In a compile-bound run, compiles keeping fewer cores busy on average than this fraction of the compile workers the host can run are a `cpu_contention` finding. |
+| `KC_TUNE_DIAG_VALIDATE_PCT` | `f64` | `30.0` | Above this percent of the wall time the CPU reference and the validation runs are a `validation_bound` finding. |
+| `KC_TUNE_DIAG_UPLOAD_PCT` | `f64` | `20.0` | Above this percent of the wall time the copies of the case's buffers to and from the device are an `upload_bound` finding. |
+| `KC_TUNE_DIAG_MAX_GRID` | `usize` | `1000` | A key's grid of more runnable points than this is a `search_space_large` finding: GPU test #155's m=1 GEMM keys measured about 1,500 to 2,300 each, and two of them more than 15,000 in 8 hours. |
+| `KC_TUNE_DIAG_TIME_MS` | `f64` | `500.0` | A variant whose timing samples took longer than this many milliseconds in all is a `timing_long` finding (with how many reached the launch cap): five samples of a well-sized graph pair take a few milliseconds of device time each. |
+| `KC_TUNE_SCREEN_SAMPLES` | `u32` | `2` | Timing samples of a variant's screening in the successive-halving search (ADR-014): two, so the screen measures its own spread; the variants kept are timed again at `KC_TUNE_SAMPLES`. |
+| `KC_TUNE_KEEP_FRACTION` | `f64` | `0.25` | The fraction of a round's variants the successive-halving search keeps for the next (ADR-014), besides every variant within the round's measured spread of the fastest. |
+| `KC_TUNE_FINALISTS` | `usize` | `4` | The variants validated against the CPU reference, in order of cost, at the end of the successive-halving search (ADR-014): a round keeps at least this many, and the search stops once no more are left. |
+| `KC_TUNE_NOISE_FRACTION` | `f64` | `0.02` | The relative timing noise of one sample (ADR-014): #146's graph timing keeps a sample's jitter to about 2 % (`KC_TUNE_GRAPH_MIN_DEVICE_US`). A point whose roofline bound is above the best screened cost by more than this is deferred, and the halving's choice is proved within it of the exhaustive search's. |
+| `KC_TUNE_BOUND_RATE_FACTOR` | `f64` | `2.0` | The arithmetic rate of the roofline bound as a multiple of the bf16 peak (ADR-014): the fp8 matrix rate is twice the bf16 rate on CDNA3 and CDNA4, and taking the fastest dtype keeps the bound below any variant's time. |
+| `KC_TUNE_PRUNE_GENERATORS` | `&[&str]` | `&[
+    "gemm",
+    "logits_head",
+    "rmsnorm",
+    "residual_add",
+    "silu_and_mul",
+]` | The generators whose kernels read or write every byte of every buffer of their case, so that the bytes over the bandwidth bound their time (ADR-014); a gather or a paged cache reads only part of a buffer and gets no bound. |
+| `KC_TUNE_KEEP_KERNELS` | `usize` | `4096` | The screened variants whose code objects the successive-halving search keeps in memory for their re-timing (ADR-014); a variant past it is compiled again (deterministically, RI-KC-011) when it is kept. |
+| `KC_TUNE_GUARD_BYTES` | `u64` | `4096` | Bytes of the guard region before and after each buffer the tuning device keeps for a key (ADR-014): a kernel writing past its buffer changes a guard, checked after every screened and re-timed variant, as XLA's redzone allocator does. |
+| `KC_TUNE_PEAK_OCCUPANCY` | `u64` | `2` | The waves per SIMD a kernel needs in flight to keep the memory system at its bandwidth (ADR-014's resource filter): with fewer, the roofline bound of a variant is divided by their share of it. Two waves per SIMD is the least a streaming kernel overlaps its loads with. |
+| `KC_TUNE_GUARD_PATTERN` | `u8` | `0xA5` | The byte the guard regions are filled with. |
+| `KC_TUNE_CACHE_MAX_BYTES` | `usize` | `512 * 1024 * 1024` | Bytes of code objects the tuner's compile cache holds in memory (ADR-014 amendment): a run's variants at a few hundred kilobytes each; the oldest are dropped past it (the cache on disk keeps them). |
+| `KC_TUNE_CACHE_OBJECT_MAX_BYTES` | `usize` | `64 * 1024 * 1024` | The largest cached code object read back from `tune --compile-cache` (RI-SEC-003): a file past it is compiled again. |
+| `KC_TUNE_COMPILE_WINDOW` | `usize` | `4` | Jobs each compile worker may run ahead of the device thread (ADR-014 amendment): enough to keep the workers busy while the device measures, few enough that a grid's code objects are not all held at once. |
+| `KC_TUNE_DB_MAX_BYTES` | `u64` | `256 * 1024 * 1024` | The largest timing database (`<catalog>.timings.jsonl`) a tune reads (RI-SEC-003): about a million measurements. |
+| `KC_TUNE_SEEDS` | `usize` | `4` | Seeds a key with no timing record of its own takes from its nearest keys (ADR-014 amendment): kept through the halving's first cut. |
+| `KC_TUNE_MAX_COMPILE_WORKERS` | `usize` | `256` | The most compile workers per device `tune --compile-workers` takes. |
+| `KC_TUNE_SHORTLIST` | `usize` | `24` | The points the calibrated analytical model shortlists for the halving (ADR-014 amendment of the ranking), before its diversity points and seeds; `K` of nvMatmulHeuristics' top-K. The PR's K-against-quality table on the mock fixtures chose it. |
+| `KC_TUNE_CALIBRATION_MIN` | `usize` | `24` | The measurements of a generator the timing database must hold for the analytical model to be calibrated and trusted to shortlist. |
+| `KC_TUNE_FORM_AXES` | `&[&str]` | `&["tile_m", "split_k", "split_combine", "lazy_rescale"]` | The structural setting axes (ADR-014 amendment, #89): the fastest screened point of each of their values, within `KC_TUNE_FORM_MARGIN` of the best, is timed at every wave count of `KC_TUNE_WAVES` before the tuned settings are refined, because the work group a structure wants differs from structure to structure: the kernel form (`tile_m`: the GEMM's and paged decode's dot form at 1, their matrix forms above), the split (`split_k`) and its combine (`split_combine`: the second pass or the atomic accumulate, #87), and attention's rescaling (`lazy_rescale`). A block variant (`block_variant`) exists only at its own row tile, so `tile_m` already starts it. |
+| `KC_TUNE_FORM_MARGIN` | `f64` | `1.5` | How much slower than the best screened point a structural alternative may screen and still be timed at every wave count: the most a wave count was measured to change a variant's cost (paged decode's dot form, 29.5 µs at 4 waves and 21 µs at 8 on gfx950, #89), with room. |
+| `KC_TUNE_DIVERSITY_AXES` | `&[&str]` | `&["form", "split_k", "split_combine"]` | The setting axes whose every value keeps its best-predicted point in the shortlist whatever its rank: a kernel form, a split class and the split's combine (the second pass or the atomic accumulate, #87). |
+| `KC_TUNE_MODEL_STEP_OVERHEAD` | `f64` | `32.0` | The analytical model's per-step overhead of the reduction loop, in elements of `tile_k`: a step costs `1 + this / tile_k` of its work. |
+| `KC_TUNE_MODEL_PIPELINE_LATENCY` | `f64` | `0.5` | The analytical model's unhidden latency of a pipeline of depth 1, as a fraction of the work; a pipeline of depth d leaves `this / d`. |
+| `KC_BENCH_ITERS` | `u64` | `4096` | Iterations of the timed loop of every microbenchmark kernel: enough to dominate the launch and loop overhead while staying within a few milliseconds of device time. |
+| `KC_BENCH_WAVES` | `u64` | `4` | Waves per work group of the throughput microbenchmarks (the one-wave exchange kernels launch this many times more work groups instead). |
+| `KC_BENCH_CHAINS` | `u64` | `8` | Independent values each lane of an arithmetic microbenchmark carries, so the loop is bound by the unit's throughput, not by one dependency chain's latency. |
+| `KC_BENCH_GROUPS_PER_CU` | `u64` | `4` | Work groups per compute unit of a timed microbenchmark launch: four waves per SIMD-equivalent for the work groups of `KC_BENCH_WAVES` waves, one for the one-wave exchange kernels. |
+| `KC_BENCH_LDS_ELEMENTS` | `u64` | `4096` | `f32` elements of the shared buffer the shared-memory bandwidth microbenchmark sweeps (16 KiB). |
+| `KC_BENCH_CHASE_LINKS` | `u64` | `16_384` | Links of the global-memory chain of the wave-slot microbenchmark: 64 KiB of `i32`, twice the L1 cache of a compute unit. |
+| `KC_BENCH_CHASE_STRIDE` | `u64` | `32` | Elements between two links of the chain: 32 `i32`, one 128-byte line. |
+| `KC_BENCH_MAX_WAVES_PER_SIMD` | `u64` | `12` | The most waves per SIMD-equivalent the wave-slot sweep launches. |
+| `KC_BENCH_SLOT_JUMP` | `f64` | `1.5` | The cost ratio over one wave's launch above which the wave-slot sweep counts a second round of waves: a launch whose waves all run at once costs about one chain's latency, one with a second round about two. |
+| `KC_BENCH_TOLERANCE` | `f64` | `0.05` | The agreement tolerance of two microbenchmark runs on the same device: 5 percent, as the acceptance criteria state. |

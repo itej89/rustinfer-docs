@@ -8,7 +8,7 @@ summary: The stable error codes of the structured failure line and the error var
 # Error codes
 
 Generated from `crates/rustinfer-core/src/error.rs` and each crate's
-`src/error.rs` at commit 53af206 2026-11-19. A failure leaves the command as one line on
+`src/error.rs` at commit cf19e53d 2026-11-26. A failure leaves the command as one line on
 stderr, `error=<code> component=<name> detail="<text>"`, and the code column
 below is the wire value. The source marks the enum `#[non_exhaustive]` and says
 a class may be added but never renamed (SWG-001 §14.4).
@@ -81,10 +81,15 @@ and component.
 | `rustinfer-cli` | `cli` | `PrecisionConflict` | `delegated` |
 | `rustinfer-cli` | `cli` | `FileTooLarge` | `delegated` |
 | `rustinfer-cli` | `cli` | `InvalidProfile` | `delegated` |
+| `rustinfer-cli` | `cli` | `InvalidTrace` | `delegated` |
 | `rustinfer-cli` | `cli` | `NotUtf8` | `delegated` |
 | `rustinfer-cli` | `cli` | `Report` | `delegated` |
 | `rustinfer-cli` | `cli` | `Stdout` | `io` |
 | `rustinfer-cli` | `cli` | `CatalogTarget` | `delegated` |
+| `rustinfer-cli` | `cli` | `KvDtypeMismatch` | `delegated` |
+| `rustinfer-cli` | `cli` | `InvalidLogits` | `delegated` |
+| `rustinfer-cli` | `cli` | `LogitsDiffer` | `delegated` |
+| `rustinfer-cli` | `cli` | `InvalidFlag` | `delegated` |
 | `rustinfer-cli` | `cli` | `NoGeneratedConfig` | `unsupported` |
 | `rustinfer-cli` | `cli` | `Frontend` | `delegated` |
 | `rustinfer-cli` | `cli` | `Sluice` | `delegated` |
@@ -142,6 +147,7 @@ and component.
 | `rustinfer-kir` | `kc` | `ValueOutOfScope` | `delegated` |
 | `rustinfer-kir` | `kc` | `TypeMismatch` | `delegated` |
 | `rustinfer-kir` | `kc` | `ShapeMismatch` | `delegated` |
+| `rustinfer-kir` | `kc` | `NotUniform` | `delegated` |
 | `rustinfer-kir` | `kc` | `TooLarge` | `delegated` |
 | `rustinfer-kir` | `kc` | `Mlir` | `delegated` |
 | `rustinfer-kir` | `kc` | `Unsupported` | `delegated` |
@@ -237,13 +243,14 @@ and component.
 | `rustinfer-sluice` | `sluice` | `UnsupportedLayout` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `UnknownTransform` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `InvalidTransform` | `delegated` |
-| `rustinfer-sluice` | `sluice` | `InvalidStagingBudget` | `config` |
+| `rustinfer-sluice` | `sluice` | `InvalidStagingBudget` | `delegated` |
+| `rustinfer-sluice` | `sluice` | `InvalidCopyStreams` | `delegated` |
+| `rustinfer-sluice` | `sluice` | `InvalidReadThreads` | `config` |
 | `rustinfer-sluice` | `sluice` | `Device` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `PipelineClosed` | `internal` |
 | `rustinfer-sluice` | `sluice` | `DigestMissing` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `DigestMismatch` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `Manifest` | `delegated` |
-| `rustinfer-sluice` | `sluice` | `TransformUnavailable` | `unsupported` |
 | `rustinfer-sluice` | `sluice` | `SharedScaleTransform` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `StagingTooSmall` | `delegated` |
 | `rustinfer-target` | `target` | `CatalogEmpty` | `delegated` |
@@ -262,6 +269,8 @@ and component.
 | `rustinfer-target` | `target` | `StagingBusy` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownStream` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownEvent` | `delegated` |
+| `rustinfer-target` | `target` | `UnknownPrepared` | `delegated` |
+| `rustinfer-target` | `target` | `EventNotRecorded` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownKernel` | `delegated` |
 | `rustinfer-target` | `target` | `UnsupportedBinary` | `delegated` |
 | `rustinfer-target` | `target` | `MissingKernelIr` | `delegated` |

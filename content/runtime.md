@@ -9,13 +9,19 @@ summary: The executor, scheduler, KV cache and sampler as the SRS specifies them
 
 Read from SRS §3.2.11 to §3.2.19 and §3.2.21, `docs/observability.md`, and
 the state, sequence and concurrency diagrams, and `crates/rustinfer-target/`
-and `crates/rustinfer-planner/` at commit `f039b4d`. The `rustinfer-runtime`
-crate is an error type; issue #13 implements the R1 executor and #14 wires
-`run` through it. What the executor will drive is in the code since
-2026-11-12: the `Device` and `Launcher` traits with buffers, streams, events,
-copies, graph capture and counted host synchronisations in `rustinfer-target`
-(GitHub PR #21), and the placement the planner fills in `rustinfer-planner`
-(PR #20). No request has been served.
+and `crates/rustinfer-planner/` at commit `f039b4d`; the executor re-read
+from `crates/rustinfer-runtime/` at `cf19e53d` (2026-11-26). The R1 executor
+is in the code: PR #72 (#13, 2026-11-15) added the `Engine` and `Executor`
+with static batches, the KV block pool and the sampler; PR #116 binds every
+launch from the Plan's ABI arguments; PR #119 (#14, 2026-11-19) wires `run`
+through it end to end; PR #174 replays each bucket's launches as captured HIP
+graphs on ROCm and PR #177 makes a decode step one graph launch and its
+readback; PR #180 (#176) adds teacher forcing and logits capture for the
+margin-aware R1 acceptance (#120), which passes its four sets on gfx950.
+Issues #13 and #14 closed on 2026-11-26. No server exists (R3); requests
+come from `run`. By the test tags, of the R1 executor requirements four are
+implemented and four partial; the R1 scheduler, KV-cache and sampler
+requirements are below ([requirements](ref-requirements.html)).
 
 ## The first-class workload
 
@@ -39,19 +45,21 @@ RI-NFR-001 makes that testable: zero heap allocations on the decode path
 after warm-up, verified by an allocation-counting test on the CPU target.
 Two of the instruments exist in the code: the `Device` trait counts stream
 synchronisations, event synchronisations and readbacks (`SyncCounters`) so a
-test can prove a decode path performs no host synchronisation (RI-RT-010),
-and `capture` and `replay` take a sub-plan keyed by a batch bucket as graph
-segments split at the host-synchronising launches (RI-TGT-005, RI-GC-015),
-eager on the CPU reference. The planner call is `rustinfer_planner::place`,
+test can prove a decode path performs no host synchronisation (RI-RT-010,
+partial by its tags), and `capture` and `replay` take a sub-plan keyed by a
+batch bucket as graph segments split at the host-synchronising launches
+(RI-TGT-005, RI-GC-015), eager on the CPU reference and HIP graphs on ROCm
+since PR #174. RI-NFR-001 is partial by its tags. The planner call is `rustinfer_planner::place`,
 which validates the document, the profile and the topology, fills every
 placement and device slot and refuses a document with one left empty.
 
 | API verb | release |
 |---|---|
-| `enqueue(Request) -> RequestId`, `await_responses(timeout)` | R1 |
-| `cancel(RequestId)`, `iteration_stats()`, `request_stats()`, streaming responses | R2 |
+| `enqueue(Request) -> RequestId`, `await_responses(timeout)` | R1: in the code (`Executor` and `Engine`, PR #72) |
+| `cancel(RequestId)`, `iteration_stats()`, `request_stats()`, streaming responses | R2: #238, #239 |
 
-A `Request` carries prompt tokens, `SamplingConfig`, `max_new_tokens` in R1;
+A `Request` carries prompt tokens, `SamplingConfig`, `max_new_tokens` and,
+for teacher forcing, `forced_tokens` (RI-RT-011) in R1;
 `OutputConfig` (logprobs, logits, streaming), stop and bad words in R2; LoRA
 id, guided-decoding spec, priority and deadline in R3 (RI-RT-004). A launch
 failure aborts its batch naming the Plan entry and kernel id, marks those
@@ -61,12 +69,18 @@ activation arena is never shared between concurrent iterations (RI-RT-008).
 
 The concurrency rules are RI-CON-002 and the concurrency diagram: one device
 context per rank, submissions from many threads through one bounded queue,
-device buffers touched only by the executor thread. R1 is single-threaded;
-the diagram records the R2 design so the R1 types are shaped for it.
+device buffers touched only by the executor thread. In R1 an `Executor` runs
+its engine on one thread of its own, and `enqueue` and `await_responses` may
+be called from any thread (RI-RT-003); the diagram records the R2 design so
+the R1 types are shaped for it.
 
 ## The scheduler
 
-R1 has one policy, `static_batch`. R2 brings in-flight batching with
+R1 has one policy, `static_batch`, in the code since PR #72: a batch is
+admitted when none runs, its requests prefilled one by one and then decoded
+together, padded to their bucket (RI-SCH-003, partial by its tags). The R2
+scheduler is #234 to #236 in Epic #255; PRs #281 and #282 (the token-level
+core and in-flight batching) were in review on 2026-11-26. R2 brings in-flight batching with
 prefill requests first in a padding-free iteration (RI-SCH-001), decode
 tokens scheduled before prefill tokens within `max_batch_size` and
 `max_num_tokens` (RI-SCH-002), chunked prefill in KV-block-aligned chunks
@@ -88,7 +102,13 @@ the Plan, with a block table per sequence (RI-KVC-001). Allocation and
 release are O(1) from one pre-allocated pool with an LRU free list and no
 per-block heap allocation at run time (RI-KVC-002). A sequence longer than
 the profile's `max_seq_len` is refused at admission (RI-KVC-004). Those
-three are R1. R2 sizes the pool as the smaller of `free_gpu_memory_fraction`
+three are R1 and in the code since PR #72 (`BlockPool`); by the tags
+RI-KVC-002 and -004 are implemented and RI-KVC-001 is partial. The R1 KV
+dtypes bf16, fp8 with a per-tensor scale and MXFP4 (RI-KVC-008, `--kv-dtype`)
+run on the CPU reference (PR #48) and on gfx950, where fp8 KV and MXFP4 KV
+are two of the four R1 acceptance sets of #120 (MXFP4 KV by PRs #118 and
+#215); RI-KVC-008 is partial by its tags, its int8 and
+per-block fp8 part being R2 (#226). R2 sizes the pool as the smaller of `free_gpu_memory_fraction`
 (default 0.9) and an explicit `max_tokens` after weights and arena
 (RI-KVC-003), indexes filled blocks in a radix tree by prefix with reuse on
 by default and hits and misses counted (RI-KVC-005), stores FP8 and INT8
@@ -102,8 +122,10 @@ the planner's policy (RI-KVC-007); CXL and remote tiers are R4.
 ## The sampler
 
 Greedy, temperature, top-k and top-p run per request on device for the whole
-batch in one launch in R1; min-p, top-p decay and seeds follow in R2
-(RI-SMP-001). R2 also brings repetition, presence and frequency penalties,
+batch in one launch in R1, the Plan's one `sample` launch per iteration with
+its per-row parameters bound from the slot table (PR #72; the sampler
+generator reworked by PR #156, its barrier fixed by PR #196); min-p, top-p decay
+and seeds follow in R2 (RI-SMP-001, partial by its tags; #241). R2 also brings repetition, presence and frequency penalties,
 `no_repeat_ngram_size`, embedding bias, min and max tokens, stop and bad
 words (RI-SMP-002), logprobs from the same logits the sample was drawn from
 (RI-SMP-003), a caller-supplied host post-processor (RI-SMP-004) and
@@ -114,14 +136,15 @@ are R3; the grammar backend is open issue OI-006.
 
 ## Speculation, LoRA, distribution, the server
 
-All R3 or later and all Not started. Draft/target speculation with rejection
+All R2 or later and all Not started at `cf19e53d`. Draft/target speculation with rejection
 sampling and MTP for DeepSeek and Qwen MoE families, with acceptance metrics
 and the matrix refusals (RI-SPD-001 to -004); EAGLE-3 in R4. Run-time LoRA
 adapters with host and device caches, `max_loras` in flight, a request that
 waits for its adapter or fails and never runs without it (RI-LORA-001 to
 -003). Tensor parallelism on one node with one process per rank and a shared
-build id check in R2 (RI-DIST-001, -004); expert and attention data
-parallelism in R3; pipeline, context, multi-node over Ultra Ethernet, Helios
+build id check in R2 (RI-DIST-001, -004), over rustinfer's own collectives
+with no RCCL or NCCL (RI-ROC-006, ADR-015; #185, #251, #252); expert and
+attention data parallelism in R4 (RI-DIST-002, -003, SRS v0.5.22); pipeline, context, multi-node over Ultra Ethernet, Helios
 scale-up and disaggregated prefill and decode designed for and implemented
 in R4 (RI-DIST-005). The server (RI-SRV-001 to -006) implements the OpenAI
 chat-completions and completions shapes with SSE, `/v1/models`, `/health`
@@ -133,7 +156,10 @@ stack traces, and profiling toggles.
 ## Observability
 
 `docs/observability.md` holds the tier assessment SWG-001 §15.1 asks for and
-a signal inventory. Structured logging is R1 and done on the scaffold branch.
+a signal inventory, and since PR #133 the R1 log events by component and
+stage (RI-OBS-004). Structured logging is R1 and on `main` since the
+scaffold. The profiler (RI-OBS-007, ADR-012) is R1 and has its own
+[page](profiler.html).
 Metrics are R2 (RI-OBS-001): `rustinfer_requests_total{status}`,
 `rustinfer_iteration_duration_seconds`, `rustinfer_ttft_seconds`,
 `rustinfer_tpot_seconds`, `rustinfer_tokens_total{phase}`,

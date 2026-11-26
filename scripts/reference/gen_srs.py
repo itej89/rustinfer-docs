@@ -14,16 +14,19 @@ same function, and the Release 1 headline of the Progress page
 (data/r1-progress.json, common.r1_progress) from the same states."""
 import json
 
-from common import (R1_DATA, WEB, badge, commit, header, r1_progress, requirement_states,
-                    srs_meta, srs_requirements, state_counts, test_tags, tracker_state, write)
+from common import (R1_DATA, R2_DATA, WEB, badge, commit, header, r1_progress, release_progress,
+                    requirement_states, srs_meta, srs_requirements, state_counts, test_tags,
+                    tracker_state, write)
 
 reqs = srs_requirements()
 doc_version, doc_status = srs_meta()
 source, state = tracker_state()
 states = requirement_states(reqs, state, test_tags())
 counts = state_counts(states)
-# the Release 1 headline of the Progress page, from the same states
+# the Release 1 and Release 2 headlines of the Progress page, from the same states
 R1_DATA.write_text(json.dumps(r1_progress(states, state, source), indent=1) + "\n", encoding="utf-8")
+R2_DATA.write_text(json.dumps(release_progress(states, state, source, "R2"), indent=1) + "\n",
+                   encoding="utf-8")
 groups = []
 for r in reqs:
     if not groups or groups[-1][0] != r["group"]:

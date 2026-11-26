@@ -227,21 +227,6 @@
    "element": "c-cli"
   },
   {
-   "standard": "RCCL",
-   "level": "context",
-   "element": "x-gpu"
-  },
-  {
-   "standard": "RCCL",
-   "level": "container",
-   "element": "c-device"
-  },
-  {
-   "standard": "RCCL",
-   "level": "component",
-   "element": "rustinfer-target-rocm"
-  },
-  {
    "standard": "LLVM",
    "level": "context",
    "element": "x-llvm"

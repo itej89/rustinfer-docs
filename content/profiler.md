@@ -2,17 +2,29 @@
 title: Profiler (design)
 section: Runtime
 order: 5
-summary: The design under review for the profiler that finds the gaps by itself: one target-neutral timeline, a gap report, host collectors built on the state-of-the-art Rust and CPU tools, and a device backend per target built on that platform's own profiler and hardware counters, at close to zero cost when off.
+summary: The profiler that finds the gaps by itself, as merged for Release 1, with its remaining design: one target-neutral timeline, a gap report, host collectors built on the state-of-the-art Rust and CPU tools, and a device backend per target built on that platform's own profiler and hardware counters, at close to zero cost when off.
 ---
 
 # Profiler (design)
 
-**Status: under review, 2026-11-19.** PR 1,
-[#168](https://github.com/itej89/rustinfer/pull/168) (issue #166,
-ADR-012), is merged. It contains the timeline, the gap report, the device
-track, `profile report`, roctx markers and Tracy (behind a feature). PRs 2
-and 3 are still design. The contracts below are the merged code. Overheads
-are measured where marked, and the rest are targets.
+**Status at `cf19e53d`, 2026-11-26.** Three of the four steps of issue #166
+(ADR-012 and its amendments) are merged. PR 1,
+[#168](https://github.com/itej89/rustinfer/pull/168), gave the timeline, the
+gap report, the device track, `profile report`, roctx markers and Tracy
+(behind a feature). PR 2, [#173](https://github.com/itej89/rustinfer/pull/173),
+made rocprofiler-sdk's dispatch timestamps the ROCm timing method, with the
+event pairs as the fallback, and added the rocprofv3 import. PR 3 part 1,
+[#179](https://github.com/itej89/rustinfer/pull/179), added the automatic
+diagnosis (throughput, roofline, projections, findings) and
+`rustinfer profile diff`; PR #188 flags the profiler's own overhead. PR 3
+part 2, the hardware counters, PC sampling, thread trace and in-kernel
+stamps, is still design (ADR-012: "proposed"), and #166 stays open for it.
+The tuner profiles itself the same way since PR #182 (RI-OBS-008). Issue
+#127 closed on 2026-11-26 with Release 1; the overhead within 2 percent on
+hardware and the roctx/rocprofv3 alignment moved to Release 2 as #276. By
+the test tags RI-OBS-007 is partial and RI-OBS-008 implemented
+([requirements](ref-requirements.html)). The contracts below are the merged
+code. Overheads are measured where marked, and the rest are targets.
 
 ## Why
 
@@ -47,28 +59,31 @@ Read the stack from the bottom up. Each band is a layer, and the strip
 between two bands is the contract that layer offers the one above it.
 
 <div class="stack" role="img" aria-label="From the hardware upward: device backends per target, the host collectors, the timeline, and the gap report.">
-<div class="layer layer-3"><div class="layer-head"><span class="layer-no">4</span><span class="layer-name">Report</span><span class="chip chip-later">to build</span></div><p class="layer-note">The gap analysis, which needs nobody to read the trace. It prints one summary line per phase, the largest idle gaps, the slowest kernels and each kernel's bound (memory, compute or latency). It writes a Perfetto trace with host and device tracks on one timeline. <code>rustinfer profile report &lt;file&gt;</code> prints the same report from any saved trace, ours or rocprofv3's.</p><ul class="parts"><li class="part-chip-later">summary lines (key=value)</li><li class="part-chip-later">top-N gaps and kernels</li><li class="part-chip-later">roofline verdict per kernel</li><li class="part-chip-later">Perfetto trace</li><li class="part-chip-later">profile report CLI</li></ul></div>
+<div class="layer layer-3"><div class="layer-head"><span class="layer-no">4</span><span class="layer-name">Report</span><span class="chip chip-ok">built</span></div><p class="layer-note">The gap analysis, which needs nobody to read the trace. It prints one summary line per phase, the largest idle gaps, the slowest kernels and each kernel's bound (memory, compute or latency). It writes a Perfetto trace with host and device tracks on one timeline. <code>rustinfer profile report &lt;file&gt;</code> prints the same report from any saved trace, ours or rocprofv3's.</p><ul class="parts"><li class="part-chip-ok">summary lines (key=value)</li><li class="part-chip-ok">top-N gaps and kernels</li><li class="part-chip-ok">roofline verdict per kernel (#179)</li><li class="part-chip-ok">Perfetto trace</li><li class="part-chip-ok">profile report and profile diff CLI</li></ul></div>
 <div class="bound"><span class="bound-rule"></span><span class="bound-label">the Timeline: host spans and device records on one clock, joined by a correlation id per launch</span></div>
-<div class="layer layer-2"><div class="layer-head"><span class="layer-no">3</span><span class="layer-name">Timeline</span><span class="chip chip-later">to build</span></div><p class="layer-note">A target-neutral model of what happened: iterations, phases, launches, copies, syncs and readbacks on the host; kernels, copies and counters on each device. Every record carries the launch's correlation id. Device timestamps are aligned to the host clock by the backend's calibration.</p><ul class="parts"><li class="part-chip-later">correlation id per launch</li><li class="part-chip-later">clock calibration</li><li class="part-chip-later">per-device tracks</li></ul></div>
+<div class="layer layer-2"><div class="layer-head"><span class="layer-no">3</span><span class="layer-name">Timeline</span><span class="chip chip-ok">built</span></div><p class="layer-note">A target-neutral model of what happened: iterations, phases, launches, copies, syncs and readbacks on the host; kernels, copies and counters on each device. Every record carries the launch's correlation id. Device timestamps are aligned to the host clock by the backend's calibration.</p><ul class="parts"><li class="part-chip-ok">correlation id per launch</li><li class="part-chip-ok">clock calibration</li><li class="part-chip-ok">per-device tracks</li></ul></div>
 <div class="bound"><span class="bound-rule"></span><span class="bound-label">two collector contracts: HostCollector (spans, CPU counters) and DeviceProfiler (one implementation per target)</span></div>
-<div class="layer layer-1"><div class="layer-head"><span class="layer-no">2</span><span class="layer-name">Host collectors</span><span class="chip chip-part">partly built</span></div><p class="layer-note">These cover every target, because the host issues all work. Span timestamps come from the invariant TSC and are written to a ring buffer preallocated at load, with no allocation and no lock. Optional sources: hardware counters per span through perf_event_open, read with rdpmc; Tracy for a live view; samply or perf for sampling, using AMD IBS or Intel PEBS.</p><ul class="parts"><li class="part-chip-part">spans (#127, to move to the TSC ring)</li><li class="part-chip-later">perf_event counters</li><li class="part-chip-later">Tracy (feature)</li><li class="part-chip-later">samply / perf wrapper</li></ul></div>
+<div class="layer layer-1"><div class="layer-head"><span class="layer-no">2</span><span class="layer-name">Host collectors</span><span class="chip chip-part">partly built</span></div><p class="layer-note">These cover every target, because the host issues all work. Span timestamps come from the invariant TSC and are written to a ring buffer preallocated at load, with no allocation and no lock. Optional sources: hardware counters per span through perf_event_open, read with rdpmc; Tracy for a live view; samply or perf for sampling, using AMD IBS or Intel PEBS.</p><ul class="parts"><li class="part-chip-ok">spans on the TSC through quanta (#168)</li><li class="part-chip-later">perf_event counters</li><li class="part-chip-ok">Tracy (feature)</li><li class="part-chip-later">samply / perf wrapper</li></ul></div>
 <div class="bound"><span class="bound-rule"></span><span class="bound-label">each platform's own profiler, loaded with dlopen like the driver, so a build without the platform still compiles and runs</span></div>
-<div class="layer layer-0"><div class="layer-head"><span class="layer-no">1</span><span class="layer-name">Device backends</span><span class="chip chip-part">ROCm in part</span></div><p class="layer-note">One DeviceProfiler per target, built on that platform's tools and hardware features. ROCm uses rocprofiler-sdk for dispatch timestamps, counters, PC sampling and thread trace, and roctx markers for rocprofv3. Vulkan uses timestamp queries, performance queries and calibrated timestamps. RISC-V uses the Zicntr counters and Sscofpmf sampling. Meshes use the vendor's device counters.</p><ul class="parts"><li class="part-chip-ok">CPU (host spans)</li><li class="part-chip-part">ROCm: event pairs today</li><li class="part-chip-later">ROCm: rocprofiler-sdk</li><li class="part-chip-later">Vulkan · R2</li><li class="part-chip-later">RISC-V vector · R3</li><li class="part-chip-later">RISC-V mesh · R4</li></ul></div>
+<div class="layer layer-0"><div class="layer-head"><span class="layer-no">1</span><span class="layer-name">Device backends</span><span class="chip chip-part">ROCm in part</span></div><p class="layer-note">One DeviceProfiler per target, built on that platform's tools and hardware features. ROCm uses rocprofiler-sdk for dispatch timestamps, counters, PC sampling and thread trace, and roctx markers for rocprofv3. Vulkan uses timestamp queries, performance queries and calibrated timestamps. RISC-V uses the Zicntr counters and Sscofpmf sampling. Meshes use the vendor's device counters.</p><ul class="parts"><li class="part-chip-ok">CPU (host spans)</li><li class="part-chip-ok">ROCm: event pairs (fallback)</li><li class="part-chip-ok">ROCm: rocprofiler-sdk dispatch timing (#173)</li><li class="part-chip-later">ROCm: counters, PC sampling, ATT</li><li class="part-chip-later">Vulkan · R2</li><li class="part-chip-later">RISC-V vector · R3</li><li class="part-chip-later">RISC-V mesh · R4</li></ul></div>
 </div>
 
 ## The contracts
 
 The runtime never names a target. Each target's `Device` hands out a
 `DeviceProfiler`, and the runtime asks it for one mode at a time. The sketch
-below shows the shape for review. The PRs will fix the names.
+below shows the shape; the merged trait in
+`crates/rustinfer-target/src/profiler.rs` also has `calibration` and the
+graph-replay hooks (`times_replays`, `before_replay`, `after_replay`) that
+time a replayed HIP graph.
 
 ```rust
 /// What a run measures, one mode at a time. `#[non_exhaustive]`: Counters,
-/// PcSampling, ThreadTrace and InKernelStamps are added by PRs 2 and 3.
+/// PcSampling, ThreadTrace and InKernelStamps are to be added by PR 3 part 2.
 pub enum ProfileMode { Off, Timing }
 
-/// How a backend times kernels: `HostSpans` (cpu), `EventPairs` (ROCm,
-/// PR 1); `Rocprofiler` comes with PR 2.
+/// How a backend times kernels: `HostSpans` (cpu), `EventPairs` (ROCm
+/// fallback, PR 1), `Rocprofiler` (ROCm, PR 2).
 pub struct ProfileCapabilities { pub timing: TimingMethod }
 
 /// One per target. Every call takes the device it profiles, so a backend
@@ -173,14 +188,20 @@ The tests check three things on the mock device:
 | PR | content | GPU check |
 |---|---|---|
 | 1 — **merged** (#168) | Timeline, gap report, summary lines, Perfetto device, gap and idle tracks, `profile report`, the span buffer on `quanta`, Tracy feature, roctx markers, `scripts/profile/record.sh` | #120 step: `run --profile-out` then `profile report` on the bf16 TinyLlama run |
-| 2 | ROCm: rocprofiler-sdk buffered dispatch tracing as the timing method, the event-pair fallback, rocprofv3 import into `profile report` | #120: `method=rocprofiler`, and the report matches `rocprofv3 --kernel-trace` within 2% |
-| 3 | Hardware: rocprofiler-sdk counters and the roofline verdict, PC sampling, ATT for one kernel, `s.memrealtime` stamps; perf_event counters on the host | one decode GEMM and the sampler under each mode |
+| 2 — **merged** (#173) | ROCm: rocprofiler-sdk buffered dispatch tracing as the timing method, the event-pair fallback, rocprofv3 import into `profile report` | #120: `method=rocprofiler`, and the report matches `rocprofv3 --kernel-trace` within 2%; the 2 percent overhead check on hardware is #276 (R2) |
+| 3, part 1 — **merged** (#179, with #188) | the automatic diagnosis from the timeline: tokens per second and cost per token per phase, each kernel's bandwidth and arithmetic rate against the device peaks with its percent of roofline and bound, projections, rule findings; `profile diff`; the profiler's own overhead flagged | the GPU tests that attach a profile report |
+| 3, part 2 | Hardware: rocprofiler-sdk counters, PC sampling, ATT for one kernel, `s.memrealtime` stamps; perf_event counters on the host | one decode GEMM and the sampler under each mode; proposed in ADR-012, #166 open |
 | R2+ | the Vulkan, RISC-V vector and RISC-V mesh backends, each with its target | with each target's lowering |
 
-A second change is going on in parallel, without waiting for the profiler.
-It cuts the host overhead the code already shows on every eager launch:
-one `hipEventRecord` per bound buffer, the launch rebuilt each time, and
-blocking input copies. The profiler then measures the result.
+A second change ran in parallel, without waiting for the profiler, and is
+merged: it cut the host overhead the code showed on every eager launch
+(one `hipEventRecord` per bound buffer, the launch rebuilt each time,
+blocking input copies). PR #169 (#167) makes the eager decode path one HIP
+call per launch, PR #174 replays each bucket's launches as captured HIP
+graphs and PR #177 makes a decode step one graph launch and its readback
+(ADR-013). The profiler measured the result (GPU tests #170 and #178); that
+unprofiled decode with graph replay is about 12 percent slower than eager
+launches is a Release 2 issue, #257.
 
 ## Open questions for review
 

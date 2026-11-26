@@ -9,13 +9,19 @@ summary: How a Hugging Face checkpoint of the LLaMA family becomes a Model IR do
 
 Read from `crates/rustinfer-frontend/src/`, SRS §3.2.2 (`RI-FE`) at v0.3,
 `docs/api/frontend.md`, `docs/api/CHANGELOG.md` and issue #6 at commit
-`04a2a26`. GitHub PR #24 merged into `main` as 84449e7 on 2026-11-12 and
-closed issue #6: the crate `rustinfer-frontend` lowers the LLaMA family from
-a checkpoint directory into Model IR. Two #27 pull requests of 2026-11-13
-changed it since: PR #30 replaced its safetensors header parser with the one
-shared reader in `rustinfer-artifact`, and PR #33 (04a2a26) made dtypes a
-per-tensor expectation. No subcommand calls it yet; `build` wires it to the graph
-compiler and the artifact writer in #11.
+`04a2a26`, and re-checked at `cf19e53d` (SRS v0.5.22, 2026-11-26). GitHub
+PR #24 merged into `main` as 84449e7 on 2026-11-12 and closed issue #6: the
+crate `rustinfer-frontend` lowers the LLaMA family from a checkpoint
+directory into Model IR. Two #27 pull requests of 2026-11-13 changed it
+since: PR #30 replaced its safetensors header parser with the one shared
+reader in `rustinfer-artifact`, and PR #33 (04a2a26) made dtypes a
+per-tensor expectation; PR #42 (#26) made Qwen3's QK norm lower, and PR #49
+(#35) added the Quark and compressed-tensors MXFP4 import. Since PR #73
+(#11, 2026-11-19) `build` calls `rustinfer_frontend::lower` and hands the
+result to the graph compiler and the artifact writer; `run` and `serve` call
+it on a first load (`first_load.rs`), and `tune --model` (PR #119) reads the
+model's shapes through it. Of the five R1 frontend requirements the test
+tags count four implemented and one partial ([requirements](ref-requirements.html#322-frontend)).
 
 ## What it takes and what it gives
 
@@ -70,7 +76,8 @@ data range; an unknown RoPE scaling type.
 | LLaMA | `llama` | <span class="state-ok">lowers</span> — golden graph `tests/golden/llama.json` |
 | Mistral | `mistral` | <span class="state-ok">lowers</span> without an active sliding window — golden graph `mistral.json` |
 | Qwen2, Qwen2.5 | `qwen2` | <span class="state-ok">lowers</span> — golden graph `qwen2.json` |
-| Qwen3 | `qwen3` | <span class="state-part">parsed, refused at lowering</span> — QK norm, until #26 |
+| Qwen3 | `qwen3` | <span class="state-ok">lowers</span> with its QK norm as a grouped `rmsnorm` (PR #42, #26) — golden graph `qwen3.json` |
+| the four families as MXFP4 checkpoints (AMD Quark, compressed-tensors) | the same four | <span class="state-ok">lowers</span> (PR #49, #35) — golden graphs `mxfp4_quark_<family>.json` and `mxfp4_compressed_tensors_<family>.json` |
 
 ## The Architecture seam
 
@@ -115,11 +122,11 @@ approximated (RI-FE-001 v0.3, issue #6):
 
 | gap | refusal | lifted by |
 |---|---|---|
-| Qwen3 QK norm (`q_norm`, `k_norm`, a per-head `rmsnorm`) | refused as R2: the R1 `rmsnorm` normalises over the whole last dimension, so lowering it would be silently wrong | #26, a per-head attribute on `rmsnorm`; the `qwen3` fixture then gets a golden graph |
-| `llama3`, `yarn` and `dynamic` RoPE scaling | parsed, then refused: `rope_scaling type … (Model IR v1 carries linear scaling only)`; this rejects Llama 3.1 and later | issue [#31](https://github.com/itej89/rustinfer/issues/31) (open, R2): a static frequency-table attribute on `rope` (RI-MIR-004), computed by the frontend from `rope_scaling`, read by the CPU reference kernel; moved out of #27 because the SRS places it in R2 |
-| An active sliding window (Mistral's `sliding_window`, Qwen's under `use_sliding_window`) | refused as R2 (RI-MIR-010 window groups) | R2 |
+| ~~Qwen3 QK norm (`q_norm`, `k_norm`, a per-head `rmsnorm`)~~ | lifted by PR #42 (2026-11-13): `rmsnorm` carries a group, so the norm runs per head | done, #26 closed; golden graph `qwen3.json` |
+| `llama3`, `yarn` and `dynamic` RoPE scaling | parsed, then refused: `rope_scaling type … (Model IR v1 carries linear scaling only)`; this rejects Llama 3.1 and later | issue [#31](https://github.com/itej89/rustinfer/issues/31) (open, R2, in Epic #255): a static frequency-table attribute on `rope` (RI-MIR-004), computed by the frontend from `rope_scaling`, read by the CPU reference kernel; moved out of #27 because the SRS places it in R2; PR #291 implements it and was in review on 2026-11-26 |
+| An active sliding window (Mistral's `sliding_window`, Qwen's under `use_sliding_window`) | refused as R2 (RI-MIR-010 window groups) | R2: #224 (several KV groups and per-layer sliding windows) |
 | `partial_rotary_factor` other than 1 (rotating part of the head) | refused naming the field, at top level or inside `rope_parameters` (HF-CONFIG HFC-5, PR #55, 6a18042) | no release schedules it; the R1 `rope` rotates the whole head |
-| ~~One dtype per checkpoint~~ | lifted by PR #33 (2026-11-13): each `ExpectedTensor` carries its own dtype expectation, so an architecture can declare a mixed fp8 and bf16 checkpoint (the unit tests' `test_mixed` architecture lowers one end to end). The LLaMA family still expects every tensor in the compute dtype (`bf16`, `fp16` or `fp32`) and defers `fp8_e4m3` and `fp8_e4m3fnuz` weights to R2 as a pre-quantized checkpoint (RI-FE-006, tagged `Groundwork for`); a mismatch is `DtypeMismatch` naming the tensor, the expected and the found dtype | done; pre-quantized checkpoints are R2 (RI-FE-006) |
+| ~~One dtype per checkpoint~~ | lifted by PR #33 (2026-11-13): each `ExpectedTensor` carries its own dtype expectation, so an architecture can declare a mixed fp8 and bf16 checkpoint (the unit tests' `test_mixed` architecture lowers one end to end). The LLaMA family still expects every tensor in the compute dtype (`bf16`, `fp16` or `fp32`) and defers `fp8_e4m3` and `fp8_e4m3fnuz` weights to R2 as a pre-quantized checkpoint (RI-FE-006, tagged `Groundwork for`); a mismatch is `DtypeMismatch` naming the tensor, the expected and the found dtype | done; FP8 pre-quantized checkpoints are R2 (RI-FE-006, #227) |
 
 Supported families by release are on [supported models](supported-models.html);
 the Model IR the frontend lowers to is on [design](design.html).

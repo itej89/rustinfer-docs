@@ -10,11 +10,20 @@ summary: The pass that places weights, KV tiers, phases and serving functions ac
 
 Read from SRS §3.2.6 (`RI-PLN`), §2.1, ADR-006,
 `docs/planning/datacenter-device-inventory.md` §9, `crates/rustinfer-planner/src/`,
-`docs/api/topology.md`, SRS v0.3 and ADR-009 at commit `04a2a26`. GitHub PR #20 merged into
+`docs/api/topology.md`, SRS v0.3 and ADR-009 at commit `04a2a26`, re-checked
+at `cf19e53d` (2026-11-26). GitHub PR #20 merged into
 `main` as d886a3c on 2026-11-12 and closed issue #15: the crate holds the
 R1 interfaces, the topology model and the single-device planner, and
 discovery and the cost-model planner answer `not_implemented` until
-Release 2. That is the owner's decision, recorded in the SRS changelog:
+Release 2, still so at `cf19e53d`. Since Release 1 the runtime is the
+planner's caller: at load the executor checks a pinned section
+(`check_pinned`), builds the topology of its one opened device
+(`topology_device`) and calls `place` with the `SingleDevicePlanner`
+(`crates/rustinfer-runtime/src/load.rs`). The three R1 planner requirements
+(RI-PLN-001, -003, -005) are implemented by their tags. The R2 work is
+#249 (node discovery and placement cached by topology hash) and #250
+(placement across GPUs and the host, DRAM, NVMe and RDMA tiers from a cost
+model) in Epic #255. That is the owner's decision, recorded in the SRS changelog:
 interfaces in Release 1 and implementation in Release 2, so the R1 types are
 shaped by the R2 job.
 
@@ -38,14 +47,15 @@ the device inventory's §9 is the longer form. The table is the code's
 
 | element | attributes in the code |
 |---|---|
-| `Device` | `name`; `architecture`, the target registry's string; `compute_kind` (`simt`, `vector`, `mesh`, `scalar_cores`, `sram_decode`); `matrix_formats`, Model IR dtypes; `phase_affinity` (`prefill`, `decode`, either, both or none); `local_tier`, an index into the memory tiers; `graph_capture`. The SRS also names whether rustinfer generates code for the device or only routes around it; the code does not carry that yet |
+| `Device` | `name`; `architecture`, the target registry's string; `compute_kind` (`simt`, `vector`, `mesh`, `scalar_cores`, `sram_decode`); `matrix_formats`, Model IR dtypes; `phase_affinity` (`prefill`, `decode`, either, both or none); `local_tier`, an index into the memory tiers; `graph_capture`; since PR #112 (#92, SRS v0.5) `compute_units`, `compute_dies`, the compute and memory partition modes and the copy engines per direction, each absent when the device description cannot read it. The SRS also names whether rustinfer generates code for the device or only routes around it; the code does not carry that yet |
 | `MemoryTierSpec` | `name`; `kind`, the Model IR placement tier (`hbm`, `dram`, `cxl`, `nvme`); `capacity_bytes`; `read_bandwidth_bytes_per_s` and `write_bandwidth_bytes_per_s`; `latency_ns`; `sharing_scope` (`device`, `socket`, `node`, `rack`, `cluster`); `reachable_from`, the devices that reach it each with a mechanism (`direct`, `peer_to_peer`, `rdma`, `cxl`, `dpu_mediated`) |
 | `Link` | two distinct `endpoints`; `bandwidth_bytes_per_s`; `latency_ns`; `adjacency` (`point_to_point`, `switched`, `ring`, `mesh`; the SRS says crossbar, ring, mesh, PCIe tree); `hardware_collectives` |
 | `OffloadEngine` | `name`; `device`; `functions` (`ingress`, `tokenization`, `streaming`, `kv_eviction`, `storage_io`) |
 
 In the code a `Topology` goes to and from canonical JSON (sorted keys,
-compact, exact integers) under `topology_version` 1, the only version the
-reader accepts; the reader is bounded before parsing
+compact, exact integers) under `topology_version` 2 since PR #112 (the
+v0.5 device fields), the reader accepting 1 and 2, a version-1 document
+never carrying those fields; the reader is bounded before parsing
 (`TOPOLOGY_MAX_DOCUMENT_BYTES`) and every list by a `TOPOLOGY_MAX_*`
 constant ([constants](ref-constants.html)); `validate` refuses a fault naming
 the field by path (`devices[2].local_tier`), a duplicate name naming the
@@ -53,7 +63,7 @@ list, and an unknown, missing or mistyped field as `malformed`. An empty
 topology is valid and is what an unpinned artifact carries. The artifact's
 `topology` and `placement` sections exist in `rustinfer-artifact` since
 Codeberg PR #21 and are empty unless pinned (RI-PLN-005: "format
-stability"); the `build` that writes them is #11.
+stability"); `build` writes them since PR #73 (#11).
 
 ## Placement in the code
 
@@ -93,8 +103,9 @@ tiers on different NUMA nodes. The topology already names each tier by
 index, so the planner was throwing that away. Nor could a slot say that a
 tensor is one shard of a tensor-parallel split. The change was made while
 every shipped slot is empty, because the graph compiler (#10) and the
-executor (#13) are about to start reading slots, and changing them later
-would mean migrating every pinned artifact.
+executor (#13) were about to start reading slots, and changing them later
+would have meant migrating every pinned artifact. Since Release 1 the
+executor fills them at load through `place`.
 
 | | before PR #32 | in the code at `04a2a26` (RI-MIR-005, RI-PLN-003, RI-PLN-005) |
 |---|---|---|

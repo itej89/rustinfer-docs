@@ -41,8 +41,8 @@ section, group and order. The sections, in sidebar order, are Introduction
 Trackers and Reference.
 
 The Standards section follows the Matins model: `standards.md` is the
-Standards map, and each of the 32 standards SRS §1.4 marks `mandatory R<n>`
-(22 from R1, 4 from R2, 6 from R3)
+Standards map, and each of the 31 standards SRS §1.4 marks `mandatory R<n>`
+(22 from R1, 3 from R2, 6 from R3; RCCL left the list with SRS v0.5.18)
 has four pages, `std-<id>.md` (overview), `std-<id>-requirements.md`,
 `std-<id>-audit.md` and `std-<id>-tracker.md`, grouped in the navigation as
 `<Area> / <Name> <version>`, with its record in `data/standards/<id>.json`
