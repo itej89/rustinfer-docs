@@ -91,10 +91,14 @@ imported by `build.py` and scans every page for tracker tables (a first
 column of ids such as `R1-3`, `OI-009`, `RI-KC-002`, `ADR-005` and a Status
 column), classifies each row from the start of its status cell, and draws
 the pies. The site-wide pie counts every item of every release, so it falls
-whenever the SRS adds scope; above it, the **Release 1 card** reads
-`data/r1-progress.json` (written by `gen_srs.py`) and shows three numbers,
-each defined in small text under it: the R1 requirements implemented,
-partial and planned of the R1 total (the requirements page's R1 row, from the
+whenever the SRS adds scope; above it, one **release card** per release, Release 2
+first (`data/r2-progress.json`, Epic #255), then Release 1 (`data/r1-progress.json`,
+Epic #1), both written by `gen_srs.py`. A card's headline is the release as its
+epic tracks it (`Complete` once the epic is closed with every checklist issue
+closed, else the share of them closed); under it are three numbers,
+each defined in small text under it: the release's requirement test-tag
+coverage (implemented, partial and planned of its total, a measure of the
+tests' tags, not of the release) (the requirements page's R1 row, from the
 test tags on `main`); the issues of the Epic #1 checklist that gate R1 and
 how many are closed on the tracker (the items the Epic lists for R2 and R3
 left out); and the R1 requirements planned on `main` whose `Verifies` or

@@ -52,7 +52,7 @@ changes only when a release revises the document, so it is *Draft* for every req
 [progress](progress.html) page counts: that page reads the *state* column of each component table
 below, implemented as done, partial as progress, reserved only and planned as later. The tracker
 state is read live from GitHub
-(`data/progress-snapshot.json`, fetched 2026-11-26 17:35 UTC); the
+(`data/progress-snapshot.json`, fetched 2026-11-26 18:11 UTC); the
 [issues](issues.html) page computes its *SRS requirements implemented* headline from the same code.
 
 ## 3.2.1 CLI

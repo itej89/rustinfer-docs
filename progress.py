@@ -248,24 +248,43 @@ def release_card(release):
     number = release[1:]
     r = d["requirements"]
     total = r["total"]
-    pct = round(100 * r["implemented"] / total) if total else 0
-    ring = pie({"done": r["implemented"], "progress": r["partial"], "later": r["planned"]}, 132, 0.58)
+    e = d.get("epic")
+    # The headline is the release as its epic tracks it; the test-tag
+    # coverage of its requirements is one of the stats under it.
+    if e and e["total"]:
+        complete = e.get("epic_closed") and e["closed"] == e["total"]
+        pct = round(100 * e["closed"] / e["total"])
+        ring = pie({"done": e["closed"], "open": e["total"] - e["closed"]}, 132, 0.58)
+        big = "Complete" if complete else f"{pct}%"
+        small = (f'Epic {_issue(e.get("number", 1))} closed: all {e["total"]} of its checklist issues done'
+                 if complete else
+                 f'of the {e["total"]} issues of Epic {_issue(e.get("number", 1))} closed')
+        legend = (f'<li><span class="sw st-done"></span>Closed <b>{e["closed"]}</b></li>'
+                  f'<li><span class="sw st-open"></span>Open <b>{e["total"] - e["closed"]}</b></li>')
+    else:
+        pct = round(100 * r["implemented"] / total) if total else 0
+        ring = pie({"done": r["implemented"], "progress": r["partial"], "later": r["planned"]}, 132, 0.58)
+        big, small = f"{pct}%", f"of the {total} {release} requirements implemented on <code>main</code>"
+        legend = (f'<li><span class="sw st-done"></span>Implemented <b>{r["implemented"]}</b></li>'
+                  f'<li><span class="sw st-progress"></span>Partial <b>{r["partial"]}</b></li>'
+                  f'<li><span class="sw st-later"></span>Planned <b>{r["planned"]}</b></li>')
     when = d["fetched_at"][:16].replace("T", " ")
     tracker = "read live from GitHub" if d["tracker"] == "live" else "the committed snapshot"
     stats = [
         '<div class="r1-stat">'
         f'<span class="r1-num">{r["implemented"]} <i>·</i> {r["partial"]} <i>·</i> {r["planned"]}'
         f'<small> of {total}</small></span>'
-        f'<span class="r1-what">{release} requirements implemented · partial · planned</span>'
+        f'<span class="r1-what">{release} requirement test-tag coverage: implemented · partial · planned</span>'
         f'<span class="r1-def">The requirements whose first release is {release} in SRS-RI-v0.1, each in the '
-        'state the tests on <code>main</code> give it (<code>docs/testing.md</code>): implemented with a '
+        'state the tags of the tests on <code>main</code> give it (<code>docs/testing.md</code>): implemented with a '
         '<code>Verifies</code> tag and no <code>Groundwork for</code> tag, partial with any '
-        '<code>Groundwork for</code> tag, planned with neither'
+        '<code>Groundwork for</code> tag, planned with neither. A bookkeeping measure of the tests, not of '
+        'the release: a tag left <code>Groundwork for</code> after its work merged, or a clause that also names a '
+        'later release, keeps a requirement partial'
         + (f' ({r["reserved_only"]} of them with <code>Reserved</code> tags only)' if r["reserved_only"] else '')
         + f'. The same numbers as the {release} row of the <a href="ref-requirements.html#headline">requirements</a>.'
         '</span></div>',
     ]
-    e = d.get("epic")
     if e:
         epic = e.get("number", 1)
         later = "; the items it lists for R2 and R3 are left out" if release == "R1" else ""
@@ -298,12 +317,9 @@ def release_card(release):
         '<header class="r1-head">' + ring
         + '<div class="dash-figure">'
         f'<span class="r1-kicker" id="{anchor}">Release {number}</span>'
-        f'<span class="dash-big">{pct}%</span>'
-        f'<span class="dash-small">of the {total} {release} requirements implemented on <code>main</code></span>'
-        '<ul class="dash-legend">'
-        f'<li><span class="sw st-done"></span>Implemented <b>{r["implemented"]}</b></li>'
-        f'<li><span class="sw st-progress"></span>Partial <b>{r["partial"]}</b></li>'
-        f'<li><span class="sw st-later"></span>Planned <b>{r["planned"]}</b></li></ul></div></header>'
+        f'<span class="dash-big">{big}</span>'
+        f'<span class="dash-small">{small}</span>'
+        '<ul class="dash-legend">' + legend + '</ul></div></header>'
         '<div class="r1-stats">' + "".join(stats) + '</div>'
         f'<p class="r1-foot">At <code>{html.escape(d["commit"])}</code>; tracker {tracker}, fetched '
         f'{when} UTC. Release {number} only: the pie below counts every tracker item of every release, so it '

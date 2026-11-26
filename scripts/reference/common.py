@@ -491,6 +491,7 @@ def release_progress(states, state, source, release):
         gate = [x for x in state[checklist_key] if x["release"] == release]
         closed = [x["number"] for x in gate if issues.get(x["number"], {}).get("state") == "closed"]
         epic = {"number": epic_number, "total": len(gate), "closed": len(closed), "closed_issues": closed,
+                "epic_closed": issues.get(epic_number, {}).get("state") == "closed",
                 "open_issues": [x["number"] for x in gate if x["number"] not in closed]}
     open_pulls = None
     if "pull_tags" in state:
