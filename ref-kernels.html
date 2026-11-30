@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel list — rustinfer</title>
+<meta name="description" content="Every generator on main with its version, dtypes and forms, tuner axes, CPU reference and tests; the unmerged kernel work by PR; how to regenerate; the LLVM fork and tooling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li><li><a href="ref-kernels.html" class="here">Kernel list</a></li><li><details class="nav-sub"><summary>Model kernels</summary><ul><li><a href="ref-model-kernels.html">Overview</a></li><li><a href="ref-mk-text-moe-mla.html">Text MoE and MLA</a></li><li><a href="ref-mk-hybrid-linear-attention.html">Hybrid linear attention</a></li><li><a href="ref-mk-dense-gqa.html">Dense and GQA</a></li><li><a href="ref-mk-vision-understanding.html">Vision understanding</a></li><li><a href="ref-mk-audio.html">Audio</a></li><li><a href="ref-mk-image-generation.html">Image generation</a></li><li><a href="ref-mk-video-generation.html">Video generation</a></li><li><a href="ref-mk-multimodal-omni.html">Multimodal and omni</a></li></ul></details></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <!-- Generated by scripts/reference/gen_kernels.py from the rustinfer checkout; do not edit by hand. Regenerate with `.venv/bin/python scripts/reference/gen_kernels.py`. -->
+<h1 id="kernel-list">Kernel list</h1>
+<p>Copied from <code>docs/kernels.md</code> of the rustinfer repository at commit d13cd15a 2026-11-30.</p>
+<blockquote>
+<p>Last updated: 2026-11-29. Sources: the generator registry on <code>main</code> (<code>crates/rustinfer-generators/src</code>), the open pull
+requests' bodies (named in each row), and <code>docs/api/generators.md</code> (axes, ABIs, tolerances). The model-to-kernel inventory (which kernel each open-model family
+needs, and the status of each) is <code>docs/planning/model-kernels/README.md</code> (PR #387, not yet on
+<code>main</code>): this page does not repeat it.</p>
+</blockquote>
+<h2 id="how-to-read-this-page">How to read this page</h2>
+<ul>
+<li><strong>Merged</strong> means on <code>main</code> at the commit of this page. <strong>PR #N</strong> means only on that unmerged pull request's branch:
+  the kernel, the number or the test does not exist on <code>main</code>.</li>
+<li><strong>Shipped catalog</strong>: none. <code>main</code> commits no tuning catalog for gfx950 (the only committed JSON under <code>crates</code> besides
+  test fixtures is <code>crates/rustinfer-kc/src/bench/gfx950_measured.json</code>, hardware constants of the target). A catalog is
+  produced by <code>rustinfer tune</code> on a gfx950 box and committed by the owner after review (<code>docs/api/catalog.md</code>). A model whose keys are not in a catalog is tuned at <code>rustinfer build</code> or runs the generator's default point.</li>
+<li><strong>Tests</strong>: CPU reference = <code>crates/rustinfer-target/src/reference/*</code> (the definition each generator is checked
+  against); kc tests = <code>crates/rustinfer-kc/tests/*</code> (Kernel IR interpreter and the race-checking lane simulator against
+  the CPU reference); GPU tests = <code>crates/rustinfer-target-rocm/tests/gpu_*.rs</code> (<code>--ignored</code>, need a gfx950) and the
+  tuner, which validates every chosen point against the CPU reference (<code>passed=true</code>).</li>
+</ul>
+<h2 id="the-list-main">The list (main)</h2>
+<p>Versions are the <code>Generator::version()</code> of <code>main</code>. Axes name the tuner's form axes (settings are in
+<code>docs/api/generators.md</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Generator</th>
+<th>Ver.</th>
+<th>Computes</th>
+<th>Dtypes / forms on main</th>
+<th>Tuner axes</th>
+<th>CPU reference</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemm</code></td>
+<td>8</td>
+<td><code>out = a x b</code> with bias, scale and SiLU/GELU epilogues</td>
+<td><code>dtype</code> 0 bf16, 1 fp8 E4M3, 2 MXFP4 weight; <code>activations</code> 0 bf16 (W4A16), 1 MXFP8, 2 MXFP4 (W4A4, block-scaled matrix op); <code>scale</code> 0 none, 1 one f32, 2 per column; weight <code>layout</code> <code>[k,n]</code> or <code>[n,k]</code>; output bf16 or f32</td>
+<td><code>tile_m/n/k</code>, <code>waves</code>, <code>pipeline_depth</code>, <code>buffers</code>, <code>split_k</code>, <code>split_combine</code>, <code>group_m</code>, <code>block_variant</code>, <code>mma_schedule</code>, <code>swizzle</code>, <code>prefetch</code>, <code>vectorize</code>, <code>cache_hints</code></td>
+<td><code>reference::matmul</code>, <code>mx_matmul</code></td>
+<td>kc: <code>m32_gemm</code>, <code>split_k</code>, <code>split_k_atomic</code>, <code>mxfp4_gemm</code>, <code>mx_kernel_ir</code>, <code>mx_model_keys</code>, <code>block_variants</code>; GPU: <code>gpu_mxfp4</code>, <code>gpu_block_variants</code></td>
+</tr>
+<tr>
+<td><code>attention_prefill</code></td>
+<td>8</td>
+<td>causal prefill attention over a prompt</td>
+<td>bf16; GQA</td>
+<td>see <code>docs/api/generators.md</code></td>
+<td><code>reference::attention_prefill</code></td>
+<td>kc: <code>attention_prefill_lazy</code>, <code>attention_prefill_masking</code>; tuner validation</td>
+</tr>
+<tr>
+<td><code>attention_decode_paged</code></td>
+<td>6</td>
+<td>one query row per request over a paged KV pool</td>
+<td>KV <code>kv_dtype</code> 0 bf16, 1 fp8 E4M3, 2 MXFP4 (both dequantized to bf16 in the kernel); block 16 or 32; split-KV</td>
+<td><code>tile_m</code>, <code>tile_n</code>, <code>tile_k</code>, <code>split_k</code>, <code>pipeline_depth</code>, <code>transposed_scores</code>, <code>native_exp</code></td>
+<td><code>reference::attention_decode_paged</code></td>
+<td>kc: <code>decode_gqa</code>, <code>decode_split_kv</code>, <code>mxfp4_kv</code>, <code>dot_form</code></td>
+</tr>
+<tr>
+<td><code>attention_mixed</code></td>
+<td>6</td>
+<td>prefill chunks and decode rows in one launch (<code>--mixed</code>, chunked prefill)</td>
+<td>same <code>kv_dtype</code> 0 to 2 as decode (dequantizing); flat grid; one-wave transposed scores; ring <code>pipeline_depth</code> 2 and 3</td>
+<td><code>tile_m/n/k</code>, <code>split_k</code>, <code>transposed_scores</code>, <code>pipeline_depth</code>, <code>native_exp</code>, <code>waves</code></td>
+<td><code>reference::attention_mixed</code></td>
+<td>kc: <code>mixed_attention</code>, <code>mixed_flat</code>, <code>mixed_ring</code>, <code>mixed_transposed</code>; runtime: <code>tests/executor/mixed.rs</code>, <code>chunked.rs</code></td>
+</tr>
+<tr>
+<td><code>attention_merge</code></td>
+<td>1</td>
+<td>second stage of split-KV: merges partial states</td>
+<td>f32 workspace, bf16 out</td>
+<td><code>tile_m</code></td>
+<td><code>reference::attention_merge</code></td>
+<td>kc: <code>attention_merge</code></td>
+</tr>
+<tr>
+<td><code>rope</code></td>
+<td>2</td>
+<td>rotary embedding plus KV-cache write (<code>kv_cache_write</code>)</td>
+<td>bf16 pools, fp8 and MXFP4 pools (dequantizing path)</td>
+<td>see <code>docs/api/generators.md</code></td>
+<td><code>reference::rope</code>, <code>kv_cache_write</code></td>
+<td>kc: <code>generators_r1</code>, <code>mxfp4_kv</code></td>
+</tr>
+<tr>
+<td><code>rmsnorm</code></td>
+<td>3</td>
+<td>RMSNorm, one-pass</td>
+<td>bf16, f32</td>
+<td><code>tile_m</code></td>
+<td><code>reference::rmsnorm</code></td>
+<td>kc: <code>rmsnorm_one_pass</code></td>
+</tr>
+<tr>
+<td><code>embedding</code></td>
+<td>2</td>
+<td>token gather from the embedding table</td>
+<td>bf16</td>
+<td><code>tile_n</code></td>
+<td><code>reference::embedding</code></td>
+<td>kc: <code>generators_r1</code></td>
+</tr>
+<tr>
+<td><code>logits_head</code></td>
+<td>5</td>
+<td>final projection on the rows that sample</td>
+<td>bf16; f32 logits</td>
+<td>see <code>docs/api/generators.md</code></td>
+<td><code>reference::logits_head</code></td>
+<td>kc: <code>generators_r1</code>; CLI: <code>tests/commands/logits.rs</code></td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td>7</td>
+<td>greedy, temperature, top-k, top-p, min-p, repetition penalties</td>
+<td>f32 logits; one kernel per pass</td>
+<td><code>tile_n</code>, <code>pipeline_depth</code></td>
+<td><code>reference::sample</code></td>
+<td>kc: <code>sample_device</code>, <code>tune_sample</code>; GPU: tuner</td>
+</tr>
+<tr>
+<td><code>advance_step</code></td>
+<td>2</td>
+<td>in-graph step advance (positions, slots, lengths)</td>
+<td>i32</td>
+<td>none</td>
+<td><code>reference::advance_step</code></td>
+<td>kc: <code>generators_r1</code></td>
+</tr>
+<tr>
+<td><code>quantize</code> / <code>dequantize</code></td>
+<td>2</td>
+<td>activation and KV quantization (fp8, MXFP4)</td>
+<td>fp8 E4M3, MXFP4 (E2M1 + UE8M0)</td>
+<td><code>tile_n</code></td>
+<td><code>reference::quantize</code>, <code>dequantize</code></td>
+<td>kc: <code>mx_transforms</code>, <code>mx_kernel_ir</code>; GPU: <code>gpu_mxfp4</code> (bit-exact transforms)</td>
+</tr>
+<tr>
+<td><code>mx_transform</code></td>
+<td>1</td>
+<td>weight and activation MX transforms (the build-time quantizer)</td>
+<td>element E2M1 or E4M3; source bf16, f16, f32; block axis first or last</td>
+<td><code>tile_n</code></td>
+<td><code>reference::mx_quantize</code>, <code>mx_dequantize</code></td>
+<td>kc: <code>mx_transforms</code>; GPU: <code>gpu_mxfp4</code></td>
+</tr>
+<tr>
+<td><code>residual_add</code></td>
+<td>2</td>
+<td><code>out = a + b</code></td>
+<td>bf16, f32</td>
+<td><code>tile_n</code></td>
+<td><code>reference::residual_add</code></td>
+<td>kc: <code>generators_r1</code></td>
+</tr>
+<tr>
+<td><code>silu_and_mul</code></td>
+<td>2</td>
+<td><code>silu(gate) x up</code></td>
+<td>bf16, f32</td>
+<td><code>tile_n</code></td>
+<td><code>reference::silu_and_mul</code></td>
+<td>kc: <code>generators_r1</code></td>
+</tr>
+<tr>
+<td><code>fusion</code></td>
+<td>1</td>
+<td>fused elementwise chains chosen by the graph compiler</td>
+<td>as the fused ops</td>
+<td>per fused op</td>
+<td>composition of the above</td>
+<td>kc: <code>fusion</code></td>
+</tr>
+</tbody>
+</table>
+<p>Not generators, listed so the question is answered: cross-lane reductions are Kernel IR operations (kc: <code>cross_lane</code>;
+GPU: <code>gpu_reductions</code>); the collectives (all-reduce, reduce-scatter, all-gather) are runtime operations described in
+<a href="https://github.com/itej89/rustinfer/blob/main/docs/collectives.md"><code>collectives.md</code></a> with a CPU reference (<code>reference::all_reduce</code> and friends) and no generator; KV-cache copy and write are <code>rope</code>'s cache write and the
+runtime's block copy, not separate generators. MoE kernels (router, permute, grouped GEMM, combine) are PR #390, not on
+<code>main</code>.</p>
+<h2 id="not-on-main-unmerged-kernel-work">Not on main: unmerged kernel work</h2>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Versions</th>
+<th>Adds</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR #355 (base <code>main</code>)</td>
+<td><code>attention_mixed</code> 8 (4 there as first cut), <code>rope</code> 3</td>
+<td>Low-precision attention (RI-KC-027): KV <code>kv_dtype</code> 3 (fp8, Hadamard-rotated keys) and 4 (MXFP4, value scales along the keys) on <code>amdgpu.scaled_mfma</code>; the rotated, quantizing cache write; MXFP4 transposed step with <code>ds_read_b64_tr_b4</code>; <code>pipeline_depth</code> 2 and 3 for fp8 and MXFP4 pools; <code>mixed_capped</code>, <code>lowprec_attention</code>, <code>lowprec_ring</code>, <code>lowprec_transposed</code> tests; GPU <code>gpu_mxfp4</code></td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #364 (base: #355's branch)</td>
+<td><code>gemm</code> 9</td>
+<td>MXFP4 dot form (decode <code>m</code> 1), packed fp4 operands read where they lie, W4A16 dequantize-as-read, native E2M1 conversion, transposed 8-bit fp8 read, per-token scales (<code>scale</code> 3), <code>gpu_gemm_sweep</code>, <code>scripts/bench/att_stats.py</code></td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #370 (base <code>main</code>)</td>
+<td>no version moves</td>
+<td>asmscalpel: <code>kir.probe</code>, <code>s_ttracedata</code> markers, <code>scripts/asmscalpel/att_phases.py</code>, <code>gpu_asmscalpel</code></td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #376 (base: #370)</td>
+<td><code>attention_mixed</code> 7</td>
+<td>scalar-base ring copies, one block-table read per step, base-2 softmax (bf16)</td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #383 (base: #376)</td>
+<td><code>attention_mixed</code> 8 and 9</td>
+<td>split-KV merge stage rewritten, <code>wave_split</code> axis (1, 2, 4, 8 waves per work group), <code>kir.wave_id</code>, <code>gpu_wave_split</code></td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #365</td>
+<td>n/a</td>
+<td><code>kir.fence</code>, <code>kir.atomic_ticket</code>, fused split-KV merge</td>
+<td>open, WIP</td>
+</tr>
+<tr>
+<td>PR #380, #375</td>
+<td>n/a</td>
+<td>FP8 FNUZ re-encode, block FP8 W8A8, pre-quantized FP8 checkpoints</td>
+<td>open</td>
+</tr>
+<tr>
+<td>PR #390</td>
+<td>n/a</td>
+<td>MoE core kernels</td>
+<td>open</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Version collision to expect.</strong> #355 (<code>attention_mixed</code> 8), #376 (7) and #383 (8 and 9) each bump the same generator;
+the merge order decides the final numbers and the pins (<code>generator_pins</code>) are re-recorded on each merge.</p>
+<h2 id="precision-forms-and-where-each-stands">Precision forms and where each stands</h2>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th><code>main</code></th>
+<th>Unmerged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bf16 attention (prefill, decode, mixed)</td>
+<td>merged</td>
+<td>v7 (#376), v8 and v9 (#383)</td>
+</tr>
+<tr>
+<td>fp8 KV, dequantizing (<code>kv_dtype</code> 1)</td>
+<td>merged; the default attention for fp8 KV</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>MXFP4 KV, dequantizing (<code>kv_dtype</code> 2)</td>
+<td>merged; the default attention for MXFP4 KV</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>fp8 KV, scaled-MFMA attention (<code>kv_dtype</code> 3)</td>
+<td>CPU reference <code>attention_mixed_lowprec</code> only</td>
+<td>kernels on #355</td>
+</tr>
+<tr>
+<td>MXFP4 KV, scaled-MFMA attention (<code>kv_dtype</code> 4)</td>
+<td>CPU reference only</td>
+<td>kernels on #355</td>
+</tr>
+<tr>
+<td>bf16 GEMM</td>
+<td>merged</td>
+<td>none</td>
+</tr>
+<tr>
+<td>fp8 GEMM (W8A8, per-tensor scale, <code>scale</code> 1 or 2)</td>
+<td>merged</td>
+<td>per-token scale <code>scale</code> 3, balanced tiles, transposed read: #364</td>
+</tr>
+<tr>
+<td>W4A16 GEMM (MXFP4 weight, bf16 activations)</td>
+<td>merged (dequantizing form)</td>
+<td>packed lowering and dot form: #364</td>
+</tr>
+<tr>
+<td>W4A4 GEMM (<code>activations</code> 2, MXFP4 x MXFP4)</td>
+<td>merged (functional)</td>
+<td>packed lowering: #364</td>
+</tr>
+<tr>
+<td>MXFP8 x MXFP4 (<code>activations</code> 1)</td>
+<td>merged (functional)</td>
+<td>#364 passes tests; untuned</td>
+</tr>
+</tbody>
+</table>
+<p>The dequantizing attention stays the default for fp8 and MXFP4 KV on gfx950 until the low-precision kernels are made the
+default (see RI-NFR-006 in the SRS for the criterion).</p>
+<h2 id="shape-buckets-and-the-shipped-catalog">Shape buckets and the shipped catalog</h2>
+<p>Shape buckets (the tuner's keys) exercised in the pull request bodies. None is in a committed catalog.</p>
+<ul>
+<li><code>attention_mixed</code>: (requests, rows) (4, 64), (8, 1024), (16, 256), (1, 1024), (16, 16) decode, (64, 64) decode;
+  wider set (8, 256), (1, 4096), (64, 256), (128, 128) decode, (32, 32) decode, (16, 2048), (2, 128), per #383 and #355.</li>
+<li>fp8 and MXFP4 <code>gemm</code>: weight 4096 x 14336, 6144 x 4096, 14336 x 4096 at 1, 16, 64, 256, 1024, 4096 tokens (fp8: 17
+  keys; W4A16: 8 keys; W4A4: 6144 x 4096 at 1, 16, 64, 1024), per #364.</li>
+<li>Other generators: no bucket list recorded in the sources read.</li>
+</ul>
+<p>A catalog entry records the generator version and <code>pass_pipeline_version</code> it was tuned at and is valid only at the current
+generator version (<code>crates/rustinfer-kc/src/catalog.rs</code>).</p>
+<h2 id="how-to-regenerate">How to regenerate</h2>
+<p>From <code>docs/gpu-testing.md</code>:</p>
+<div class="codehilite"><pre><span></span><code>HIP_VISIBLE_DEVICES=2 rustinfer tune --target gfx950 --model &lt;dir&gt; --out catalog-gfx950.json
+</code></pre></div>
+
+<ul>
+<li>Tune a single key: <code>rustinfer tune --target gfx950 --model &lt;dir&gt; --out &lt;catalog&gt;</code> with <code>--no-timing-db</code> for a fresh
+  search; <code>tune --model --mixed</code> tunes only the keys the mixed build needs. Every tuned point is validated against the
+  CPU reference.</li>
+<li>Device tests: <code>scripts/gpu/lane.sh --tiers all</code> (the lane), <code>scripts/gpu/r1_acceptance.sh</code> (the R1 rows),
+  <code>scripts/gpu/mixed_233.sh</code> (mixed iterations, graphs against eager, throughput), <code>scripts/gpu/llvm_fork_sweep.sh</code>
+  (PR #389). Individual: <code>cargo test -p rustinfer-target-rocm --features rocm-test --test gpu_mxfp4 -- --ignored</code>.</li>
+<li>Results land where <code>--out</code> points (the catalog); the GPU scripts write a
+  <code>manifest.txt</code> and <code>summary.txt</code> under their <code>--out</code> directory, which are posted on the GPU test issue.</li>
+<li>Per-instruction statistics of a kernel: <code>rocprofv3 --att</code>, then <code>scripts/bench/att_stats.py</code> (PR #364).</li>
+</ul>
+<h2 id="llvm-fork-and-tooling">LLVM fork and tooling</h2>
+<ul>
+<li><strong>Fork.</strong> <code>itej89/llvm-project</code>, branch <code>rustinfer/gfx950-mi350x-compiler</code>, based on the commit the apt.llvm.org 23.1.6
+  packages were built from. The project pin stays upstream (<code>scripts/llvm/FORK_COMMIT</code>); the fork is for measurement and
+  is not a build dependency. Patch record: <code>docs/planning/llvm-fork-gfx950-patches.md</code>; the optimization pass and its
+  correctness finding (a scope-narrowing patch that was wrong for LDS-DMA kernels, fixed in <code>b028e11dc3c2</code>): PR #386.</li>
+<li><strong>Prefixes.</strong> <code>scripts/llvm/build_fork.sh [--commit REF]</code> builds one commit to an install prefix named by its 12-hex
+  commit (<code>prefix-opt-&lt;commit&gt;</code> for the optimization series, <code>prefix-ttrace-&lt;commit&gt;</code> for the probe patch);
+  <code>scripts/llvm/env.sh PREFIX</code> prints the exports. Fork tips named in the numbers: <code>d972ad6fc47b</code> (<code>rocdl.s.ttracedata</code>),
+  <code>b9265ecca714</code> (the <code>VirtRegAuxInfo::isRematerializable</code> null-<code>VNInfo</code> fix; the tuner SIGSEGV was inherited from
+  upstream), <code>b028e11dc3c2</code> (PR #386's tip), <code>2bf5daa0350a</code> (a round-2 prefix used once by #355).</li>
+<li><strong>Correctness gate.</strong> <code>scripts/gpu/llvm_fork_sweep.sh run --prefix P --out DIR --gpu N</code> builds the tests and CLI against
+  a prefix, runs every ignored <code>gpu_*</code> test and the tuner with every variant validated; <code>compare FORK_DIR CONTROL_DIR</code>
+  prints <code>REGRESSION</code> for what passes with the distribution LLVM and not with the fork (PR #389).</li>
+<li><strong>asmscalpel</strong> (PR #370, <code>docs/planning/asmscalpel.md</code> on that branch): <code>kir.probe</code> cycle probes in Kernel IR, enabled
+  by the compiler setting <code>asmscalpel</code> and <code>RUSTINFER_ASMSCALPEL</code>. Mode A (<code>RUSTINFER_ASMSCALPEL=trace</code>) places
+  <code>s_ttracedata</code> markers decoded from a <code>rocprofv3 --att</code> capture by <code>scripts/asmscalpel/att_phases.py</code>; Mode B stores
+  <code>s_memtime</code> to a debug buffer (overstates LDS-sensitive phases: use Mode A). Harness:
+  <code>crates/rustinfer-target-rocm/tests/gpu_asmscalpel.rs</code> (needs <code>ASM_KEY</code>, <code>ASM_POINTS</code>). Off, it adds no op and no axis.</li>
+<li><strong><code>att_stats.py</code></strong> (<code>scripts/bench/att_stats.py</code>, PR #364): instruction-class shares of a traced compute unit from an
+  ATT capture.</li>
+<li><strong>Rule for the fork.</strong> A fork prefix is used only after <code>llvm_fork_sweep.sh</code> passes for it.</li>
+</ul>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-head">On this page</p><ul><li><a href="#how-to-read-this-page">How to read this page</a></li><li><a href="#the-list-main">The list (main)</a></li><li><a href="#not-on-main-unmerged-kernel-work">Not on main: unmerged kernel work</a></li><li><a href="#precision-forms-and-where-each-stands">Precision forms and where each stands</a></li><li><a href="#shape-buckets-and-the-shipped-catalog">Shape buckets and the shipped catalog</a></li><li><a href="#how-to-regenerate">How to regenerate</a></li><li><a href="#llvm-fork-and-tooling">LLVM fork and tooling</a></li></ul></nav>
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>d13cd15a 2026-11-30</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

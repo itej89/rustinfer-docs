@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family: audio (recognition, understanding and generation) — rustinfer</title>
+<meta name="description" content="Common operations of the audio family and the per-model deltas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li><li><a href="ref-kernels.html">Kernel list</a></li><li><details class="nav-sub" open><summary>Model kernels</summary><ul><li><a href="ref-model-kernels.html">Overview</a></li><li><a href="ref-mk-text-moe-mla.html">Text MoE and MLA</a></li><li><a href="ref-mk-hybrid-linear-attention.html">Hybrid linear attention</a></li><li><a href="ref-mk-dense-gqa.html">Dense and GQA</a></li><li><a href="ref-mk-vision-understanding.html">Vision understanding</a></li><li><a href="ref-mk-audio.html" class="here">Audio</a></li><li><a href="ref-mk-image-generation.html">Image generation</a></li><li><a href="ref-mk-video-generation.html">Video generation</a></li><li><a href="ref-mk-multimodal-omni.html">Multimodal and omni</a></li></ul></details></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <!-- Generated by scripts/reference/gen_model_kernels.py from the rustinfer checkout; do not edit by hand. Regenerate with `.venv/bin/python scripts/reference/gen_model_kernels.py`. -->
+<h1 id="family-audio-recognition-understanding-and-generation">Family: audio (recognition, understanding and generation)</h1>
+<p>Copied from <code>docs/planning/model-kernels/audio.md</code> of the rustinfer repository at commit d13cd15a 2026-11-30.</p>
+<blockquote>
+<p>Evidence marks: <strong>[V]</strong> read from a vendor model card, report or <code>config.json</code> through web search; <strong>[S]</strong> third-party summary, unconfirmed; <strong>[I]</strong> inference or estimate of this document. Snapshot of 2026-11-29. Part of the <a href="ref-model-kernels.html">model-kernel inventory</a>. Every kernel table uses the schema kernel | computes | shapes | precision | reference | status | issue/PR. Status keys: exists-tuned, exists-untuned, partial, planned #N, missing. AITER references come from release notes and search summaries and were not run on the box.</p>
+</blockquote>
+<p>Joint audio-visual and speech-in/speech-out LLMs are in <a href="ref-mk-multimodal-omni.html">multimodal-omni.md</a>. Host-side pre-processing (log-mel, resampling) is Rust code per ADR-018; generation functions follow ADR-019 (<code>condition</code>, <code>denoise</code>, <code>decode</code>). Issues #326, #328, #331, #332.</p>
+<h2 id="1-common-ops-encoders-codecs-vocoders-and-flow-matching-chunks">1. Common ops (encoders, codecs, vocoders and flow-matching chunks)</h2>
+<table>
+<thead>
+<tr>
+<th>kernel</th>
+<th>computes</th>
+<th>shapes</th>
+<th>precision</th>
+<th>reference</th>
+<th>status</th>
+<th>issue/PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V6 Whisper/AuT front end (conv1d/conv2d, block-window attention)</td>
+<td></td>
+<td>1500 frames</td>
+<td>bf16</td>
+<td></td>
+<td>planned #326, #328</td>
+<td>#326, #328</td>
+</tr>
+<tr>
+<td>G1 Long bidirectional attention</td>
+<td>non-causal prefill-style</td>
+<td>4k (1024^2 at 16x16 patches: 4096 tokens) to 75k+; head dim 64-128</td>
+<td>bf16, fp8</td>
+<td>AITER FA fwd non-causal</td>
+<td>partial; long-seq tuning not done; planned #331</td>
+<td>#331</td>
+</tr>
+<tr>
+<td>G3 adaLN / per-token-group modulation + gate</td>
+<td><code>LN(x)(1+s)+b</code>, <code>x + g f(x)</code></td>
+<td></td>
+<td>bf16</td>
+<td>none</td>
+<td>planned #331 (<code>adaln</code>)</td>
+<td>#331</td>
+</tr>
+<tr>
+<td>G8 conv2d / conv3d (causal temporal), conv1d implicit GEMM</td>
+<td>VAE, vocoder, codec</td>
+<td>3x3x3, 128-512 channels</td>
+<td>bf16</td>
+<td>MIOpen (excluded by no-vendor-library rule): no like-for-like</td>
+<td>planned #332</td>
+<td>#332</td>
+</tr>
+<tr>
+<td>G13 Flow-matching Euler update + CFG combine</td>
+<td></td>
+<td></td>
+<td>fp32/bf16</td>
+<td></td>
+<td>planned #331</td>
+<td>#331</td>
+</tr>
+<tr>
+<td>G14 Snake/leaky activations, anti-aliased resampling</td>
+<td>BigVGAN, HiFi-GAN</td>
+<td></td>
+<td></td>
+<td></td>
+<td>snake missing</td>
+<td>none</td>
+</tr>
+<tr>
+<td>G15 iSTFT (Vocos), STFT, log-mel</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>host preprocessing; device iSTFT missing</td>
+<td>none</td>
+</tr>
+<tr>
+<td>G16 RVQ decode + delay-pattern un-interleave</td>
+<td>Mimi/DAC/EnCodec</td>
+<td>8-32 codebooks [I]</td>
+<td></td>
+<td></td>
+<td>missing (gather+add, memory-bound)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>G17 Multi-codebook head / MTP sampling</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>partial (reuses <code>sample</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>G18 Encoder blocks for audio/text (Whisper, T5-XXL, AuT)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #326</td>
+<td>#326</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-models">2. Models</h2>
+<h3 id="21-recognition-and-understanding">2.1 Recognition and understanding</h3>
+<h3 id="qwen3-asr-06b17b-2026-01-29-s">Qwen3-ASR 0.6B/1.7B (2026-01-29) <a href="https://www.marktechpost.com/2026/07/23/best-open-speech-recognition-asr-models-in-2026-wer-languages-latency-and-license-compared/">S</a></h3>
+<ul>
+<li><strong>Verified facts:</strong> Qwen3-Omni's AuT audio encoder + LLM decoder; 52 languages; Open ASR leaderboard leader class [S]</li>
+<li><strong>Delta against the common ops:</strong> AuT encoder (conv2d downsample, block-window attention) + dense Qwen3 decoder; smallest real SOTA audio target</li>
+</ul>
+<h3 id="whisper-large-v3-turbo-s">Whisper large-v3 / turbo <a href="https://pinggy.io/blog/best_open_source_self_hosted_speech_to_text_models/">S</a></h3>
+<ul>
+<li><strong>Verified facts:</strong> encoder-decoder; turbo has 4 decoder layers; 30 s windows</li>
+<li><strong>Delta against the common ops:</strong> conv1d front end, bidirectional attention at 1500 frames, cross-attention decode</li>
+</ul>
+<h3 id="voxtral-small-24b-mini-3b-s">Voxtral Small 24B / Mini 3B <a href="https://www.marktechpost.com/2026/07/23/best-open-speech-recognition-asr-models-in-2026-wer-languages-latency-and-license-compared/">S</a></h3>
+<ul>
+<li><strong>Verified facts:</strong> audio LLM on Mistral Small 3 / Mini</li>
+<li><strong>Delta against the common ops:</strong> Whisper-style encoder + dense LLM</li>
+</ul>
+<h3 id="22-generation">2.2 Generation</h3>
+<h3 id="kimi-audio-7b-report">Kimi-Audio 7B (<a href="https://arxiv.org/html/2504.18425v1">report</a>)</h3>
+<ul>
+<li><strong>Verified facts:</strong> Whisper encoder + 12.5 Hz single-codebook semantic tokens; Qwen2.5-7B init LLM with parallel text and audio heads; flow-matching detokenizer to mel (chunked, look-ahead), BigVGAN vocoder [V]</li>
+<li><strong>Delta against the common ops:</strong> dense LLM (dense-GQA) + chunked flow DiT (G1, G3, G13) + BigVGAN (G8, G14)</li>
+</ul>
+<h3 id="sesame-csm-1b-overview">Sesame CSM-1B (<a href="https://micdrop.dev/blog/top-open-source-text-to-speech-models">overview</a>)</h3>
+<ul>
+<li><strong>Verified facts:</strong> Llama backbone predicts Mimi codebook 0; small decoder predicts remaining codebooks [S]</li>
+<li><strong>Delta against the common ops:</strong> G16, G17; tiny, good smoke test</li>
+</ul>
+<h3 id="orpheus-3b-overview">Orpheus 3B (<a href="https://codersera.com/blog/orpheus-3b-tts-vs-sesame-csm-1b-ai-speech-synthesis-for-emotion-conversational-depth/">overview</a>)</h3>
+<ul>
+<li><strong>Verified facts:</strong> Llama-3B over codec tokens, ~100-200 ms streaming [S]; codec identity not verified</li>
+<li><strong>Delta against the common ops:</strong> dense-GQA + codec decoder G8, G16</li>
+</ul>
+<h3 id="image-tts">image-TTS</h3>
+<ul>
+<li><strong>Verified facts:</strong> flow-matching cloner, CC-BY-NC weights <a href="https://micdrop.dev/blog/top-open-source-text-to-speech-models">S</a>; size not read</li>
+<li><strong>Delta against the common ops:</strong> G1, G3, G13 + vocoder</li>
+</ul>
+<h3 id="ace-step-15-report">ACE-Step 1.5 (<a href="https://arxiv.org/html/2602.00744v1">report</a>)</h3>
+<ul>
+<li><strong>Verified facts:</strong> Qwen-based LM planner + DiT (~2B, XL ~4B) over a 25 Hz 64-channel waveform 1D VAE latent (48 kHz stereo, 1920x); no separate vocoder; 4-8 steps distilled [V]</li>
+<li><strong>Delta against the common ops:</strong> G1, G3, G13; 1D VAE decode (G8, G14) is the cost centre</li>
+</ul>
+<h3 id="qwen3-tts-2026-01">Qwen3-TTS (2026-01)</h3>
+<ul>
+<li><strong>Verified facts:</strong> exists <a href="https://micdrop.dev/blog/top-open-source-text-to-speech-models">S</a>; architecture not read</li>
+<li><strong>Delta against the common ops:</strong> verify before planning</li>
+</ul>
+<h3 id="stable-audio-open-vibevoice-kokoro-ming-30-tts-fish-audio">Stable Audio Open, VibeVoice, Kokoro, Ming-3.0-tts, Fish Audio</h3>
+<ul>
+<li><strong>Verified facts:</strong> listed in 2026 surveys [S]; architecture not verified</li>
+<li><strong>Delta against the common ops:</strong> verify before planning</li>
+</ul>
+<h2 id="3-kernel-gaps-and-priority">3. Kernel gaps and priority</h2>
+<table>
+<thead>
+<tr>
+<th>kernel</th>
+<th>status</th>
+<th>priority (README roadmap rank)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V6 Whisper/AuT front end (conv1d/conv2d, block-window attention)</td>
+<td>planned #326, #328</td>
+<td>9</td>
+</tr>
+<tr>
+<td>G14 Snake/leaky activations, anti-aliased resampling</td>
+<td>snake missing</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G15 iSTFT (Vocos), STFT, log-mel</td>
+<td>host preprocessing; device iSTFT missing</td>
+<td>13</td>
+</tr>
+<tr>
+<td>G16 RVQ decode + delay-pattern un-interleave</td>
+<td>missing (gather+add, memory-bound)</td>
+<td>13</td>
+</tr>
+<tr>
+<td>G17 Multi-codebook head / MTP sampling</td>
+<td>partial (reuses <code>sample</code>)</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<p>Stable Audio Open, VibeVoice, Kokoro, Qwen3-TTS, Ming-3.0-tts and Fish Audio were not verified at architecture level here.</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-head">On this page</p><ul><li><a href="#1-common-ops-encoders-codecs-vocoders-and-flow-matching-chunks">1. Common ops (encoders, codecs, vocoders and flow-matching chunks)</a></li><li><a href="#2-models">2. Models</a></li><li><a href="#3-kernel-gaps-and-priority">3. Kernel gaps and priority</a></li></ul></nav>
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>d13cd15a 2026-11-30</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

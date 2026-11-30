@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model-to-kernel inventory: SOTA open models first, work backwards — rustinfer</title>
+<meta name="description" content="The model-to-kernel inventory per open-model family: the kernels each family needs, the verified model facts and the status in the repository.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li><li><a href="ref-kernels.html">Kernel list</a></li><li><details class="nav-sub" open><summary>Model kernels</summary><ul><li><a href="ref-model-kernels.html" class="here">Overview</a></li><li><a href="ref-mk-text-moe-mla.html">Text MoE and MLA</a></li><li><a href="ref-mk-hybrid-linear-attention.html">Hybrid linear attention</a></li><li><a href="ref-mk-dense-gqa.html">Dense and GQA</a></li><li><a href="ref-mk-vision-understanding.html">Vision understanding</a></li><li><a href="ref-mk-audio.html">Audio</a></li><li><a href="ref-mk-image-generation.html">Image generation</a></li><li><a href="ref-mk-video-generation.html">Video generation</a></li><li><a href="ref-mk-multimodal-omni.html">Multimodal and omni</a></li></ul></details></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <!-- Generated by scripts/reference/gen_model_kernels.py from the rustinfer checkout; do not edit by hand. Regenerate with `.venv/bin/python scripts/reference/gen_model_kernels.py`. -->
+<h1 id="model-to-kernel-inventory-sota-open-models-first-work-backwards">Model-to-kernel inventory: SOTA open models first, work backwards</h1>
+<p>Copied from <code>docs/planning/model-kernels/README.md</code> of the rustinfer repository at commit d13cd15a 2026-11-30.</p>
+<blockquote>
+<p>Written 2026-11-29. Planning documents, not requirements: nothing here amends the SRS. Owner strategy: "SOTA OSS model first, work backwards". This directory has one page per model family (common ops written once, then one subsection per model with its delta) and this index with the cross-family kernel catalog, roadmap and open questions.</p>
+<p><strong>Evidence marks.</strong> <strong>[V]</strong> read from a vendor model card, technical report or <code>config.json</code> through web search; <strong>[S]</strong> third-party summary, unconfirmed; <strong>[I]</strong> inference or estimate of this document. Every architecture claim has a link. The search tool returns page summaries, not raw files: where a <code>config.json</code> page returned only boilerplate the field is marked [S] or omitted and the raw URL to open is given. Re-pin every config at a commit before implementing (first step of #296).</p>
+</blockquote>
+<h2 id="1-families-and-models">1. Families and models</h2>
+<table>
+<thead>
+<tr>
+<th>family page</th>
+<th>models</th>
+<th>shared kernels</th>
+<th>SRS release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla.md</a></td>
+<td>DeepSeek V3/V3.1, V3.2, V4-Pro, Kimi K2.x, GLM-5.x</td>
+<td>MoE, EP, quantised GEMM, MLA, DSA</td>
+<td>R3-R4 (#337, #338)</td>
+</tr>
+<tr>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention.md</a></td>
+<td>Qwen3.8-2.4T-A95B, Kimi-K3.1-Pro</td>
+<td>GDN/KDA kernels + the MoE set</td>
+<td>R4 (#325)</td>
+</tr>
+<tr>
+<td><a href="ref-mk-dense-gqa.html">dense-gqa.md</a></td>
+<td>Llama 3, Qwen3 dense and MoE, GLM-4.5</td>
+<td>GQA attention, GEMM, norms, RoPE, sampling</td>
+<td>R1 done; MoE bridge R3</td>
+</tr>
+<tr>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding.md</a></td>
+<td>Qwen3-VL, InternVL3.5, MoonViT-V2</td>
+<td>ViT, varlen attention, merger, embed_merge</td>
+<td>R5 (#326)</td>
+</tr>
+<tr>
+<td><a href="ref-mk-audio.html">audio.md</a></td>
+<td>Qwen3-ASR, Whisper, Voxtral; Kimi-Audio, CSM, Orpheus, image-TTS, ACE-Step</td>
+<td>conv, codec, vocoder, flow chunks</td>
+<td>R5</td>
+</tr>
+<tr>
+<td><a href="ref-mk-image-generation.html">image-generation.md</a></td>
+<td>FLUX.3 Klein, FLUX.2 dev, Qwen-Image, HunyuanImage 3.0, SD3.5, HiDream</td>
+<td>DiT attention, adaLN, VAE, sampler</td>
+<td>R5 (#331, #332)</td>
+</tr>
+<tr>
+<td><a href="ref-mk-video-generation.html">video-generation.md</a></td>
+<td>Wan 2.2, HunyuanVideo 1.5, LTX-2, Mochi 1, Kandinsky 5</td>
+<td>image kernels + 3D RoPE, causal 3D conv</td>
+<td>R5</td>
+</tr>
+<tr>
+<td><a href="ref-mk-multimodal-omni.html">multimodal-omni.md</a></td>
+<td>Qwen3-Omni, BAGEL (+ Kimi-K3.1, FLUX.3 by reference)</td>
+<td>union plus codec heads</td>
+<td>R5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-verification-of-the-names-used">2. Verification of the names used</h2>
+<table>
+<thead>
+<tr>
+<th>Name used</th>
+<th>Verified</th>
+<th>What exists</th>
+<th>Links</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek V3, V3.x</td>
+<td>Yes</td>
+<td>V3 (671B / 37B), V3.1, V3.2-Exp, V3.2 (V3 + DSA)</td>
+<td><a href="https://arxiv.org/abs/2412.19437">V3</a>, <a href="https://arxiv.org/pdf/2512.02556">V3.2</a></td>
+</tr>
+<tr>
+<td>"V4 Pro"</td>
+<td>Yes (HF)</td>
+<td><code>deepseek-ai/DeepSeek-V4-Pro</code>; preview 2026-04-24, GA <code>-0813</code> 2026-08-13 [S]; V4-Flash 284B/13B [S]; report arXiv 2606.19348</td>
+<td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro">HF</a>, <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/raw/main/config.json">config</a>, <a href="https://arxiv.org/html/2606.19348v1">report</a></td>
+</tr>
+<tr>
+<td>"Qwen 3.8 2.4T"</td>
+<td>Yes (HF), exact name <code>Qwen3.8-2.4T-A95B</code></td>
+<td>2.4T / ~95B active; official <code>-FP8</code>; third-party NVFP4; open ~2026-08-12 [S]; open checkpoint text-only [S]</td>
+<td><a href="https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B">HF</a>, <a href="https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8">FP8</a>, <a href="https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/main/config.json">config</a></td>
+</tr>
+<tr>
+<td>"Kimi-K3.1 Pro"</td>
+<td>Yes (HF)</td>
+<td><code>moonshotai/Kimi-K3.1-Pro</code>, 2.8T, weights 2026-11-04 [S]; parent <code>Kimi-K3</code> (2026-07-27 [S]); K2.x line (1T)</td>
+<td><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro">HF</a>, <a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro/raw/main/config.json">config</a>, <a href="https://huggingface.co/moonshotai/Kimi-K3/raw/main/config.json">K3 config</a>, <a href="https://sebastianraschka.com/blog/2026/kimi-k3-architecture-notes.html">notes</a></td>
+</tr>
+<tr>
+<td>GLM-5.x</td>
+<td>Yes</td>
+<td><code>glm_moe_dsa</code>: GLM-5, 5.1, 5.2, 5.3</td>
+<td><a href="https://huggingface.co/docs/transformers/model_doc/glm_moe_dsa">docs</a>, <a href="https://arxiv.org/abs/2602.15763">paper</a></td>
+</tr>
+<tr>
+<td>"Flux3"</td>
+<td><strong>Partly</strong>: the name is FLUX.3 (BFL). Open weights exist only for <strong>FLUX.3 Image Klein (5.6B)</strong> and <strong>FLUX.3 Action (7B)</strong>; the omni backbone "FLUX 3 Dev" is "coming soon" as of 2026-10-26 [S]</td>
+<td>see 7.1</td>
+<td><a href="https://huggingface.co/black-forest-labs">HF org</a>, <a href="https://huggingface.co/black-forest-labs/flux-3-image-klein">Klein</a>, <a href="https://huggingface.co/blog/flux-3">Diffusers blog</a>, <a href="https://huggingface.co/black-forest-labs/flux-3-action-base">Action</a></td>
+</tr>
+<tr>
+<td>Wan 2.2</td>
+<td>Yes</td>
+<td>A14B (T2V/I2V, two-expert), TI2V-5B, Wan2.2-VAE</td>
+<td><a href="https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B">HF</a>, <a href="https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B">TI2V-5B</a></td>
+</tr>
+<tr>
+<td>Other models (vision, audio, image, video, omni)</td>
+<td>Yes unless marked</td>
+<td>each section</td>
+<td>see the family pages</td>
+</tr>
+</tbody>
+</table>
+<p>No named model was "not found". Gaps are stated per field in the family pages.</p>
+<h2 id="3-kernel-catalog-cross-family">3. Kernel catalog (cross-family)</h2>
+<p>Status keys: exists-tuned (tuned on gfx950, margin gate), exists-untuned, partial, planned #N, missing (no issue). Taken from the repository on 2026-11-29: generators in <code>crates/rustinfer-generators/src</code>, Model IR ops in <code>crates/rustinfer-mir/src/ops.rs</code> (<code>moe_route</code>, <code>moe_experts</code> Reserved; no conv, top-k, linear-attention or MLA op), <code>docs/feature-matrix.md</code>, open issues and PRs. AITER references follow the like-for-like rule (same dtypes, scale layout, semantics) and come from <a href="https://github.com/ROCm/aiter">AITER</a>, its <a href="https://github.com/ROCm/aiter/releases/tag/v0.1.29">v0.1.29 notes</a> and <a href="https://github.com/ROCm/ATOM/blob/main/docs/model_ops_guide.md">ATOM's ops guide</a>, not from running it: verify on the box before using as a bar. Priority is the rank in section 5.</p>
+<table>
+<thead>
+<tr>
+<th>kernel</th>
+<th>computes</th>
+<th>families that need it</th>
+<th>shapes</th>
+<th>precision</th>
+<th>reference</th>
+<th>status</th>
+<th>issue/PR</th>
+<th>priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 Long bidirectional attention</td>
+<td>non-causal prefill-style</td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-video-generation.html">video-generation</a></td>
+<td>4k (1024^2 at 16x16 patches: 4096 tokens) to 75k+; head dim 64-128</td>
+<td>bf16, fp8</td>
+<td>AITER FA fwd non-causal</td>
+<td>partial; long-seq tuning not done; planned #331</td>
+<td>#331</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G2 Joint (MMDiT) attention</td>
+<td>per-stream QKV + qk-norm, shared attention</td>
+<td><a href="ref-mk-image-generation.html">image-generation</a></td>
+<td>text 256-512 + image 4k</td>
+<td>bf16</td>
+<td>none</td>
+<td>planned #331</td>
+<td>#331</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G3 adaLN / per-token-group modulation + gate</td>
+<td><code>LN(x)(1+s)+b</code>, <code>x + g f(x)</code></td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-video-generation.html">video-generation</a></td>
+<td></td>
+<td>bf16</td>
+<td>none</td>
+<td>planned #331 (<code>adaln</code>)</td>
+<td>#331</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G4 Multi-axis RoPE (3D, 4-axis, MSRoPE)</td>
+<td></td>
+<td><a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-video-generation.html">video-generation</a></td>
+<td></td>
+<td>bf16</td>
+<td>none</td>
+<td>missing</td>
+<td>none</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G5 Text cross-attention</td>
+<td>q_len != kv_len</td>
+<td><a href="ref-mk-video-generation.html">video-generation</a></td>
+<td>kv 512</td>
+<td>bf16</td>
+<td></td>
+<td>partial (to verify)</td>
+<td>none</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G6 Sparse 3D attention (STA/SSTA/NABLA)</td>
+<td>block-sparse tiles</td>
+<td><a href="ref-mk-video-generation.html">video-generation</a></td>
+<td>720p, 121-241 frames</td>
+<td>bf16</td>
+<td>sparse FA</td>
+<td>missing; optional</td>
+<td>none</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>G7 Timestep embedding, patchify</td>
+<td>matmul</td>
+<td><a href="ref-mk-image-generation.html">image-generation</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #331</td>
+<td>#331</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G8 conv2d / conv3d (causal temporal), conv1d implicit GEMM</td>
+<td>VAE, vocoder, codec</td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-video-generation.html">video-generation</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td>3x3x3, 128-512 channels</td>
+<td>bf16</td>
+<td>MIOpen (excluded by no-vendor-library rule): no like-for-like</td>
+<td>planned #332</td>
+<td>#332</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G9 group_norm (+SiLU)</td>
+<td></td>
+<td><a href="ref-mk-image-generation.html">image-generation</a></td>
+<td></td>
+<td>bf16/fp32 stats</td>
+<td>[I unverified]</td>
+<td>planned #332</td>
+<td>#332</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G10 Upsample (nearest, pixel shuffle, transposed conv)</td>
+<td></td>
+<td><a href="ref-mk-image-generation.html">image-generation</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #332</td>
+<td>#332</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G11 VAE mid-block attention</td>
+<td>single head spatial</td>
+<td><a href="ref-mk-image-generation.html">image-generation</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>covered by G1 after G8</td>
+<td>none</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G12 Temporal tiling for video VAE decode</td>
+<td>frame chunks with causal conv cache</td>
+<td><a href="ref-mk-video-generation.html">video-generation</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #332</td>
+<td>#332</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G13 Flow-matching Euler update + CFG combine</td>
+<td></td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-video-generation.html">video-generation</a></td>
+<td></td>
+<td>fp32/bf16</td>
+<td></td>
+<td>planned #331</td>
+<td>#331</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G14 Snake/leaky activations, anti-aliased resampling</td>
+<td>BigVGAN, HiFi-GAN</td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>snake missing</td>
+<td>none</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G15 iSTFT (Vocos), STFT, log-mel</td>
+<td></td>
+<td><a href="ref-mk-audio.html">audio</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>host preprocessing; device iSTFT missing</td>
+<td>none</td>
+<td>13</td>
+</tr>
+<tr>
+<td>G16 RVQ decode + delay-pattern un-interleave</td>
+<td>Mimi/DAC/EnCodec</td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td>8-32 codebooks [I]</td>
+<td></td>
+<td></td>
+<td>missing (gather+add, memory-bound)</td>
+<td>none</td>
+<td>13</td>
+</tr>
+<tr>
+<td>G17 Multi-codebook head / MTP sampling</td>
+<td></td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>partial (reuses <code>sample</code>)</td>
+<td>none</td>
+<td>13</td>
+</tr>
+<tr>
+<td>G18 Encoder blocks for audio/text (Whisper, T5-XXL, AuT)</td>
+<td></td>
+<td><a href="ref-mk-audio.html">audio</a>, <a href="ref-mk-image-generation.html">image-generation</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #326</td>
+<td>#326</td>
+<td>9</td>
+</tr>
+<tr>
+<td>K1 GQA attention prefill/decode/mixed, paged split-KV</td>
+<td>softmax(QK^T)V</td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a>, <a href="ref-mk-vision-understanding.html">vision-understanding</a></td>
+<td>head dim 128; Qwen3.8 256 with 64/4 heads</td>
+<td>bf16, fp8 KV, MXFP4 KV</td>
+<td>AITER <code>mha_v4</code>, FlyDSL <code>pa_decode</code> (#293)</td>
+<td>exists-tuned at head dim 128 bf16 (#383 in review); head dim 256 untested; low-precision scaled-MFMA in review #355</td>
+<td>#355, #383</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K2 Separate qk/v head dims, value aliasing</td>
+<td>attention with qk 192 / v 128</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>qk 192, v 128</td>
+<td>bf16, fp8</td>
+<td>AITER MLA prefill</td>
+<td>planned #300</td>
+<td>#300</td>
+<td>3</td>
+</tr>
+<tr>
+<td>K3 MLA absorbed decode</td>
+<td>attention over latent: score dim 576, value dim 512, one shared KV head</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>128/96/64 heads, batch 1-128, ctx 1k-1M; compute-bound at 128 heads (ADR-016)</td>
+<td>bf16, fp8 KV</td>
+<td>AITER <code>mla_decode_fwd</code> (ASM persistent), FlashMLA design</td>
+<td>planned #309</td>
+<td>#309</td>
+<td>3</td>
+</tr>
+<tr>
+<td>K4 MLA expanded prefill + latent KV write</td>
+<td>per-head K,V from latent; write 576/token</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>prefill 1k-128k</td>
+<td>bf16, fp8</td>
+<td>AITER <code>mla_prefill_fwd</code></td>
+<td>planned #309</td>
+<td>#309</td>
+<td>3</td>
+</tr>
+<tr>
+<td>K5 Latent KV group kind</td>
+<td>576-wide cache layout</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>block 64 or 128 [I]</td>
+<td>bf16, fp8 + scale</td>
+<td>n/a</td>
+<td>planned #309; KV groups #224</td>
+<td>#224, #309</td>
+<td>3</td>
+</tr>
+<tr>
+<td>K6 DSA indexer scoring</td>
+<td><code>sum_h w_h relu(q_h . k)</code>, one shared key head</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>64x128 (K3.1 32x128), up to 1M keys</td>
+<td>fp8 (+Hadamard), mxfp4</td>
+<td>AITER FP8 MQA logits (split-k gfx950), FP8/FP4 index caches [S]</td>
+<td>planned #324</td>
+<td>#324</td>
+<td>6</td>
+</tr>
+<tr>
+<td>K7 Large top-k over long rows</td>
+<td>k 512/1024/2048 of up to 1M scores</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>per token</td>
+<td>fp32</td>
+<td>AITER top-k [I unverified]</td>
+<td>planned #324; <code>sample.rs</code> has only token top-k</td>
+<td>#324</td>
+<td>6</td>
+</tr>
+<tr>
+<td>K8 Sparse MLA attention</td>
+<td>MLA over gathered 1k-2k latent entries</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>k 1024/2048</td>
+<td>bf16, fp8</td>
+<td>AITER sparse MLA (<a href="https://docs.vllm.ai/en/latest/api/vllm/v1/attention/backends/mla/rocm_aiter_mla_sparse/">vLLM backend</a>)</td>
+<td>planned #324</td>
+<td>#324</td>
+<td>6</td>
+</tr>
+<tr>
+<td>K9 KV compressor (CSA 4:1, HCA 128:1) + sliding-window branch</td>
+<td>learned pooling to latent entries</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>prefill and incremental decode</td>
+<td>bf16/fp8</td>
+<td>AITER DSV4 ops in PR 5491 [S]</td>
+<td><strong>missing</strong> (add to #325)</td>
+<td>#325</td>
+<td>10</td>
+</tr>
+<tr>
+<td>K10 Grouped output projection</td>
+<td>block-diagonal GEMM, 16 groups</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>65,536 -&gt; 1024 [I]</td>
+<td>fp8</td>
+<td>batched GEMM</td>
+<td>missing</td>
+<td>none</td>
+<td>10</td>
+</tr>
+<tr>
+<td>K11 Output gate</td>
+<td><code>o * sigmoid(g)</code></td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>per head</td>
+<td>bf16</td>
+<td>none</td>
+<td>missing (expressible via <code>fusion.rs</code>: to verify)</td>
+<td>none</td>
+<td>11</td>
+</tr>
+<tr>
+<td>K12 GDN chunked prefill</td>
+<td>chunked gated delta rule, chunk 64 <a href="https://gist.github.com/justinchuby/0213aa253664fb72e9adb0089816de15">S</a></td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>128 v-heads x 128; state 128x128/head</td>
+<td>bf16, fp32 state</td>
+<td><code>fla</code> Triton; FlashQLA (Hopper only, <a href="https://qwen.ai/blog?id=flashqla">blog</a>); AITER per AMD [S]</td>
+<td><strong>missing</strong></td>
+<td>none</td>
+<td>5</td>
+</tr>
+<tr>
+<td>K13 KDA chunked prefill</td>
+<td>per-channel decay, constrained DPLR a=b=k (<a href="https://arxiv.org/abs/2510.26692">paper</a>)</td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>per-channel gates</td>
+<td>bf16</td>
+<td>AITER chunked KDA [S]; open correctness issue in a draft PR <a href="https://github.com/Inferact/amd-kernels/pull/10">S</a></td>
+<td><strong>missing</strong></td>
+<td>none</td>
+<td>5</td>
+</tr>
+<tr>
+<td>K14 Recurrent decode step + state pool</td>
+<td><code>S &lt;- (Diag(a) - b k k^T Diag(a)) S + b k v^T</code>, <code>o = S^T q</code></td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>per-request state</td>
+<td>bf16/fp32</td>
+<td>AITER fused update [S]</td>
+<td><strong>missing</strong>; state slot beside <code>slot_table.rs</code>/<code>pool.rs</code></td>
+<td>none</td>
+<td>5</td>
+</tr>
+<tr>
+<td>K15 Short causal conv1d with state</td>
+<td>depthwise, kernel 4 [S]</td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>8192+ channels</td>
+<td>bf16</td>
+<td><code>causal_conv1d</code></td>
+<td>missing (ADR-018 <code>conv1d</code>, #326)</td>
+<td>#326</td>
+<td>5</td>
+</tr>
+<tr>
+<td>K16 MoE router</td>
+<td>sigmoid / softmax / sqrt-softplus, selection bias, group top-k, normalise, scale</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td>128-896 experts, top 6-16</td>
+<td>fp32</td>
+<td>AITER <code>biased_grouped_topk</code> [I names unverified]</td>
+<td>planned #308</td>
+<td>#308</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K17 Sort / permute / dispatch</td>
+<td>counting sort by expert, padding</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>tokens x top-k</td>
+<td>int32</td>
+<td>AITER <code>moe_sorting</code></td>
+<td>planned #308; EP in K32</td>
+<td>#308</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K18 MoE grouped GEMM (gate+up, act, down)</td>
+<td>per-expert ragged GEMM</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-image-generation.html">image-generation</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td>M 1-512/expert; K 7168/8192/3584; N 2x2048 or 2x3072; EP8 local 32-112 experts</td>
+<td>bf16, fp8 128x128, <strong>mxfp4</strong>, int4 g32, nvfp4</td>
+<td>AITER fused MoE (CK 2-stage), FlyDSL MXFP4 MoE [S]; ragged a4w4 grouped GEMM draft (<a href="https://github.com/ZhangDanyang-AMD/Lumen/issues/35">Lumen #35</a>)</td>
+<td>planned #308</td>
+<td>#308</td>
+<td>1-2</td>
+</tr>
+<tr>
+<td>K19 MoE combine</td>
+<td>weighted sum + shared expert</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>hidden 7168, top-k 6-16</td>
+<td>bf16</td>
+<td>in AITER fused MoE</td>
+<td>planned #308</td>
+<td>#308</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K20 Shared-expert fusion</td>
+<td>always-selected expert</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td>1-2 shared</td>
+<td>same</td>
+<td>AITER [I]</td>
+<td>planned #308</td>
+<td>#308</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K21 Latent projections around experts</td>
+<td>down/up GEMM to 3584</td>
+<td><a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td></td>
+<td>mxfp4</td>
+<td>none</td>
+<td><strong>missing</strong></td>
+<td>none</td>
+<td>11</td>
+</tr>
+<tr>
+<td>K22 SwiGLU (clamped), SiTU-GLU</td>
+<td>gated activation</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td></td>
+<td>bf16/fp8 out</td>
+<td>AITER <code>silu_and_mul</code>; vLLM wrapper has a SiTU v2 FlyDSL MoE activation <a href="https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/_aiter_ops.py">S</a></td>
+<td>SwiGLU exists-tuned; clamp and SiTU missing</td>
+<td>none</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K23 Dense GEMM bf16 / fp8 block / MXFP4</td>
+<td><code>C = A B</code></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td>M 1-4k; K,N 2k-20k</td>
+<td>bf16, fp8, MXFP4</td>
+<td>AITER CK A8W8, A4W4, block-scale; hipBLASLt</td>
+<td>bf16 and dense MXFP4 exists-tuned; FP8 W8A8 block in review (#380, #375); MXFP4 dot form #364; activations study #275</td>
+<td>#275, #364, #375, #380</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K24 Int4 weight-only GEMM (g32 symmetric)</td>
+<td>dequant in prologue</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td></td>
+<td>int4 x bf16</td>
+<td>AITER/other</td>
+<td>planned #310</td>
+<td>#310</td>
+<td>2</td>
+</tr>
+<tr>
+<td>K25 Quantise / dequantise, Hadamard</td>
+<td>MXFP4/FP8 activation quant</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td>per 32 / per 128</td>
+<td></td>
+<td>AITER quant</td>
+<td>exists (<code>quantize.rs</code>, <code>mx.rs</code>, <code>mx_transform.rs</code>); tuning state not checked here</td>
+<td>none</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K26 RMSNorm (+ residual), per-head qk-norm, LayerNorm</td>
+<td>norm</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td>hidden 6144-8192</td>
+<td>bf16</td>
+<td>AITER rmsnorm</td>
+<td>exists-tuned (#153 closed); fused add+norm via <code>fusion.rs</code> (#222)</td>
+<td>#153, #222</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K27 RoPE variants: neox, llama3/yarn, partial, decoupled MLA rope, interleaved mrope, none (K3)</td>
+<td></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td></td>
+<td>bf16</td>
+<td>AITER rope</td>
+<td>exists (<code>rope.rs</code>, #31, #346); partial/mrope/MLA-rope-fused missing</td>
+<td>#31, #346</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K28 Embedding, logits head, sampling</td>
+<td></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-dense-gqa.html">dense-gqa</a></td>
+<td>vocab 129k-248k</td>
+<td>bf16</td>
+<td>AITER sampling</td>
+<td>exists-tuned; #242, #243 open; 248k vocab re-tune [I]</td>
+<td>#242, #243</td>
+<td>-</td>
+</tr>
+<tr>
+<td>K29 MTP / draft head and verification</td>
+<td></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td></td>
+<td></td>
+<td>n/a</td>
+<td>planned #305</td>
+<td>#305</td>
+<td>12</td>
+</tr>
+<tr>
+<td>K30 mHC residual mixing</td>
+<td>4 streams, Sinkhorn x20</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>4 x 7168</td>
+<td>bf16/fp32</td>
+<td>none known</td>
+<td><strong>missing</strong></td>
+<td>none</td>
+<td>10</td>
+</tr>
+<tr>
+<td>K31 TP all-reduce (own, xGMI)</td>
+<td></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>16 KB-64 MB</td>
+<td>bf16</td>
+<td>AITER custom all-reduce; RCCL removed by ADR-015</td>
+<td>planned #185; CPU in-process collectives exist (#221)</td>
+<td>#185, #221</td>
+<td>4</td>
+</tr>
+<tr>
+<td>K32 EP all-to-all dispatch/combine</td>
+<td>fixed-capacity per-source exchange, device counts</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td>8 GPU xGMI; multi-node #254</td>
+<td>bf16/fp8 payload</td>
+<td>DeepEP-class, AITER/MoRI [I]</td>
+<td>planned (RI-KC-032, <code>docs/collectives.md</code> s14), #254, #321; no single-node EP kernel issue</td>
+<td>#254, #321</td>
+<td>4</td>
+</tr>
+<tr>
+<td>K33 DCP / context-parallel all-gather</td>
+<td>KV all-gather for 1M context</td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a>, <a href="ref-mk-hybrid-linear-attention.html">hybrid-linear-attention</a></td>
+<td></td>
+<td></td>
+<td>AITER IPC all-gather, 53-61% below RCCL [S]</td>
+<td>missing; not in SRS</td>
+<td>none</td>
+<td>14</td>
+</tr>
+<tr>
+<td>K34 Decode megakernel / persistent kernels</td>
+<td></td>
+<td><a href="ref-mk-text-moe-mla.html">text-moe-mla</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #253, #99</td>
+<td>#99, #253</td>
+<td>-</td>
+</tr>
+<tr>
+<td>V1 Patch embed (stride == kernel conv)</td>
+<td>matmul over patches</td>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding</a></td>
+<td></td>
+<td>bf16</td>
+<td></td>
+<td>planned #326 (frontend lowering)</td>
+<td>#326</td>
+<td>9</td>
+</tr>
+<tr>
+<td>V2 Bidirectional varlen attention (ViT)</td>
+<td>non-causal, cu_seqlens</td>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td>400M-6B ViT; hundreds-thousands tokens/image</td>
+<td>bf16</td>
+<td>AITER <code>mha_v4</code> non-causal varlen</td>
+<td>partial (generator has <code>causal</code> axis; varlen untested)</td>
+<td>none</td>
+<td>9</td>
+</tr>
+<tr>
+<td>V3 2D RoPE, interleaved mrope</td>
+<td></td>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding</a></td>
+<td></td>
+<td>bf16</td>
+<td></td>
+<td>missing (extend <code>rope.rs</code>)</td>
+<td>none</td>
+<td>9</td>
+</tr>
+<tr>
+<td>V4 Spatial merger (2x2 merge or pixel shuffle) + MLP</td>
+<td>reshape + matmul</td>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding</a></td>
+<td></td>
+<td>bf16</td>
+<td></td>
+<td>planned #326</td>
+<td>#326</td>
+<td>9</td>
+</tr>
+<tr>
+<td>V5 <code>embed_merge</code> placeholder scatter, DeepStack residual add</td>
+<td></td>
+<td><a href="ref-mk-vision-understanding.html">vision-understanding</a>, <a href="ref-mk-multimodal-omni.html">multimodal-omni</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>planned #326 (reserved op)</td>
+<td>#326</td>
+<td>9</td>
+</tr>
+<tr>
+<td>V6 Whisper/AuT front end (conv1d/conv2d, block-window attention)</td>
+<td></td>
+<td><a href="ref-mk-audio.html">audio</a></td>
+<td>1500 frames</td>
+<td>bf16</td>
+<td></td>
+<td>planned #326, #328</td>
+<td>#326, #328</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-coverage-matrix-which-kernel-groups-unlock-which-models">4. Coverage matrix (which kernel groups unlock which models)</h2>
+<p>Groups: <strong>GQA</strong> K1; <strong>MLA</strong> K2-K5; <strong>MoE</strong> K16-K20 (+K23/K24 variants); <strong>EP</strong> K32;
+<strong>DSA</strong> K6-K8; <strong>LIN</strong> K12-K15; <strong>FP4</strong> MXFP4 grouped GEMM; <strong>CMP</strong> K9, K10, K30;
+<strong>ViT</strong> V1-V6; <strong>DiT</strong> G1-G5, G13; <strong>VAE</strong> G8-G12.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>GQA</th>
+<th>MLA</th>
+<th>MoE</th>
+<th>EP</th>
+<th>DSA</th>
+<th>LIN</th>
+<th>FP4</th>
+<th>CMP</th>
+<th>ViT</th>
+<th>DiT</th>
+<th>VAE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama / Qwen3 dense</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3 MoE, GLM-4.5</td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>DeepSeek V3/V3.1, Kimi K2.x</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td>(K2 int4)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>DeepSeek V3.2, GLM-5</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>DeepSeek-V4-Pro</td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3.8-2.4T</td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td>x (to fit a node)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Kimi-K3.1-Pro</td>
+<td></td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td>x</td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3-VL, InternVL3.5</td>
+<td>x</td>
+<td></td>
+<td>MoE variants</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ASR (Qwen3-ASR, Whisper, Voxtral)</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>audio enc</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>FLUX.3 Klein, Qwen-Image, SD3.5</td>
+<td>(enc)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>(enc)</td>
+<td>x</td>
+<td>x</td>
+</tr>
+<tr>
+<td>HiDream, HunyuanImage 3.0</td>
+<td></td>
+<td></td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x</td>
+</tr>
+<tr>
+<td>Wan 2.2, HunyuanVideo, Mochi, LTX-2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x (3D)</td>
+</tr>
+<tr>
+<td>Kimi-Audio, ACE-Step, CSM</td>
+<td>x</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>x (1D)</td>
+</tr>
+<tr>
+<td>Qwen3-Omni, BAGEL</td>
+<td>x</td>
+<td></td>
+<td>x (Omni)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>x</td>
+<td>BAGEL</td>
+<td>x</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-prioritised-roadmap-working-backwards">5. Prioritised roadmap (working backwards)</h2>
+<h3 id="51-testing-the-owners-expectation">5.1 Testing the owner's expectation</h3>
+<p>Expected: MLA, fused MoE, sparse-attention indexer, linear/hybrid, DiT attention and video
+VAE. The evidence mostly agrees, with three corrections.</p>
+<ol>
+<li><strong>Fused MoE ranks first, ahead of MLA.</strong> All 7 text models are MoE; only 5 of 7 have an
+   MLA-style latent (V4 and Qwen3.8 do not). MoE also serves Qwen3 MoE, GLM-4.5, HiDream,
+   HunyuanImage 3.0, Qwen3-Omni and the Qwen3-VL MoE variants.</li>
+<li><strong>Linear attention is no longer optional.</strong> Qwen3.8 (GDN) and K3.1 (KDA) are two of the
+   three largest open models and no linear kernel or state pool exists or is filed.</li>
+<li><strong>MXFP4 grouped GEMM is a first-class dependency.</strong> V4 (experts) and K3.1 (all MoE)
+   ship FP4; Qwen3.8 FP8 does not fit one 8 x MI350X node. The tuned dense MXFP4 GEMM and
+   ADR-010 give a head start.</li>
+</ol>
+<p>Generation and encoders are an independent lane; the smallest useful targets (FLUX.3
+Klein 5.6B, Wan 2.2 TI2V-5B, Qwen3-ASR 0.6B) need only V/G kernels and existing dense-GQA blocks.</p>
+<h3 id="52-ranked-list">5.2 Ranked list</h3>
+<p>Effort S under a week, M 1-3 weeks, L over 3 weeks, on the existing generator/tuner stack [I].</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Item</th>
+<th>Kernels</th>
+<th>Effort</th>
+<th>Unblocks</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>MoE core</strong>: router, sort/permute, grouped GEMM bf16 then fp8 block, combine, shared expert; single GPU first</td>
+<td>K16-K20, K22</td>
+<td>L</td>
+<td>all text-MoE, Qwen3 MoE, GLM-4.5, HiDream, HunyuanImage 3, Omni</td>
+<td>#308; FP8 GEMM #380/#375</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>MXFP4 and int4 grouped GEMM</strong> (UE8M0 per 32; int4 g32)</td>
+<td>K18, K24</td>
+<td>M</td>
+<td>V4, K3.1, Qwen3.8 on one node, K2</td>
+<td>rank 1; #310</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>MLA</strong>: qk/v dims, absorbed decode, expanded prefill, latent KV group, bf16 then fp8</td>
+<td>K2-K5</td>
+<td>L</td>
+<td>V3, V3.x, K2, GLM-5, K3.1</td>
+<td>#300, #309, #224</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>EP all-to-all</strong>, single-node xGMI first, own collective</td>
+<td>K32, K31</td>
+<td>L</td>
+<td>every text-MoE model (none fits one GPU)</td>
+<td>#185, #249-#252, #100</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>GDN/KDA family</strong>: chunked prefill, recurrent decode, conv state, state pool</td>
+<td>K12-K15</td>
+<td>L</td>
+<td>Qwen3.8, K3.1</td>
+<td>new issue needed; #224/#237; CPU reference first</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>DSA</strong>: indexer (fp8 then mxfp4), top-k, sparse MLA, index cache</td>
+<td>K6-K8</td>
+<td>L</td>
+<td>V3.2, GLM-5, K3.1, V4</td>
+<td>rank 3; #324</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>DiT attention + sampler</strong>: long bidirectional, joint, adaLN, multi-axis RoPE, CFG as batch 2</td>
+<td>G1-G5, G13</td>
+<td>M</td>
+<td>all image, video, Kimi-Audio flow, BAGEL</td>
+<td>#331, #301, #333</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>VAE and vocoder convs</strong>: conv2d/3d/1d, group_norm, upsample, temporal tiling</td>
+<td>G8-G12, G14</td>
+<td>L</td>
+<td>audio, image, video decoders</td>
+<td>#332</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Vision/audio encoders</strong>: ViT varlen attention, mrope, merger, embed_merge, AuT/Whisper front end</td>
+<td>V1-V6, G18</td>
+<td>M</td>
+<td>vision, ASR, Omni, K3.1 vision</td>
+<td>#326, #328</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>V4 specifics</strong>: compressor, grouped o-proj, mHC, hash routing, sliding window</td>
+<td>K9, K10, K30</td>
+<td>L</td>
+<td>V4</td>
+<td>ranks 1-6; #325</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>K3.1 specifics</strong>: latent MoE, SiTU-GLU, AttnRes, gates</td>
+<td>K11, K21, K22</td>
+<td>M</td>
+<td>K3.1</td>
+<td>ranks 1-6</td>
+</tr>
+<tr>
+<td>12</td>
+<td>MTP / draft heads</td>
+<td>K29</td>
+<td>M</td>
+<td>V3, V4, GLM, Qwen3.8, K3.1, Omni</td>
+<td>#305</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Audio codec: RVQ decode, multi-codebook head, iSTFT</td>
+<td>G15-G17</td>
+<td>S-M</td>
+<td>Omni talker, CSM, Orpheus</td>
+<td>rank 8</td>
+</tr>
+<tr>
+<td>14</td>
+<td>DCP / CP all-gather for 1M context</td>
+<td>K33</td>
+<td>M</td>
+<td>K3.1, V4, Qwen3.8 at 1M</td>
+<td>rank 4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Suggested model sequence</strong> (checks kernel order against real checkpoints): Qwen3-235B-A22B
+(MoE + EP, attention exists) -&gt; DeepSeek-V3 FP8 (adds MLA) -&gt; Kimi K2 INT4 (int4) -&gt;
+V3.2 / GLM-5 (DSA) -&gt; Kimi-K3.1-Pro and Qwen3.8 (linear + FP4) -&gt; V4 last (most new
+kernels). Parallel lane: FLUX.3 Klein or Wan 2.2 TI2V-5B (ranks 7-8), Qwen3-ASR (rank 9),
+then Qwen3-Omni and BAGEL once LLM, vision, audio, image pieces exist.</p>
+<h3 id="53-dependencies">5.3 Dependencies</h3>
+<table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Why</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Own TP all-reduce</td>
+<td>all multi-GPU</td>
+<td>#185</td>
+</tr>
+<tr>
+<td>EP all-to-all</td>
+<td>MoE beyond one GPU</td>
+<td>RI-KC-032, <code>docs/collectives.md</code>; #321, #254</td>
+</tr>
+<tr>
+<td>Node discovery, planner placement</td>
+<td>memory budgets on 8 x 288 GB</td>
+<td>#249, #250</td>
+</tr>
+<tr>
+<td>Sluice streaming</td>
+<td>Qwen3.8 FP8 (2.4 TB &gt; 2.3 TB), expert offload, Wan 2.2 two weight sets</td>
+<td>#104, #248, #100</td>
+</tr>
+<tr>
+<td>FP8 pre-quantised checkpoints</td>
+<td>V3, V4 attention path, Qwen3.8 FP8</td>
+<td>#227, PRs #375, #380</td>
+</tr>
+<tr>
+<td>Graph replay of sub-plans</td>
+<td>MoE decode with variable per-expert counts</td>
+<td>#233, #257</td>
+</tr>
+<tr>
+<td>Named functions in plan and runtime</td>
+<td>encoder, denoise, decode-latents</td>
+<td>#301</td>
+</tr>
+<tr>
+<td>Linear-attention state pool</td>
+<td>GDN/KDA</td>
+<td>not filed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-benchmark-plan">6. Benchmark plan</h2>
+<p>SRS rules stand: RI-NFR-006 (kernel at or above the best reference per bucket; the
+owner's 1.25x bar [I: confirm exact wording in the SRS before citing]), like-for-like
+numerics, host-floored baselines timed like the tuner (#158), <code>bench kernels</code> per-bucket
+ratios (#245).</p>
+<table>
+<thead>
+<tr>
+<th>Kernel</th>
+<th>Shapes (bucket sweep)</th>
+<th>Reference</th>
+<th>Metric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MLA absorbed decode</td>
+<td>128 heads, qk 576 / v 512, batch 1,4,16,64,128, ctx 1k,8k,32k,128k; also 64 (K2), 96 (K3.1 [S])</td>
+<td>AITER <code>mla_decode_fwd</code> bf16/fp8 KV</td>
+<td>us, TFLOP/s</td>
+</tr>
+<tr>
+<td>MLA prefill</td>
+<td>qk 192 / v 128, 1k-64k</td>
+<td>AITER <code>mla_prefill_fwd</code></td>
+<td>TFLOP/s</td>
+</tr>
+<tr>
+<td>MoE grouped GEMM</td>
+<td>256/384/512/896 experts, top 6/8/10/16, hidden 7168/8192, dim 2048/3072, tokens 1..64k, EP8 shard, bf16/fp8/mxfp4/int4</td>
+<td>AITER fused MoE, FlyDSL MXFP4 MoE (same scale format only)</td>
+<td>us, TFLOP/s, TB/s at small M</td>
+</tr>
+<tr>
+<td>Router + sort + combine</td>
+<td>256..896 experts</td>
+<td>AITER grouped top-k, moe sorting</td>
+<td>us</td>
+</tr>
+<tr>
+<td>DSA indexer + top-k + sparse MLA</td>
+<td>ctx 8k..1M, k 1024/2048, 64x128 and 32x128, fp8/mxfp4</td>
+<td>AITER FP8 MQA logits, sparse MLA</td>
+<td>us per decode token and per prefill chunk</td>
+</tr>
+<tr>
+<td>GDN/KDA prefill, decode</td>
+<td>128 v-heads x 128, batch 1..128, seq 1k..256k</td>
+<td><code>fla</code> (Triton on ROCm), AITER chunked KDA</td>
+<td>us, tokens/s</td>
+</tr>
+<tr>
+<td>EP all-to-all</td>
+<td>16 KB..256 MB per pair, 8 GPUs</td>
+<td>RCCL all-to-all as a measuring stick only (not linked); AITER/MoRI</td>
+<td>us, GB/s</td>
+</tr>
+<tr>
+<td>ViT attention</td>
+<td>400M and 6B encoders, 256-16k tokens varlen</td>
+<td>AITER FA non-causal</td>
+<td>TFLOP/s</td>
+</tr>
+<tr>
+<td>DiT attention</td>
+<td>4k,16k,75k tokens, head dim 64/128, bf16/fp8</td>
+<td>AITER FA fwd non-causal</td>
+<td>TFLOP/s</td>
+</tr>
+<tr>
+<td>VAE decode</td>
+<td>Wan 720p 121 frames tiled, FLUX 1024^2, ACE-Step 60 s stereo</td>
+<td>PyTorch/MIOpen as reference only</td>
+<td>ms, TB/s</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>V3 FP8, K2 INT4, V4, K3.1 MXFP4 on 8 x MI350X; Klein, Wan 5B</td>
+<td>vLLM + AITER, ATOM (AMD recipes <a href="https://www.amd.com/en/developer/resources/technical-articles/2026/kimi-k3-1-pro-on-amd-instinct-gpus.html">S</a>)</td>
+<td>tokens/s per GPU at fixed latency; steps/s</td>
+</tr>
+</tbody>
+</table>
+<p>Process: CPU reference first (ADR-017 pattern), correctness at <code>LOWPREC_*</code>-style
+tolerances, tune, then the ratio table; a ratio below the bar files an RI-NFR-006 defect
+like #153.</p>
+<h2 id="7-open-questions-for-the-owner">7. Open questions for the owner</h2>
+<ol>
+<li><strong>Order</strong>: MoE + MXFP4 + EP before MLA (section 5.1), or MLA first for V3?</li>
+<li><strong>Qwen3.8 on one node</strong>: FP8 (2.4 TB) exceeds 2,304 GB. Target the third-party NVFP4
+   checkpoint (NVFP4 path), requantise to MXFP4 (accuracy study #275), stream with Sluice,
+   or two nodes?</li>
+<li><strong>Linear attention</strong>: file a GDN/KDA epic and a state-pool design now? KDA first (K3.1
+   newest) or GDN (simpler, Qwen3.8)?</li>
+<li><strong>V4 scope</strong>: R4 or after V3.2/K3.1? It needs the most new kernels and its report was
+   not read in full here.</li>
+<li><strong>1M context</strong>: V4, K3.1, Qwen3.8 advertise ~1M. Context parallelism (K33) in scope?</li>
+<li><strong>FLUX.3</strong>: only Klein (5.6B) and Action have weights; "Dev" is not out. Plan on Klein
+   and re-check when Dev lands?</li>
+<li><strong>Generation lane first targets</strong>: FLUX.3 Klein and Wan 2.2 TI2V-5B; HunyuanImage 3.0
+   and BAGEL ride the LLM lane. Agreed?</li>
+<li><strong>Omni choice</strong>: Qwen3-Omni and BAGEL as the omni pair; is Janus-Pro or another model
+   expected?</li>
+<li><strong>Licences</strong>: Kimi K3 custom, Qwen3.8 custom revenue share (sources disagree [S]),
+   FLUX Kommunity licence for Klein [S], image-TTS non-commercial [S]. License filter for
+   published reference artifacts (#230)?</li>
+<li><strong>Reference bars</strong>: AITER entries come from release notes and search summaries; approve
+    a pass on the box to confirm which ops exist at which dtypes on gfx950 before applying
+    the bar per kernel.</li>
+<li><strong>Unread configs</strong>: confirm that reading the raw <code>config.json</code>, <code>modeling_*.py</code> and
+    <code>quantization_config</code> of V4-Pro, Qwen3.8 and K3.1-Pro (vocab, rope scaling, routing,
+    SiTU, AttnRes, compress ratios) is the first step of #325 before any shape is frozen.</li>
+</ol>
+<h2 id="8-source-index-primary-first">8. Source index (primary first)</h2>
+<ul>
+<li>DeepSeek: https://arxiv.org/abs/2412.19437 ; https://arxiv.org/pdf/2512.02556 ; https://arxiv.org/html/2606.19348v1 ; https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro</li>
+<li>Qwen3.8: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B ; FP8: https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8 ; Qwen3: https://arxiv.org/html/2505.09388v1</li>
+<li>Kimi: https://huggingface.co/moonshotai/Kimi-K3.1-Pro ; KDA: https://arxiv.org/abs/2510.26692 ; AMD: https://www.amd.com/en/developer/resources/technical-articles/2026/kimi-k3-1-pro-on-amd-instinct-gpus.html</li>
+<li>GLM: https://arxiv.org/pdf/2508.06471 ; https://arxiv.org/abs/2602.15763</li>
+<li>Vision: https://arxiv.org/pdf/2511.21631 ; https://arxiv.org/abs/2508.18265</li>
+<li>Audio: https://arxiv.org/html/2509.17765v1 ; https://arxiv.org/html/2504.18425v1 ; https://arxiv.org/html/2602.00744v1</li>
+<li>Image: https://huggingface.co/blog/flux-3 ; https://huggingface.co/blog/flux-2 ; https://arxiv.org/html/2508.02324 ; https://arxiv.org/abs/2509.23951 ; https://arxiv.org/abs/2505.22705</li>
+<li>Video: https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B ; https://arxiv.org/html/2511.18870v1 ; https://arxiv.org/html/2601.03233v1 ; https://huggingface.co/genmo/mochi-1-preview ; https://arxiv.org/html/2511.14993v3</li>
+<li>Omni: https://arxiv.org/abs/2505.14683 ; https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT</li>
+<li>AITER: https://github.com/ROCm/aiter ; https://github.com/ROCm/ATOM/blob/main/docs/model_ops_guide.md</li>
+<li>Repository: ADR-010, 015-019 in <code>docs/adr/</code>; <code>docs/SRS-RI-v0.1.md</code>; <code>docs/feature-matrix.md</code>; <code>docs/collectives.md</code>; issues #296 (epic), #255, #337, #338, #339.</li>
+</ul>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-head">On this page</p><ul><li><a href="#1-families-and-models">1. Families and models</a></li><li><a href="#2-verification-of-the-names-used">2. Verification of the names used</a></li><li><a href="#3-kernel-catalog-cross-family">3. Kernel catalog (cross-family)</a></li><li><a href="#4-coverage-matrix-which-kernel-groups-unlock-which-models">4. Coverage matrix (which kernel groups unlock which models)</a></li><li><a href="#5-prioritised-roadmap-working-backwards">5. Prioritised roadmap (working backwards)</a></li><li><a href="#6-benchmark-plan">6. Benchmark plan</a></li><li><a href="#7-open-questions-for-the-owner">7. Open questions for the owner</a></li><li><a href="#8-source-index-primary-first">8. Source index (primary first)</a></li></ul></nav>
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>d13cd15a 2026-11-30</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constants — rustinfer</title>
+<meta name="description" content="Every named constant of rustinfer-core, the single definition of each domain string and threshold, generated from constants.rs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html" class="here">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li><li><a href="ref-kernels.html">Kernel list</a></li><li><details class="nav-sub"><summary>Model kernels</summary><ul><li><a href="ref-model-kernels.html">Overview</a></li><li><a href="ref-mk-text-moe-mla.html">Text MoE and MLA</a></li><li><a href="ref-mk-hybrid-linear-attention.html">Hybrid linear attention</a></li><li><a href="ref-mk-dense-gqa.html">Dense and GQA</a></li><li><a href="ref-mk-vision-understanding.html">Vision understanding</a></li><li><a href="ref-mk-audio.html">Audio</a></li><li><a href="ref-mk-image-generation.html">Image generation</a></li><li><a href="ref-mk-video-generation.html">Video generation</a></li><li><a href="ref-mk-multimodal-omni.html">Multimodal and omni</a></li></ul></details></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <!-- Generated by scripts/reference/gen_constants.py from the rustinfer checkout; do not edit by hand. Regenerate with `.venv/bin/python scripts/reference/gen_constants.py`. -->
+<h1 id="constants">Constants</h1>
+<p>Generated from <code>crates/rustinfer-core/src/config/constants.rs</code> at commit
+3ac2c3da 2026-11-30. The file's own header says a literal that encodes a concept appears
+there and nowhere else (design heuristics G25 and G35 of SWG-001); 493
+constants are defined. The requirement id in a note is the one the source cites.</p>
+<table>
+<thead>
+<tr>
+<th>constant</th>
+<th>type</th>
+<th>value</th>
+<th>what it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENV_LOG_LEVEL</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_LOG"</code></td>
+<td>Environment variable selecting the log level (RI-CLI-011).</td>
+</tr>
+<tr>
+<td><code>ENV_CACHE_DIR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_CACHE_DIR"</code></td>
+<td>Environment variable overriding the artifact cache directory (RI-CLI-003).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_CACHE_DIR_NAME</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer"</code></td>
+<td>Directory name under the user's cache root when <code>ENV_CACHE_DIR</code> is unset.</td>
+</tr>
+<tr>
+<td><code>DEFAULT_LOG_LEVEL</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"info"</code></td>
+<td>The default log level when <code>ENV_LOG_LEVEL</code> is unset.</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAGIC</code></td>
+<td><code>[u8; 4]</code></td>
+<td><code>*b"RIE\0"</code></td>
+<td>Magic bytes at offset zero of every artifact (ADR-002, RI-ART-001).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_EXTENSION</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rie"</code></td>
+<td>File extension of an artifact.</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_FORMAT_VERSION</code></td>
+<td><code>u16</code></td>
+<td><code>2</code></td>
+<td>Artifact format version this build writes and the newest it reads (RI-ART-006).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_KERNELS_ALIGNMENT</code></td>
+<td><code>u32</code></td>
+<td><code>4096</code></td>
+<td>Alignment of the <code>kernels</code> section so its code objects can be memory-mapped (RI-ART-013); also the largest alignment the reader accepts. The <code>weights</code> section is a manifest and needs no page alignment (RI-ART-012).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_KV_BLOCK_SIZE</code></td>
+<td><code>u32</code></td>
+<td><code>32</code></td>
+<td>Default KV cache block size in tokens; a power of two (RI-KVC-001).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_KV_MEMORY_FRACTION</code></td>
+<td><code>f32</code></td>
+<td><code>0.9</code></td>
+<td>Default fraction of free device memory given to the KV pool (RI-KVC-003).</td>
+</tr>
+<tr>
+<td><code>KV_DTYPE_NAMES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["bf16", "fp8", "mxfp4"]</code></td>
+<td>The R1 KV storage dtypes of <code>--kv-dtype</code>, in help order (RI-CLI-002, RI-KVC-008); the first is the default.</td>
+</tr>
+<tr>
+<td><code>KV_DTYPE_CAVEAT_SOURCE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"https://developer.nvidia.com/blog/optimizing-inference-for-long-context-and-large-batch-sizes-with-nvfp4-kv-cache/"</code></td>
+<td>Source of the MXFP4 KV accuracy caveat (RI-KVC-008, ADR-010): NVIDIA's NVFP4 KV cache article.</td>
+</tr>
+<tr>
+<td><code>KV_DTYPE_HELP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"KV cache storage dtype: bf16 (default), fp8 (E4M3, one scale per layer for K and for V) or mxfp4 (fp4x2 with one UE8M0 scale per 32 values along head_dim). Accuracy caveat: FP8 E4M3 is the industry's KV format</code></td>
+<td>The <code>--kv-dtype</code> help text with the accuracy caveat of RI-KVC-008 and its source (RI-CLI-002); <code>docs/entry-points.md</code> carries the same text.</td>
+</tr>
+<tr>
+<td><code>PRECISION_NAMES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["bf16", "fp8", "mxfp4"]</code></td>
+<td>The R1 weight formats of <code>build --precision</code>, in help order (RI-CLI-002, RI-GC-004).</td>
+</tr>
+<tr>
+<td><code>PRECISION_HELP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"Format of the eligible matmul weights: bf16, fp8 or mxfp4 (fp4x2 with one UE8M0 scale per 32 values, by RTN at load). Absent, each weight keeps its imported quantization or source dtype</code></td>
+<td>The <code>--precision</code> help text (RI-CLI-002).</td>
+</tr>
+<tr>
+<td><code>ACTIVATIONS_NAMES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["bf16", "mxfp8", "mxfp4"]</code></td>
+<td>The R1 activation formats of <code>build --activations</code>, in help order; the first is the default (RI-CLI-002, RI-KC-003).</td>
+</tr>
+<tr>
+<td><code>ACTIVATIONS_HELP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"Format the matrix unit receives activations in for every MXFP4 GEMM: bf16 (default, every target)</code></td>
+<td>The <code>--activations</code> help text (RI-CLI-002).</td>
+</tr>
+<tr>
+<td><code>SAMPLER_OPTION_NAMES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["min_p", "top_p_decay"]</code></td>
+<td>The sampling options of <code>build --sampler-options</code> (RI-SMP-001), in help order: each is code and a request-state field in the sampler, and an option left out costs nothing.</td>
+</tr>
+<tr>
+<td><code>SAMPLER_OPTIONS_HELP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"Comma-separated sampling options the artifact's sampler is built with (min_p, top_p_decay)</code></td>
+<td>The <code>--sampler-options</code> help text (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>ENV_SOURCE_DATE_EPOCH</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"SOURCE_DATE_EPOCH"</code></td>
+<td>Environment variable fixing the build timestamp in seconds since the Unix epoch, for byte-identical builds (reproducible-builds.org <code>SOURCE_DATE_EPOCH</code>; RI-ART-008, RI-GC-009).</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_PRECISION</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"precision"</code></td>
+<td>The <code>build_options</code> keys of the artifact <code>metadata</code> (RI-ART-008): the options <code>build</code> and a first load record. <code>precision</code> is absent when the weights keep their imported quantization or source dtype.</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_KV_DTYPE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"kv_dtype"</code></td>
+<td>The KV storage dtype (RI-KVC-008).</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_ACTIVATIONS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"activations"</code></td>
+<td>The activation format (RI-KC-003).</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_SAMPLER</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"sampler_options"</code></td>
+<td>The <code>build_options</code> key of the sampler options (RI-SMP-001); absent when there are none.</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_HASH_WEIGHTS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"hash_weights"</code></td>
+<td>Whether the manifest records per-tensor digests (<code>--hash-weights</code>, RI-ART-005).</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_MIXED</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"mixed"</code></td>
+<td>The metadata <code>build_options</code> key recording that the artifact has the <code>mixed</code> function (RI-GC-007, R2).</td>
+</tr>
+<tr>
+<td><code>BUILD_PROFILE_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024</code></td>
+<td>Upper bound on the byte length of a <code>build --profile</code> file, checked before it is read (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_PROFILE_BATCH</code></td>
+<td><code>(u64, u64, u64)</code></td>
+<td><code>(1, 1, 16)</code></td>
+<td>The profile of a build without <code>--profile</code>, as <code>(min, opt, max)</code> per dynamic dimension (RI-MIR-002, RI-ART-009): up to 16 sequences, 2048 tokens per step and 4096 tokens of context, one beam. <code>num_tokens.max</code> is a multiple of the default KV block size (RI-GC-002).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_PROFILE_NUM_TOKENS</code></td>
+<td><code>(u64, u64, u64)</code></td>
+<td><code>(1, 256, 2048)</code></td>
+<td><code>num_tokens</code> of the default profile.</td>
+</tr>
+<tr>
+<td><code>DEFAULT_PROFILE_SEQ_LEN</code></td>
+<td><code>(u64, u64, u64)</code></td>
+<td><code>(1, 1024, 4096)</code></td>
+<td><code>seq_len</code> of the default profile.</td>
+</tr>
+<tr>
+<td><code>DEFAULT_PROFILE_BEAM</code></td>
+<td><code>(u64, u64, u64)</code></td>
+<td><code>(1, 1, 1)</code></td>
+<td><code>beam</code> of the default profile.</td>
+</tr>
+<tr>
+<td><code>CATALOG_VERSION_NONE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"none"</code></td>
+<td>The <code>metadata</code> <code>catalog_version</code> of a build whose kernels come from no tuning catalog (the CPU reference's operator catalog; RI-ART-008).</td>
+</tr>
+<tr>
+<td><code>PRODUCER_NAME</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer"</code></td>
+<td>The software name an artifact's producer string starts with (RI-ART-001, RI-ART-008): <code>rustinfer &lt;version&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>INSPECT_REPORT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Version of the JSON <code>inspect --json</code> prints, in its <code>inspect_version</code> field (RI-CLI-005).</td>
+</tr>
+<tr>
+<td><code>BUILD_OPTION_KV_BLOCK_SIZE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"kv_block_size"</code></td>
+<td>Tokens per KV block the graph compiler built for (RI-KVC-001).</td>
+</tr>
+<tr>
+<td><code>KV_FP8_DEFAULT_SCALE</code></td>
+<td><code>f32</code></td>
+<td><code>1.0</code></td>
+<td>The fp8 KV scale of a layer whose checkpoint has none (RI-KVC-008).</td>
+</tr>
+<tr>
+<td><code>KV_POOL_HEAD_DIM_AXIS</code></td>
+<td><code>u64</code></td>
+<td><code>3</code></td>
+<td>Axis of <code>head_dim</code> in a KV pool <code>[num_blocks, block_size, num_kv_heads, head_dim]</code>: the block axis of an MXFP4 KV group's <code>mx</code> encoding (RI-MIR-010, RI-MIR-011).</td>
+</tr>
+<tr>
+<td><code>FIRST_LOAD_KEY_VERSION</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer-first-load-key-v3"</code></td>
+<td>Version prefix of the first-load cache key (RI-CLI-003): a change to the key's components or their encoding changes it, so an old entry is never reused under a new meaning. v2: length-prefixed fields (#37 review); v3: precision, activation format and profile join the key (#11).</td>
+</tr>
+<tr>
+<td><code>MODEL_HASH_VERSION</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer-model-hash-v1"</code></td>
+<td>Version prefix of the model hash inside the first-load key: SHA-256 of the checkpoint identity's length-prefixed encoding (RI-CLI-003).</td>
+</tr>
+<tr>
+<td><code>PLAN_SECTION_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>4</code></td>
+<td>Version of the artifact's <code>plan</code> section, written in its <code>plan_version</code> field. Version 1 is the earlier unversioned form without KV-group geometry (RI-MIR-010) and version 2 the geometry without the KV dtype's encoding, bytes per token and head and fp8 scales (RI-KVC-001, RI-KVC-008); no reader accepts either. Version 4 adds the arena size and the enumerated buckets of each function (kernel per launch, arena offsets; RI-GC-006, RI-GC-015) and the entries' host-sync mark, KV pool layer and request-state inputs (RI-GC-007); every field is optional, so a version 3 plan reads as a version 4 plan without buckets.</td>
+</tr>
+<tr>
+<td><code>PLAN_MAX_LOAD_LAUNCHES</code></td>
+<td><code>usize</code></td>
+<td><code>MODEL_IR_MAX_WEIGHTS</code></td>
+<td>Upper bound on the load-phase launches of a plan section: one per weight at most (RI-GC-008, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KERNELS_SECTION_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Version of the <code>kernels</code> section's index, written in its <code>kernels_version</code> field: version 2 adds each kernel's argument list (<code>abi</code>, RI-GC-007); version 1, without the field, reads with no ABIs.</td>
+</tr>
+<tr>
+<td><code>KERNELS_SECTION_LEGACY_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The version an index without <code>kernels_version</code> has.</td>
+</tr>
+<tr>
+<td><code>COMPILER_ARENA_ALIGNMENT</code></td>
+<td><code>u64</code></td>
+<td><code>256</code></td>
+<td>Alignment in bytes of every offset in the activation arena (RI-GC-006): a multiple of every element size and of the widest vector access.</td>
+</tr>
+<tr>
+<td><code>PLAN_SECTION_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[3, PLAN_SECTION_VERSION]</code></td>
+<td>The <code>plan_version</code> values a reader accepts (RI-ART-006).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_PLAN_BUCKETS</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>Most enumerated buckets one function's Plan may list (RI-GC-015, RI-SEC-002).</td>
+</tr>
+<tr>
+<td><code>WEIGHTS_SECTION_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>3</code></td>
+<td>Version of the artifact's <code>weights</code> section, written in its <code>weights_version</code> field. Version 2 adds the optional <code>quantization</code> record of an MXFP4 weight (RI-ART-005 v0.4); version 3 adds the optional <code>quantization.scale_weight</code> of a weight quantized at build and the optional <code>precision_excluded</code> of an eligible weight <code>--precision</code> left in its source dtype (RI-GC-004, #36). An older manifest is a version 3 manifest without them (RI-ART-014).</td>
+</tr>
+<tr>
+<td><code>WEIGHTS_SECTION_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[1, 2, WEIGHTS_SECTION_VERSION]</code></td>
+<td>The <code>weights_version</code> values a reader accepts (RI-ART-006): versions 1 and 2 read as version 3 without the fields they lack.</td>
+</tr>
+<tr>
+<td><code>METADATA_SECTION_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Version of the artifact's <code>metadata</code> section, written in its <code>metadata_version</code> field. Version 2 adds the checkpoint identity's <code>used_ranges</code>: the digests of the weight bytes the build read and used (RI-ART-008 as amended); a version 1 section is a version 2 section without any (RI-ART-014).</td>
+</tr>
+<tr>
+<td><code>METADATA_SECTION_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[1, METADATA_SECTION_VERSION]</code></td>
+<td>The <code>metadata_version</code> values a reader accepts: version 1 reads as version 2 with no used ranges.</td>
+</tr>
+<tr>
+<td><code>CATALOG_SECTION_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Version of the artifact's <code>catalog</code> section, written in its <code>catalog_version</code> field. Version 2 adds each entry's optional resource report (RI-CLI-005); a version 1 section is a version 2 section without any (RI-ART-014).</td>
+</tr>
+<tr>
+<td><code>CATALOG_SECTION_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[1, CATALOG_SECTION_VERSION]</code></td>
+<td>The <code>catalog_version</code> values a reader accepts: version 1 reads as version 2 with no resource reports.</td>
+</tr>
+<tr>
+<td><code>DEFAULT_KV_BLOCK_PRIORITY</code></td>
+<td><code>u8</code></td>
+<td><code>35</code></td>
+<td>Default eviction priority of a KV block, on the 0 to 100 scale (RI-KVC-006).</td>
+</tr>
+<tr>
+<td><code>EXIT_CODE_FAILURE</code></td>
+<td><code>i32</code></td>
+<td><code>1</code></td>
+<td>Process exit code for a failure reported as a structured error (RI-CLI-001).</td>
+</tr>
+<tr>
+<td><code>EXIT_CODE_USAGE</code></td>
+<td><code>i32</code></td>
+<td><code>2</code></td>
+<td>Process exit code for invalid command-line usage.</td>
+</tr>
+<tr>
+<td><code>EXIT_CODE_INCOMPLETE</code></td>
+<td><code>i32</code></td>
+<td><code>3</code></td>
+<td>Exit code of a command that did part of its work and reports the rest failed: <code>tune</code> wrote its catalog but some keys got no entry.</td>
+</tr>
+<tr>
+<td><code>OUTPUT_WRITE_PROBE_PREFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>".rustinfer-write-probe-"</code></td>
+<td>File name prefix of the probe the CLI creates and removes in an output's parent directory to prove it writable (RI-CLI-012); <code>&lt;pid&gt;-&lt;nanos&gt;-&lt;counter&gt;</code> follows.</td>
+</tr>
+<tr>
+<td><code>LOG_FIELD_COMPONENT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"component"</code></td>
+<td>Prefix of every log line's component field and of structured error lines.</td>
+</tr>
+<tr>
+<td><code>ERROR_FIELD_CODE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"error"</code></td>
+<td>Field name carrying the error code in a structured error line.</td>
+</tr>
+<tr>
+<td><code>ERROR_FIELD_DETAIL</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"detail"</code></td>
+<td>Field name carrying the human-readable detail in a structured error line.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FORMAT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Model IR document format version this build writes (RI-MIR-008). Versioned independently of <code>ARTIFACT_FORMAT_VERSION</code>.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[MODEL_IR_LEGACY_VERSION, MODEL_IR_FORMAT_VERSION]</code></td>
+<td>Model IR document versions the reader accepts (RI-MIR-008).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_LEGACY_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The Model IR version whose placement slots name a tier kind; the reader upgrades it to <code>MODEL_IR_FORMAT_VERSION</code> (RI-MIR-005, ADR-009).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FUNCTION_PREFILL</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"prefill"</code></td>
+<td>Name of the prefill function of a Model IR document (RI-MIR-009).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FUNCTION_DECODE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"decode"</code></td>
+<td>Name of the decode function of a Model IR document (RI-MIR-009).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FUNCTION_MIXED</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"mixed"</code></td>
+<td>Name of the mixed function of a Model IR document: prefill chunks and decode tokens of different requests in one packed iteration (RI-MIR-009, R2).</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_TOKEN_IDS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"token_ids"</code></td>
+<td>Function input: token ids, <code>[num_tokens]</code>.</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_POSITIONS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"positions"</code></td>
+<td>Function input: positions, <code>[num_tokens]</code>.</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_QUERY_END</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"query_end"</code></td>
+<td>Mixed input: the cumulative end row of every request among the packed tokens, <code>[batch]</code> (RI-MIR-009, RI-GC-007).</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_SAMPLE_ROWS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"sample_rows"</code></td>
+<td>Mixed input: for each request, the packed row whose hidden state the head reads, <code>[batch]</code>; rows past the requests that sample are unspecified and never read (RI-MIR-009, RI-GC-007).</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_SLOT_MAPPING</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"slot_mapping"</code></td>
+<td>Function input: the KV pool slot of every token, <code>[num_tokens]</code>.</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_BLOCK_TABLE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"block_table"</code></td>
+<td>Decode input: the block table, <code>[batch, max_blocks]</code>.</td>
+</tr>
+<tr>
+<td><code>FUNCTION_INPUT_SEQ_LENS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"seq_lens"</code></td>
+<td>Decode input: the context length of every sequence, <code>[batch]</code>.</td>
+</tr>
+<tr>
+<td><code>FUNCTION_OUTPUT_LOGITS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"logits"</code></td>
+<td>Function output: logits, <code>[num_tokens, vocab]</code> (<code>[batch, vocab]</code> for the mixed function, one row per sampling request).</td>
+</tr>
+<tr>
+<td><code>FUNCTION_OUTPUT_TOKENS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"tokens"</code></td>
+<td>Function output: sampled tokens, <code>[num_tokens]</code> (<code>[batch]</code> for the mixed function).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FUNCTION_NAMES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>MODEL_IR_FUNCTION_PREFILL,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>MODEL_IR_FUNCTION_DECODE,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>MODEL_IR_FUNCTION_MIXED,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]`</td>
+<td>Function names a Model IR document may define in this release (RI-MIR-009).</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>MODEL_IR_NODE_ADVANCE_STEP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"advance_step"</code></td>
+<td>The name of the <code>advance_step</code> node the graph compiler inserts first in the decode function (RI-MIR-004, RI-RT-010, ADR-021): the executor's operator, which a frontend document never holds.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_FUNCTION_NAMES_R3</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["draft", "adapter"]</code></td>
+<td>Function names the specification reserves for Release 3 (RI-MIR-009).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_DOCUMENT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of a Model IR JSON document the reader parses; checked before parsing (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_FUNCTIONS</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Upper bound on the functions of one Model IR document.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_NODES_PER_FUNCTION</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the nodes of one Model IR function.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_WEIGHTS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the weights of one Model IR document.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_NODE_INPUTS</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Upper bound on the inputs of one Model IR node.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_COLLECTIVE_RANKS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>Upper bound on the ranks of one Model IR <code>collective</code> group (RI-MIR-004).</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_NODE_OUTPUTS</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Upper bound on the outputs of one Model IR node.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_SHAPE_RANK</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Upper bound on the rank of a Model IR tensor shape.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_NAME_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>256</code></td>
+<td>Upper bound on the length in bytes of a Model IR tensor or node name.</td>
+</tr>
+<tr>
+<td><code>MODEL_IR_MAX_KV_GROUPS</code></td>
+<td><code>usize</code></td>
+<td><code>1</code></td>
+<td>KV groups a Model IR document may define in this release (RI-MIR-010, R1).</td>
+</tr>
+<tr>
+<td><code>MX_BLOCK_SIZE</code></td>
+<td><code>u64</code></td>
+<td><code>32</code></td>
+<td>Values per block of the <code>mx</code> encoding, the only R1 block size (RI-MIR-011, OCP MX v1.1).</td>
+</tr>
+<tr>
+<td><code>MX_BLOCK_VALUES</code></td>
+<td><code>usize</code></td>
+<td><code>32</code></td>
+<td>[<code>MX_BLOCK_SIZE</code>] as an in-memory count, for the CPU reference (RI-MIR-012); a unit test keeps the two equal.</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_VERSION</code></td>
+<td><code>usize</code></td>
+<td><code>4</code></td>
+<td>Byte offset of <code>format_version</code> in the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_HEADER_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>6</code></td>
+<td>Byte offset of <code>header_length</code> in the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_TARGET</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Byte offset of the NUL-padded target id in the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_PRODUCER</code></td>
+<td><code>usize</code></td>
+<td><code>40</code></td>
+<td>Byte offset of the NUL-padded producer version in the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_HASH</code></td>
+<td><code>usize</code></td>
+<td><code>72</code></td>
+<td>Byte offset of the SHA-256 of every byte after the header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_OFFSET_SECTION_COUNT</code></td>
+<td><code>usize</code></td>
+<td><code>104</code></td>
+<td>Byte offset of <code>section_count</code> in the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_HEADER_FIXED_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>112</code></td>
+<td>Bytes of the fixed artifact header before the section table (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_HEADER_STRING_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>32</code></td>
+<td>Bytes of each NUL-padded string field of the artifact header (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_HASH_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>32</code></td>
+<td>Bytes of a SHA-256 digest (RI-ART-001).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_NAME_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Bytes of the NUL-padded name in a section table entry (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_ENTRY_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>40</code></td>
+<td>Bytes of one section table entry: name, offset, length, alignment, reserved (ADR-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_MODEL_IR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"model_ir"</code></td>
+<td>Name of the artifact section holding the Model IR document (RI-ART-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_PLAN</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"plan"</code></td>
+<td>Name of the artifact section holding one Plan per function (RI-ART-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_PROFILE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"profile"</code></td>
+<td>Name of the artifact section holding the profile bounds (RI-ART-009).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_METADATA</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"metadata"</code></td>
+<td>Name of the artifact section holding the build metadata (RI-ART-008).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_CATALOG</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"catalog"</code></td>
+<td>Name of the artifact section holding the catalog copy (RI-ART-010).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_KERNELS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"kernels"</code></td>
+<td>Name of the artifact section holding code objects and Kernel IR (RI-ART-013).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_WEIGHTS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"weights"</code></td>
+<td>Name of the artifact section holding the weight manifest (RI-ART-012).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_TOPOLOGY</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"topology"</code></td>
+<td>Name of the reserved topology section (RI-PLN-005).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_PLACEMENT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"placement"</code></td>
+<td>Name of the reserved placement section (RI-PLN-005).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_SECTIONS</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Upper bound on the section count the reader accepts, checked before the table is sized (RI-SEC-002). Room for the sections later releases append.</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_SECTION_ALIGNMENT</code></td>
+<td><code>u32</code></td>
+<td><code>64</code></td>
+<td>Alignment of every artifact section other than <code>kernels</code> (RI-ART-002).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_FILE_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>256 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of an artifact file, checked before it is read into memory (RI-SEC-002). The artifact holds no weights (RI-ART-012).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_JSON_SECTION_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of one JSON section of an artifact, checked before parsing (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_KERNELS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the kernels of one artifact (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_CATALOG_ENTRIES</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the catalog entries copied into one artifact (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_RANKS_PER_WEIGHT</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the ranks listed for one weight of the manifest (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_MAX_STRING_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the byte length of a name, path or version string inside an artifact section (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_TMP_SUFFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"tmp"</code></td>
+<td>Suffix of the writer's temporary file: <code>&lt;out&gt;.tmp-&lt;pid&gt;</code> (RI-ART-004).</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_FORMAT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Topology section format version this build writes (RI-PLN-001). Versioned independently of <code>ARTIFACT_FORMAT_VERSION</code> and <code>MODEL_IR_FORMAT_VERSION</code>.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_FORMAT_VERSION_V1</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The topology section version before the v0.5 device fields (compute units, compute dies, partition modes, copy engines; RI-PLN-001): still read, and a version-1 document never carries those fields.</td>
+</tr>
+<tr>
+<td><code>PLACEMENT_FORMAT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Placement section format version this build writes (RI-PLN-005).</td>
+</tr>
+<tr>
+<td><code>PLACEMENT_SUPPORTED_VERSIONS</code></td>
+<td><code>&amp;[u32]</code></td>
+<td><code>&amp;[PLACEMENT_FORMAT_VERSION]</code></td>
+<td>Placement section versions the reader accepts (RI-PLN-005).</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_DOCUMENT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>4 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of a topology JSON text the reader parses; checked before parsing (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_DEVICES</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the devices of one topology.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_MEMORY_TIERS</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>Upper bound on the memory tiers of one topology.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_LINKS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the links of one topology.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_OFFLOAD_ENGINES</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the offload engines of one topology.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_REACHABLE_PER_TIER</code></td>
+<td><code>usize</code></td>
+<td><code>TOPOLOGY_MAX_DEVICES</code></td>
+<td>Upper bound on the reachable-from entries of one memory tier.</td>
+</tr>
+<tr>
+<td><code>TOPOLOGY_MAX_NAME_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>MODEL_IR_MAX_NAME_LENGTH</code></td>
+<td>Upper bound on the length in bytes of a topology name, a placement tensor name or a placement node path.</td>
+</tr>
+<tr>
+<td><code>PLACEMENT_MAX_DOCUMENT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>MODEL_IR_MAX_DOCUMENT_BYTES</code></td>
+<td>Upper bound on the byte length of a placement JSON text the reader parses; a placement names every tensor of a Model IR document (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>PLACEMENT_MAX_TENSORS</code></td>
+<td><code>usize</code></td>
+<td>`MODEL_IR_MAX_WEIGHTS</td>
+<td></td>
+</tr>
+<tr>
+<td>+ MODEL_IR_MAX_FUNCTIONS * MODEL_IR_MAX_NODES_PER_FUNCTION * MODEL_IR_MAX_NODE_OUTPUTS`</td>
+<td>Upper bound on the tensors one placement names: every weight plus every output of every node of every function.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>PLACEMENT_MAX_NODES</code></td>
+<td><code>usize</code></td>
+<td><code>MODEL_IR_MAX_FUNCTIONS * MODEL_IR_MAX_NODES_PER_FUNCTION</code></td>
+<td>Upper bound on the node paths one placement names across its functions.</td>
+</tr>
+<tr>
+<td><code>PLACEMENT_MAX_DECISIONS</code></td>
+<td><code>usize</code></td>
+<td><code>PLACEMENT_MAX_NODES</code></td>
+<td>Upper bound on the explained decisions of one placement (RI-PLN-003).</td>
+</tr>
+<tr>
+<td><code>PLANNER_NODE_PATH_SEPARATOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"/"</code></td>
+<td>Separator between a fused node and one of its parts in a placement node path: <code>outer/part</code> (RI-MIR-005).</td>
+</tr>
+<tr>
+<td><code>PLANNER_SCOPE_WEIGHTS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"weights"</code></td>
+<td>Pseudo-function naming the weight set in a placement error.</td>
+</tr>
+<tr>
+<td><code>PLANNER_SINGLE_DEVICE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"single_device"</code></td>
+<td>Name of the single-device planner of Release 1 (RI-PLN-005).</td>
+</tr>
+<tr>
+<td><code>PLANNER_COST_MODEL</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"cost_model"</code></td>
+<td>Name of the cost-model planner reserved for Release 2 (RI-PLN-003).</td>
+</tr>
+<tr>
+<td><code>TARGET_ARCHITECTURE_CPU</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"cpu"</code></td>
+<td>Architecture string of the CPU reference target (RI-TGT-001, ADR-003).</td>
+</tr>
+<tr>
+<td><code>TARGET_ARCHITECTURES_ROCM</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["gfx942", "gfx950"]</code></td>
+<td>Architecture strings the <code>ROCm</code> target registers (RI-ROC-003).</td>
+</tr>
+<tr>
+<td><code>TARGET_ARCHITECTURE_RISCV_VECTOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"riscv-vector"</code></td>
+<td>Architecture string of the RISC-V vector target (RI-RV-001).</td>
+</tr>
+<tr>
+<td><code>TARGET_ARCHITECTURE_RISCV_MESH</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"riscv-mesh"</code></td>
+<td>Architecture string of the RISC-V mesh target (RI-RV-001).</td>
+</tr>
+<tr>
+<td><code>TARGET_ARCHITECTURE_SPIRV_VULKAN</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"spirv-vulkan"</code></td>
+<td>Architecture string of the SPIR-V Vulkan target (RI-RV-001).</td>
+</tr>
+<tr>
+<td><code>TARGET_MAX_ARCHITECTURE_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>Upper bound on the byte length of an architecture string, checked before the registry is consulted (RI-TGT-001, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>CPU_DEVICE_NAME</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"cpu reference"</code></td>
+<td>Device name the CPU reference target reports.</td>
+</tr>
+<tr>
+<td><code>CPU_DEVICE_DEFAULT_MEMORY_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>16 * 1024 * 1024 * 1024</code></td>
+<td>Default memory budget of the CPU reference device, in bytes; allocations beyond it fail like a device out of memory.</td>
+</tr>
+<tr>
+<td><code>CPU_KERNEL_ID_PREFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"cpu."</code></td>
+<td>Prefix of every CPU reference kernel id: <code>cpu.&lt;operator&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>CPU_MX_MATMUL_KERNEL_ID</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"cpu.fused.dequantize_matmul_mx"</code></td>
+<td>The CPU reference kernel of the fused <code>dequantize → matmul</code> of an <code>mx</code> weight: the packed values and scales read as they are, each block dequantized inside the matmul (RI-MIR-011, RI-KC-003, #36).</td>
+</tr>
+<tr>
+<td><code>ROCM_HIP_LIBRARY_PATHS</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>"/opt/rocm/lib/libamdhip64.so.7",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/x86_64-linux-gnu/libamdhip64.so.7",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib64/libamdhip64.so.7",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/libamdhip64.so.7",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| Where the</code>ROCm<code>target loads the HIP runtime from, in order (RI-SEC-001): absolute paths in the system library directories only, so neither</code>LD_LIBRARY_PATH<code>nor the working directory can substitute the library. The soname pins the HIP major version the binding is written against (</code>ROCM_HIP_RUNTIME_MAJOR`).</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROCM_ROCTX_LIBRARY_PATHS</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>"/opt/rocm/lib/librocprofiler-sdk-roctx.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/x86_64-linux-gnu/librocprofiler-sdk-roctx.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib64/librocprofiler-sdk-roctx.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/librocprofiler-sdk-roctx.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| Where the</code>ROCm<code>target loads</code>roctx`, the marker library of rocprofiler-sdk, from when a profile is on (RI-OBS-007, ADR-012), in order: absolute paths in the system library directories only, as for HIP (RI-SEC-001). Absent, the profile makes no marker call.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROCM_ROCPROFILER_SDK_LIBRARY_PATHS</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>"/opt/rocm/lib/librocprofiler-sdk.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/x86_64-linux-gnu/librocprofiler-sdk.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib64/librocprofiler-sdk.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"/usr/lib/librocprofiler-sdk.so.1",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| Where the</code>ROCm` target loads rocprofiler-sdk from for its timing method (RI-OBS-007, ADR-012), in order: absolute paths in the system library directories only, as for HIP (RI-SEC-001). Absent, the profile falls back to event pairs and logs why.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROCM_ROCPROFILER_SDK_MAJOR</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The rocprofiler-sdk major version whose structs the binding declares (<code>rocprofiler_get_version</code>): 1, as in <code>ROCm</code> 7.0 (1.0.0) to 7.2 (1.1.0).</td>
+</tr>
+<tr>
+<td><code>ROCM_ROCPROFILER_SDK_MINORS</code></td>
+<td><code>std::ops::RangeInclusive&lt;u32&gt;</code></td>
+<td><code>0..=1</code></td>
+<td>The rocprofiler-sdk minor versions checked to declare the bound structs and functions identically (<code>rocm-7.0.0</code> and <code>rocm-7.2.0</code> headers): 0 to 1. Another minor version falls back to event pairs.</td>
+</tr>
+<tr>
+<td><code>ROCM_ROCPROFILER_BUFFER_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 22</code></td>
+<td>Bytes of the rocprofiler-sdk buffer the kernel-dispatch records go into (ADR-012); the SDK delivers them to the profiler when it is three quarters full or flushed.</td>
+</tr>
+<tr>
+<td><code>ROCM_ROCPROFILER_MAX_RECORDS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 16</code></td>
+<td>Dispatch records the profiler holds between two drains, allocated when the SDK starts; a record past it is dropped and counted.</td>
+</tr>
+<tr>
+<td><code>ENV_HIP_LIBRARY</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_HIP_LIBRARY"</code></td>
+<td>Environment variable naming a specific HIP runtime library to load instead of searching <code>ROCM_HIP_LIBRARY_PATHS</code>; validated at startup (RI-SEC-001).</td>
+</tr>
+<tr>
+<td><code>ROCM_HIP_SONAME_PREFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"libamdhip64.so.7"</code></td>
+<td>The file-name prefix every accepted HIP 7 runtime library shares, so a <code>RUSTINFER_HIP_LIBRARY</code> override still names the pinned major version.</td>
+</tr>
+<tr>
+<td><code>ROCM_HIP_RUNTIME_MAJOR</code></td>
+<td><code>i32</code></td>
+<td><code>7</code></td>
+<td>The HIP runtime major version the binding is written against (<code>ROCm</code> 7.0 to 7.2, SRS §1.4 HIP; RI-NFR-017): <code>hipRuntimeGetVersion</code> divided by <code>ROCM_HIP_VERSION_MAJOR_FACTOR</code> must equal it.</td>
+</tr>
+<tr>
+<td><code>ROCM_HIP_VERSION_MAJOR_FACTOR</code></td>
+<td><code>i32</code></td>
+<td><code>10_000_000</code></td>
+<td>The factor of the major version in a HIP version number (<code>HIP_VERSION_MAJOR * 10000000 + HIP_VERSION_MINOR * 100000 + patch</code>).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_VGPRS</code></td>
+<td><code>u64</code></td>
+<td><code>512</code></td>
+<td>Vector registers a work item may use on gfx942 and gfx950, architectural and accumulation registers together (<code>AMDGPUUsage</code>, <code>compute_pgm_rsrc1</code>, GFX90A and GFX942: <code>vgprs_used 0..512</code>).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_AGPRS</code></td>
+<td><code>u64</code></td>
+<td><code>256</code></td>
+<td>Accumulation registers a work item may use (half the unified file).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_SGPRS</code></td>
+<td><code>u64</code></td>
+<td><code>112</code></td>
+<td>Scalar registers a wavefront may use, special registers included (<code>AMDGPUUsage</code>, <code>compute_pgm_rsrc1</code>, GFX9: <code>sgprs_used 0..112</code>).</td>
+</tr>
+<tr>
+<td><code>ROCM_VGPR_GRANULE</code></td>
+<td><code>u64</code></td>
+<td><code>8</code></td>
+<td>Allocation granule of vector registers on gfx942 and gfx950 (<code>ceil(vgprs_used / 8)</code> blocks).</td>
+</tr>
+<tr>
+<td><code>ROCM_SIMDS_PER_CU</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>SIMDs per compute unit on CDNA 3 and CDNA 4: the waves of one work group are spread over them, so each SIMD's register file holds a quarter.</td>
+</tr>
+<tr>
+<td><code>ROCM_VGPRS_PER_SIMD</code></td>
+<td><code>u64</code></td>
+<td><code>512</code></td>
+<td>Vector registers per lane in one SIMD's register file (gfx942, gfx950).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_WORK_ITEMS_PER_DIMENSION</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 32</code></td>
+<td>Exclusive upper bound on grid size times block size in one dimension of a HIP launch (HIP reference, <code>hipModuleLaunchKernel</code>: "gridDim x blockDim &gt;= 2^32" is not supported).</td>
+</tr>
+<tr>
+<td><code>ROCM_TRACKED_STREAM_WAITS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>Event waits of one stream the <code>ROCm</code> device remembers to infer that the waited-on work completed (<code>device/lifetime.rs</code>): a wait on a stream that never completes past it is dropped, the oldest first, beyond this many. Dropping one loses only an inference, never a wait.</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_CODE_OBJECT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>256 * 1024 * 1024</code></td>
+<td>Upper bound on the size of a code object the <code>ROCm</code> target parses before handing it to HIP (RI-SEC-002 style bound on an external input).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_EXPLICIT_KERNARG_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>4096</code></td>
+<td>Upper bound on where a kernel's explicit arguments may end in its kernarg segment, checked when its code object is loaded (an external input's bound, as above): the 4 KiB HIP's kernel-argument limit has always allowed, 512 of the 8-byte pointers an R1 kernel takes. The launcher packs that many bytes per launch (RI-NFR-001).</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_METADATA_DEPTH</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Upper bound on the nesting depth of the <code>NT_AMDGPU_METADATA</code> <code>MessagePack</code> document the <code>ROCm</code> target decodes.</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_METADATA_ITEMS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the elements of one <code>MessagePack</code> map or array in the metadata.</td>
+</tr>
+<tr>
+<td><code>SAMPLE_MASS_CHUNK</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Weights per chunk of the sampler's mass sums (RI-SMP-001): each chunk is summed in index order and the chunk sums added in order, in <code>f32</code>, by the CPU reference and the device sampler alike, so both keep the same tokens and invert a draw to the same one. Every <code>sample</code> kernel's <code>tile_n</code> is a multiple of it.</td>
+</tr>
+<tr>
+<td><code>MEMORY_OVERWRITTEN_ROOT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>""</code></td>
+<td>The root the memory planner gives an activation a launch overwrote in place (RI-GC-006): the name of no activation, so a later read of the overwritten input is refused instead of reading the result's bytes.</td>
+</tr>
+<tr>
+<td><code>PLAN_SCRATCH_SEPARATOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"#scratch"</code></td>
+<td>What joins a node's name and a scratch index in the arena-offset key of that launch's scratch buffer (RI-GC-006): <code>&lt;node&gt;#scratch&lt;index&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>PLAN_WORKSPACE_SEPARATOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"#workspace"</code></td>
+<td>What joins a node's name and a workspace index in the arena-offset key of a staged node's workspace buffer (RI-KC-028, #10): <code>&lt;node&gt;#workspace&lt;index&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>PLAN_MAX_GRID_EXTENT</code></td>
+<td><code>u32</code></td>
+<td><code>65_535</code></td>
+<td>Most work groups along one axis of a Plan launch's grid (RI-GC-007): the Kernel IR's grid bound.</td>
+</tr>
+<tr>
+<td><code>PLAN_MAX_WORK_GROUP_ITEMS</code></td>
+<td><code>u64</code></td>
+<td><code>1024</code></td>
+<td>Most work items of one Plan launch's work group (RI-GC-007): the AMD flat maximum.</td>
+</tr>
+<tr>
+<td><code>SAMPLE_KEY_BITS</code></td>
+<td><code>u64</code></td>
+<td><code>30</code></td>
+<td>Bisection steps of a sampler key threshold (RI-SMP-001, #152): every key lies below [<code>SAMPLE_KEY_END</code>], below 2^30, so 30 halvings of <code>0..SAMPLE_KEY_END</code> leave one key.</td>
+</tr>
+<tr>
+<td><code>SAMPLE_KEY_END</code></td>
+<td><code>u32</code></td>
+<td><code>0x3F80_0001</code></td>
+<td>One past the largest sampler key (RI-SMP-001): the key of a weight is its <code>f32</code> bits, and the largest weight is 1.0 (<code>0x3F80_0000</code>).</td>
+</tr>
+<tr>
+<td><code>SAMPLE_VALIDATION_MARGIN</code></td>
+<td><code>f32</code></td>
+<td><code>1.0 / 524_288.0</code></td>
+<td>The least margin by which the <code>sample</code> validation case keeps every draw and top-p mass from a boundary of its row's CDF (RI-SMP-001): the device <code>exp</code> is not correctly rounded (a few ulps, about <code>4 × 2^-24</code> relative), which moves every mass by that fraction; <code>2^-19</code> is five times that. A wide row's margin is larger, set by the order of its sums (<code>SAMPLE_VALIDATION_SIGMAS</code>, <code>rustinfer_kc::validation::sample_margin</code>).</td>
+</tr>
+<tr>
+<td><code>SAMPLE_VALIDATION_SIGMAS</code></td>
+<td><code>f64</code></td>
+<td><code>8.0</code></td>
+<td>Standard deviations of the rounding of an <code>f32</code> sum of a row's chunk sums (<code>2^-24 × √chunks</code>) the <code>sample</code> validation case keeps every draw and top-p mass from a boundary of the row's CDF (RI-SMP-001): the device adds the chunk sums in a tree and the reference in order, so their masses differ by about that much (about 5e-6 at 128 256 tokens, which moved a token of #157's batch-256 row); 8 makes a miss improbable.</td>
+</tr>
+<tr>
+<td><code>SAMPLE_VALIDATION_TRIES</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Draws the <code>sample</code> validation case tries for a row before it sets the row's top-p to 1 and draws once more (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>DEVICE_DESCRIPTION_MAX_COUNT</code></td>
+<td><code>u32</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Upper bound on a count of a device description (compute units, compute dies, cache instances, copy engines, lanes, work-group size): a value past it is refused as a bad reading, not a device (RI-ROC-011, SWG-001 §8.7).</td>
+</tr>
+<tr>
+<td><code>ROCM_GFX942_SPX_COMPUTE_UNITS</code></td>
+<td><code>u32</code></td>
+<td><code>304</code></td>
+<td>The compute units an MI300X or MI325X (gfx942) has in SPX mode: 8 XCDs of 38 active CUs, 304 (AMD-CDNA3-WP p. 5, Table 2 p. 23; AMD-INV, row WD-01). The compile-only default of gfx942: a build without a device assumes it; an opened device's own count replaces it (an MI300A has 228).</td>
+</tr>
+<tr>
+<td><code>ROCM_GFX942_SPX_COMPUTE_DIES</code></td>
+<td><code>u32</code></td>
+<td><code>8</code></td>
+<td>The compute dies (XCDs) of an MI300X or MI325X in SPX mode: 8 (AMD-CDNA3-WP p. 3). The compile-only default of gfx942.</td>
+</tr>
+<tr>
+<td><code>ROCM_GFX950_SPX_COMPUTE_UNITS</code></td>
+<td><code>u32</code></td>
+<td><code>256</code></td>
+<td>The compute units an MI350X or MI355X (gfx950) has in SPX mode: 8 XCDs of 32 active CUs, 256 (AMD-CDNA4-WP p. 5, Table 2 p. 18; AMD-INV, row WD-01). The compile-only default of gfx950.</td>
+</tr>
+<tr>
+<td><code>ROCM_GFX950_SPX_COMPUTE_DIES</code></td>
+<td><code>u32</code></td>
+<td><code>8</code></td>
+<td>The compute dies (XCDs) of an MI350X or MI355X in SPX mode: 8 (AMD-CDNA4-WP p. 5). The compile-only default of gfx950.</td>
+</tr>
+<tr>
+<td><code>ROCM_KFD_TOPOLOGY_NODES</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"/sys/class/kfd/kfd/topology/nodes"</code></td>
+<td>The KFD topology's node directories (Linux <code>kfd_topology.c</code>), read-only: each node's <code>properties</code>, <code>caches/&lt;n&gt;/properties</code> and <code>io_links/&lt;n&gt;/properties</code> (RI-ROC-011).</td>
+</tr>
+<tr>
+<td><code>ROCM_PCI_DEVICES</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"/sys/bus/pci/devices"</code></td>
+<td>The PCI devices directory: a GPU's <code>current_compute_partition</code>, <code>current_memory_partition</code> and <code>PCIe</code> link files (RI-ROC-011).</td>
+</tr>
+<tr>
+<td><code>ROCM_AMDGPU_VM_FRAGMENT_SIZE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"/sys/module/amdgpu/parameters/vm_fragment_size"</code></td>
+<td>The <code>amdgpu</code> module's <code>vm_fragment_size</code> parameter: the large-page fragment as a power of two of GPU pages, <code>-1</code> when the driver chooses (Linux <code>amdgpu_drv.c</code>); read-only (RI-ROC-011).</td>
+</tr>
+<tr>
+<td><code>ROCM_SYSFS_ROOTS</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>ROCM_KFD_TOPOLOGY_NODES,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ROCM_PCI_DEVICES,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ROCM_AMDGPU_VM_FRAGMENT_SIZE,</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| The sysfs roots the</code>ROCm` target reads under; any other path is refused before it is opened (RI-ROC-011, SWG-001 §8.7).</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROCM_SYSFS_MAX_FILE_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64 * 1024</code></td>
+<td>Upper bound on the bytes read from one sysfs file (a KFD <code>properties</code> file is under 2 KiB).</td>
+</tr>
+<tr>
+<td><code>ROCM_SYSFS_MAX_ENTRIES</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the entries of one sysfs directory the <code>ROCm</code> target lists (KFD nodes, a node's caches, its I/O links).</td>
+</tr>
+<tr>
+<td><code>ROCM_GPU_PAGE_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>4096</code></td>
+<td>One GPU page of the <code>amdgpu</code> virtual memory manager in bytes (<code>AMDGPU_GPU_PAGE_SIZE</code>, Linux <code>amdgpu_object.h</code>): the unit <code>vm_fragment_size</code> counts in powers of two.</td>
+</tr>
+<tr>
+<td><code>ROCM_MAX_VM_FRAGMENT_SHIFT</code></td>
+<td><code>u32</code></td>
+<td><code>31</code></td>
+<td>Upper bound on <code>vm_fragment_size</code>: a fragment of <code>4 KiB &lt;&lt; 31</code> would exceed any device (<code>amdgpu</code> accepts 4 to 31).</td>
+</tr>
+<tr>
+<td><code>ROCM_DEFAULT_LARGE_PAGE_FRAGMENT_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>2 * 1024 * 1024</code></td>
+<td>The large-page fragment every device allocation of the <code>ROCm</code> target is aligned to when the device description (RI-ROC-011) reports none: 2 MiB, the default VRAM page-table fragment of GC 9.4.3 and 9.5.0 (LINUX-AMDGPU v6.17, <code>gmc_v9_0.c</code>; AMD-INV row CE-14). A named default, not an architecture branch: the description's value replaces it (RI-ROC-008).</td>
+</tr>
+<tr>
+<td><code>ROCM_RECORDED_ENVIRONMENT</code></td>
+<td><code>&amp;[(&amp;str, Option&lt;&amp;str&gt;)]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>("HSA_ENABLE_SDMA", Some("1")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HSA_ENABLE_PEER_SDMA", Some("1")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HSA_FORCE_SDMA_SIZE", Some("1048576")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HSA_XNACK", Some("0")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HSA_CU_MASK", None),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("ROC_GLOBAL_CU_MASK", None),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("GPU_MAX_HW_QUEUES", Some("4")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HIP_FORCE_DEV_KERNARG", Some("1")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("HIP_HOST_COHERENT", Some("0")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("GPU_FORCE_BLIT_COPY_SIZE", Some("16")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("ROC_P2P_SDMA_SIZE", Some("1024")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("AMD_SERIALIZE_KERNEL", Some("0")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>("AMD_SERIALIZE_COPY", Some("0")),</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| The HIP and HSA environment settings that change copy, queue, memory or launch behaviour, which the version manifest records set or unset (RI-ROC-015), each with the runtime's default as</code>ROCm<code>7.2.4 documents it (HIP-ENV; ROCM-SRC,</code>ROCr<code></code>flag.h<code>and CLR</code>rocsettings.cpp<code>):</code>None` where the variable has no value by default, so any value differs. rustinfer reads them and never sets them.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ROCM_ENVIRONMENT_MAX_VALUE_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>256</code></td>
+<td>The most bytes of one recorded environment value kept (RI-ROC-015): a longer value is recorded cut to this length.</td>
+</tr>
+<tr>
+<td><code>CPU_SAMPLE_SEED</code></td>
+<td><code>u64</code></td>
+<td><code>0x5EED_0000_0000_0005</code></td>
+<td>Seed of the CPU reference sampler's deterministic generator (RI-TGT-003).</td>
+</tr>
+<tr>
+<td><code>RUNTIME_SAMPLE_SEED</code></td>
+<td><code>u64</code></td>
+<td><code>0x5EED_0000_0000_0013</code></td>
+<td>Seed of the executor's uniform draws (RI-SMP-001, RI-RT-010): the per-row draws a device sampler reads (<code>random</code> arguments), made on the host when a static batch's iterations are known (a prefill's with its upload, the decode steps' at admission) and kept on the device.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_CONSTANT_ALIGNMENT</code></td>
+<td><code>u64</code></td>
+<td><code>COMPILER_ARENA_ALIGNMENT</code></td>
+<td>Alignment in bytes of every constant the executor uploads at load (RI-GC-007): a scalar, rope's table, a layer's KV scales; the arena's.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_MAX_KV_BLOCKS</code></td>
+<td><code>u32</code></td>
+<td><code>1 &lt;&lt; 24</code></td>
+<td>Most blocks one KV pool may hold (RI-KVC-001): the host's block list costs a few bytes per block, so a pool size that would ask for more is refused as configuration before any allocation.</td>
+</tr>
+<tr>
+<td><code>KV_TENSORS_PER_LAYER</code></td>
+<td><code>u64</code></td>
+<td><code>2</code></td>
+<td>K and V: the two pools, and the two tensors of a cache entry, of every layer (RI-KVC-001).</td>
+</tr>
+<tr>
+<td><code>KV_NULL_SEQ_LEN</code></td>
+<td><code>i64</code></td>
+<td><code>1</code></td>
+<td>The context length a null row of the slot table reads: one token, of the null block (RI-KVC-001, RI-RT-010).</td>
+</tr>
+<tr>
+<td><code>STATE_FIELD_TEMPERATURE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"temperature"</code></td>
+<td>The request-state field of the per-row temperature (RI-GC-007).</td>
+</tr>
+<tr>
+<td><code>STATE_FIELD_TOP_K</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"top_k"</code></td>
+<td>The request-state field of the per-row top-k (RI-GC-007).</td>
+</tr>
+<tr>
+<td><code>STATE_FIELD_TOP_P</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"top_p"</code></td>
+<td>The request-state field of the per-row top-p (RI-GC-007).</td>
+</tr>
+<tr>
+<td><code>STATE_FIELD_MIN_P</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"min_p"</code></td>
+<td>The name of the per-row min-p request-state field (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>KV_NULL_BLOCK</code></td>
+<td><code>u32</code></td>
+<td><code>0</code></td>
+<td>The null KV block (RI-KVC-001): never allocated; padding rows of a bucket and finished rows of a batch write their KV there.</td>
+</tr>
+<tr>
+<td><code>SAMPLING_GREEDY_TEMPERATURE</code></td>
+<td><code>f32</code></td>
+<td><code>0.0</code></td>
+<td>The temperature of greedy sampling (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_MIN_TEMPERATURE</code></td>
+<td><code>f32</code></td>
+<td><code>1e-3</code></td>
+<td>The smallest temperature above greedy a request may ask (RI-SMP-001): a positive temperature below it would scale finite logits past <code>f32</code>'s range; for sampling that close to greedy, ask for greedy (0).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_TOP_K_UNLIMITED</code></td>
+<td><code>u32</code></td>
+<td><code>0</code></td>
+<td>A top-k that keeps every token (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_TOP_P_ALL</code></td>
+<td><code>f32</code></td>
+<td><code>1.0</code></td>
+<td>A top-p that keeps every token (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_MIN_P_NONE</code></td>
+<td><code>f32</code></td>
+<td><code>0.0</code></td>
+<td>Min-p that keeps every token (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_TOP_P_DECAY_NONE</code></td>
+<td><code>f32</code></td>
+<td><code>1.0</code></td>
+<td>Top-p decay factor that keeps top-p constant (RI-SMP-001).</td>
+</tr>
+<tr>
+<td><code>SAMPLING_TOP_P_FLOOR</code></td>
+<td><code>f32</code></td>
+<td><code>1e-6</code></td>
+<td>The floor of top-p under decay when the request names none (RI-SMP-001): the smallest top-p a request may ask for is positive, and decay never takes it below this.</td>
+</tr>
+<tr>
+<td><code>SAMPLING_MAX_LOGPROBS</code></td>
+<td><code>u32</code></td>
+<td><code>20</code></td>
+<td>The most logprobs a request may ask for per position (<code>OutputConfig:: logprobs</code>, <code>prompt_logprobs</code>; #238): vLLM's default <code>max_logprobs</code>, so a request valid there is valid here.</td>
+</tr>
+<tr>
+<td><code>REQUEST_MAX_STOP_TOKENS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>The most stop tokens one request may carry (<code>Request::stop_tokens</code>, #238): each sampled token is compared with every one on the host.</td>
+</tr>
+<tr>
+<td><code>RUN_DEFAULT_MAX_NEW_TOKENS</code></td>
+<td><code>u32</code></td>
+<td><code>16</code></td>
+<td>Tokens <code>rustinfer run</code> generates when <code>--max-new-tokens</code> is not given (RI-CLI-006).</td>
+</tr>
+<tr>
+<td><code>RUN_BATCH_SIZE</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Requests in the static batch of <code>rustinfer run</code>: the one request of the command line (RI-CLI-006, RI-SCH-003).</td>
+</tr>
+<tr>
+<td><code>LOGITS_FILE_MAGIC</code></td>
+<td><code>[u8; 8]</code></td>
+<td><code>*b"RILOGIT1"</code></td>
+<td>The first bytes of a <code>run --logits-out</code> file (RI-CLI-006, RI-RT-011): the format and its version.</td>
+</tr>
+<tr>
+<td><code>LOGITS_FILE_DTYPE_F32</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The <code>dtype</code> code of a logits file's values: little-endian <code>f32</code>.</td>
+</tr>
+<tr>
+<td><code>LOGITS_FILE_HEADER_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>32</code></td>
+<td>Bytes of a logits file's header: magic, dtype, a reserved zero, then the vocabulary and the steps as <code>u64</code>.</td>
+</tr>
+<tr>
+<td><code>LOGITS_FILE_MAX_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 28</code></td>
+<td>Most bytes of a logits file <code>run --logits-out</code> writes or <code>compare-logits</code> reads (RI-SEC-003): 256 steps of a 256 Ki-token vocabulary.</td>
+</tr>
+<tr>
+<td><code>LOGITS_TOLERANCE_SAFETY</code></td>
+<td><code>f64</code></td>
+<td><code>2.0</code></td>
+<td>How far above the largest measured distance of a correct device the logits tolerances sit (RI-CLI-013): <code>LOGITS_TOLERANCE_SAFETY</code> times for</td>
+</tr>
+<tr>
+<td><code>LOGITS_ATOL_BF16_KV</code></td>
+<td><code>f64</code></td>
+<td><code>1.0</code></td>
+<td><code>compare-logits</code>'s default largest</td>
+</tr>
+<tr>
+<td><code>LOGITS_KL_BF16_KV</code></td>
+<td><code>f64</code></td>
+<td><code>1.25e-2</code></td>
+<td><code>compare-logits</code>'s default largest <code>KL(p_ref ‖ p_cand)</code> per step with bf16 KV (RI-CLI-013): at most <code>3.12e-3</code> measured, times the safety factor squared.</td>
+</tr>
+<tr>
+<td><code>LOGITS_ATOL_FP8_KV</code></td>
+<td><code>f64</code></td>
+<td><code>1.3</code></td>
+<td><code>compare-logits</code>'s default largest</td>
+</tr>
+<tr>
+<td><code>LOGITS_KL_FP8_KV</code></td>
+<td><code>f64</code></td>
+<td><code>9.2e-2</code></td>
+<td><code>compare-logits</code>'s default largest KL per step with fp8 KV (RI-CLI-013): at most <code>2.29e-2</code> measured, times the safety factor squared.</td>
+</tr>
+<tr>
+<td><code>LOGITS_ATOL_MXFP4_KV</code></td>
+<td><code>f64</code></td>
+<td><code>4.2</code></td>
+<td><code>compare-logits</code>'s default largest</td>
+</tr>
+<tr>
+<td><code>LOGITS_KL_MXFP4_KV</code></td>
+<td><code>f64</code></td>
+<td><code>0.92</code></td>
+<td><code>compare-logits</code>'s default largest KL per step with MXFP4 KV (RI-CLI-013): at most 0.229 measured, times the safety factor squared.</td>
+</tr>
+<tr>
+<td><code>LOWPREC_OUTPUT_FACTOR_FP8</code></td>
+<td><code>f64</code></td>
+<td><code>1.5</code></td>
+<td>The accuracy gate of low-precision attention with fp8 KV (RI-KC-027, <code>docs/testing.md</code>, "Low-precision attention gate"): its output's relative RMSE against the unquantized bf16 attention is at most this multiple of the dequantizing attention's on the same pools. Measured worst ratio 1.47 on TinyLlama-1.1B's decode attention and 1.36 on the study's six synthetic cases (outlier channels, peaked and flat attention, <code>head_dim</code> 64 and 128), rounded up to 1.5.</td>
+</tr>
+<tr>
+<td><code>LOWPREC_OUTPUT_FACTOR_MXFP4</code></td>
+<td><code>f64</code></td>
+<td><code>1.25</code></td>
+<td>The same gate with MXFP4 KV: measured worst ratio 1.02 on the synthetic cases and 0.88 on TinyLlama-1.1B's decode attention (the K and V quantization dominates the error and the rotation lowers it), rounded up to 1.25.</td>
+</tr>
+<tr>
+<td><code>LOWPREC_ATOL_FP8_KV</code></td>
+<td><code>f64</code></td>
+<td><code>3.4</code></td>
+<td>The model-level gate of low-precision attention with fp8 KV (RI-KC-027, <code>docs/testing.md</code>, "Low-precision attention gate"): the CPU reference run with it, teacher-forced on the bf16 CPU run's greedy tokens, has a largest</td>
+</tr>
+<tr>
+<td><code>LOWPREC_KL_FP8_KV</code></td>
+<td><code>f64</code></td>
+<td><code>0.26</code></td>
+<td>The largest <code>KL(p_bf16 ‖ p_lowprec)</code> per step with fp8 KV: at most 0.0635 measured (the dequantizing attention's own: 0.0255), times the safety factor squared, rounded up.</td>
+</tr>
+<tr>
+<td><code>LOWPREC_ATOL_MXFP4_KV</code></td>
+<td><code>f64</code></td>
+<td><code>9.6</code></td>
+<td>The largest</td>
+</tr>
+<tr>
+<td><code>LOWPREC_KL_MXFP4_KV</code></td>
+<td><code>f64</code></td>
+<td><code>3.4</code></td>
+<td>The largest KL per step with MXFP4 KV: at most 0.835 measured (the dequantizing attention's own: 0.621), times the safety factor squared, rounded up.</td>
+</tr>
+<tr>
+<td><code>LOWPREC_KERNEL_REL_RMSE</code></td>
+<td><code>f64</code></td>
+<td><code>2.5e-2</code></td>
+<td>How far two correct implementations of the low-precision attention contract may be apart (RI-KC-027): the relative RMSE of one's output against the other's. A kernel's tile width, accumulation order and <code>exp2</code> differ from the reference's; the largest disagreement measured between the reference at tile widths 32 and 128 is 1.15e-2 (different P rounding), times <code>LOGITS_TOLERANCE_SAFETY</code> and rounded up.</td>
+</tr>
+<tr>
+<td><code>MANIFEST_ENVIRONMENT_VARIABLES</code></td>
+<td><code>[&amp;str; 13]</code></td>
+<td>`[</td>
+<td></td>
+</tr>
+<tr>
+<td>"HSA_ENABLE_SDMA",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HSA_ENABLE_PEER_SDMA",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HSA_FORCE_SDMA_SIZE",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HSA_XNACK",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HSA_CU_MASK",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"ROC_GLOBAL_CU_MASK",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"GPU_MAX_HW_QUEUES",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HIP_FORCE_DEV_KERNARG",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"HIP_HOST_COHERENT",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"GPU_FORCE_BLIT_COPY_SIZE",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"ROC_P2P_SDMA_SIZE",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"AMD_SERIALIZE_KERNEL",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"AMD_SERIALIZE_COPY",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]`</td>
+<td>The HIP and HSA environment the version manifest records, set or unset (RI-ROC-015): the variables that change copy, queue, memory or launch behaviour. rustinfer reads them and never sets them.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>MANIFEST_ENVIRONMENT_UNSET</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"unset"</code></td>
+<td>The manifest's value of an environment variable that is not set (RI-ROC-015).</td>
+</tr>
+<tr>
+<td><code>MANIFEST_ENVIRONMENT_MAX_VALUE_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>256</code></td>
+<td>Bytes of an environment value the manifest records; a longer value is cut at a character boundary and marked (RI-ROC-015, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>RUNTIME_DEFAULT_QUEUE_CAPACITY</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Requests the executor's queue holds by default before <code>enqueue</code> refuses one (RI-RT-003).</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_MAX_BATCH_SIZE</code></td>
+<td><code>u32</code></td>
+<td><code>4096</code></td>
+<td>The most requests one scheduler runs at once (RI-SCH-003): it allocates a slot per request when it is made, so a larger <code>max_batch_size</code> is refused.</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_MAX_WAITING</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>The most requests a scheduler's waiting list holds: it reserves room for them when it is made, so a larger <code>max_waiting</code> is refused.</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_MAX_KV_GROUPS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>The most KV groups a scheduler accounts for.</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_DEFAULT_MAX_PARTIAL_PREFILLS</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Requests that may take a chunk short of their prompt (a partial prefill) in one iteration, by default (RI-SCH-004; vLLM's <code>max_num_partial_prefills</code> default).</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_DEFAULT_MAX_LONG_PARTIAL_PREFILLS</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Of the partial prefills of an iteration, how many may be long (more than <code>long_prefill_threshold</code> tokens left), by default (vLLM's <code>max_long_partial_prefills</code> default).</td>
+</tr>
+<tr>
+<td><code>SCHEDULER_DEFAULT_LONG_PREFILL_THRESHOLD</code></td>
+<td><code>u32</code></td>
+<td><code>0</code></td>
+<td>Tokens left above which a prefill is long and its chunk is capped at them, by default; 0 is no long class and no cap (vLLM's <code>long_prefill_token_threshold</code> default).</td>
+</tr>
+<tr>
+<td><code>RUNTIME_IDLE_WAIT_MS</code></td>
+<td><code>u64</code></td>
+<td><code>50</code></td>
+<td>How long the idle executor thread waits on the queue before it looks again, in milliseconds; a request or a stop wakes it at once.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_PROFILE_DEFAULT_SPANS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 18</code></td>
+<td>Spans the profiler holds by default (RI-OBS-007): its buffer is allocated once, before the first iteration, and a span past it is dropped and counted.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_PROFILE_MAX_SPANS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Most spans a profile may hold (RI-OBS-007), which bounds its memory and the size of its trace file (a few hundred bytes a span).</td>
+</tr>
+<tr>
+<td><code>RUNTIME_PROFILE_REPORT_TOP</code></td>
+<td><code>usize</code></td>
+<td><code>10</code></td>
+<td>Rows of each list of the profiler's gap report (RI-OBS-007): the largest gaps, the kernels by device time and by share of the iteration.</td>
+</tr>
+<tr>
+<td><code>PROFILE_REPORT_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 30</code></td>
+<td>Most bytes <code>rustinfer profile report</code> reads of a trace (RI-OBS-007, RI-SEC-003): a trace of <code>RUNTIME_PROFILE_MAX_SPANS</code> spans with its device and gap tracks is below it.</td>
+</tr>
+<tr>
+<td><code>PROFILE_REPORT_MAX_TOP</code></td>
+<td><code>usize</code></td>
+<td><code>1000</code></td>
+<td>Most rows <code>rustinfer profile report --top</code> asks for in each list.</td>
+</tr>
+<tr>
+<td><code>PROFILE_REPORT_MAX_US</code></td>
+<td><code>f64</code></td>
+<td><code>1e12</code></td>
+<td>Most microseconds a time in a trace <code>rustinfer profile report</code> reads may hold (about 11.6 days from the profile's start); larger is refused as not a trace of a run (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>PROFILE_INPUT_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Most bytes <code>profile report</code> reads of a <code>--peaks</code> or <code>--reference</code> file (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>PROFILE_REPORT_MAX_EVENTS</code></td>
+<td><code>usize</code></td>
+<td><code>4 * RUNTIME_PROFILE_MAX_SPANS</code></td>
+<td>Most events <code>rustinfer profile report</code> accepts in a trace (RI-SEC-003): each span, and each kernel and gap of the device tracks, is one event.</td>
+</tr>
+<tr>
+<td><code>PROFILER_EVENT_PAIR_US_PER_LAUNCH</code></td>
+<td><code>f64</code></td>
+<td><code>9.7</code></td>
+<td>The event-pair profiler's cost per event-timed launch (or replay), in microseconds: two <code>hipEventRecord</code> calls and their bookkeeping. GPU test #178 measured it on an MI350X: eager <code>TinyLlama</code> decode at 7.781 ms a step profiled against 4.752 ms unprofiled (210.44 tokens/s), over its 312 launches: (7.781 − 4.752) / 312 ≈ 9.7 µs.</td>
+</tr>
+<tr>
+<td><code>DIAG_PROFILER_OVERHEAD_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>Above this percent of a phase's profiled wall time the profiler's own estimated cost is a <code>profiler_overhead</code> finding: a comparison across timing modes or overhead classes is distorted.</td>
+</tr>
+<tr>
+<td><code>DIAG_PROFILER_EXCESS_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>A profiled wall per iteration more than this percent over the unprofiled one (<code>profile report --unprofiled</code>) is a <code>profiler_overhead</code> finding of severity <code>high</code>.</td>
+</tr>
+<tr>
+<td><code>DIAG_LATENCY_BOUND_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>Below this percent of its roofline a kernel is latency-bound: neither its memory nor its arithmetic is near its peak (RI-OBS-007).</td>
+</tr>
+<tr>
+<td><code>DIAG_KERNEL_SHARE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>25.0</code></td>
+<td>A kernel above this percent of its phase's wall time is reported (<code>kernel_dominates</code>).</td>
+</tr>
+<tr>
+<td><code>DIAG_KERNEL_CRITICAL_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>50.0</code></td>
+<td>Above this percent <code>kernel_dominates</code> is of severity <code>high</code>.</td>
+</tr>
+<tr>
+<td><code>DIAG_ROOFLINE_LOW_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>A kernel below this percent of its roofline is reported (<code>below_roofline</code>) when it takes at least <code>DIAG_MIN_SHARE_PCT</code> of its phase.</td>
+</tr>
+<tr>
+<td><code>DIAG_MIN_SHARE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>1.0</code></td>
+<td>The share of its phase a kernel needs for <code>below_roofline</code>, in percent.</td>
+</tr>
+<tr>
+<td><code>DIAG_ISSUE_IDLE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>5.0</code></td>
+<td>Idle on the host's launch issue above this percent of a phase is reported (<code>host_issue_idle</code>).</td>
+</tr>
+<tr>
+<td><code>DIAG_COPY_IDLE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>5.0</code></td>
+<td>Idle on copies and readback above this percent of a phase is reported (<code>copy_on_critical_path</code>).</td>
+</tr>
+<tr>
+<td><code>DIAG_LEAD_GAP_MIN_US</code></td>
+<td><code>f64</code></td>
+<td><code>1000.0</code></td>
+<td>A stretch before an iteration's first kernel longer than this many microseconds is reported (<code>lead_gap</code>).</td>
+</tr>
+<tr>
+<td><code>DIAG_LAUNCH_RATIO</code></td>
+<td><code>f64</code></td>
+<td><code>3.0</code></td>
+<td>Prefill's mean launch call above this many times decode's is reported (<code>prefill_launch_slow</code>).</td>
+</tr>
+<tr>
+<td><code>DIFF_REGRESSION_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>5.0</code></td>
+<td>A <code>profile diff</code> change worse than this percent is a regression.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_PROFILE_MAX_REQUESTS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 12</code></td>
+<td>Requests whose sampling configuration a profile records (RI-OBS-007), allocated at load; a request past it keeps its span only.</td>
+</tr>
+<tr>
+<td><code>RUNTIME_THREAD_NAME</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer-executor"</code></td>
+<td>The name of the executor thread.</td>
+</tr>
+<tr>
+<td><code>ENV_STAGING_BYTES</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_STAGING_BYTES"</code></td>
+<td>Environment variable bounding the host staging memory of the weight streamer, in bytes (RI-WST-002).</td>
+</tr>
+<tr>
+<td><code>DEFAULT_STAGING_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>1024 * 1024 * 1024</code></td>
+<td>The staging budget when <code>ENV_STAGING_BYTES</code> is unset: 1 GiB (RI-WST-002).</td>
+</tr>
+<tr>
+<td><code>STAGING_MIN_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64 * 1024</code></td>
+<td>Smallest staging budget accepted; below it a chunk could not hold one row of a small weight and the pipeline would degenerate to one element per read.</td>
+</tr>
+<tr>
+<td><code>SLUICE_MIN_STAGING_CHUNKS</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Fewest staging chunks of a load: the depth of the host pool, of the device scratch ring and the capacity of every bounded channel between the read, copy and transform stages (RI-WST-004) at the smallest budget. The chunk count is the budget over <code>SLUICE_MIN_CHUNK_BYTES</code>, clamped to this and <code>SLUICE_MAX_STAGING_CHUNKS</code>; the chunk size is the budget divided by the count.</td>
+</tr>
+<tr>
+<td><code>SLUICE_MAX_STAGING_CHUNKS</code></td>
+<td><code>u64</code></td>
+<td><code>32</code></td>
+<td>Most staging chunks of a load (RI-WST-006): 32 chunks of 32 MiB under the 1 GiB default budget. The first upload waits for one chunk's read, which nothing overlaps: one thread reads a 256 MiB chunk in about 19 ms at 14 GB/s, a quarter of the 75 ms a 4 GiB upload takes at 57 GB/s (#114), and a 32 MiB chunk in about 2.4 ms, while a 32 MiB <code>hipMemcpyAsync</code> still runs at the link rate.</td>
+</tr>
+<tr>
+<td><code>SLUICE_MIN_CHUNK_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>16 * 1024</code></td>
+<td>Smallest chunk the budget is divided into while it allows more than <code>SLUICE_MIN_STAGING_CHUNKS</code> chunks: 16 KiB, the chunk of the minimum budget.</td>
+</tr>
+<tr>
+<td><code>ENV_READ_THREADS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_READ_THREADS"</code></td>
+<td>Environment variable setting the number of reader threads of a weight load (RI-WST-006).</td>
+</tr>
+<tr>
+<td><code>SLUICE_DEFAULT_READ_THREADS</code></td>
+<td><code>u32</code></td>
+<td><code>8</code></td>
+<td>Reader threads when <code>ENV_READ_THREADS</code> is unset (RI-WST-006). One thread reads the page cache into page-locked memory at about 14 GB/s on the gfx950 host (#114: fed by one reader, the copy stream moved 4 GiB in 288 ms of device time), a quarter of the 57 GB/s of the host-to-device link, so eight readers keep the copy engine busy with room to spare.</td>
+</tr>
+<tr>
+<td><code>SLUICE_MAX_READ_THREADS</code></td>
+<td><code>u32</code></td>
+<td><code>32</code></td>
+<td>Most reader threads a load may use: each needs a staging chunk of its own, so a load uses at most its chunk count of them.</td>
+</tr>
+<tr>
+<td><code>ENV_REGISTERED_UPLOAD</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_REGISTERED_UPLOAD"</code></td>
+<td>Environment variable that turns on the registered page-cache upload of a weight load (RI-WST-007): <code>0</code>, <code>1</code>, <code>false</code>, <code>true</code>, <code>off</code> or <code>on</code>.</td>
+</tr>
+<tr>
+<td><code>ENV_COPY_STREAMS</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_COPY_STREAMS"</code></td>
+<td>Environment variable setting the number of copy streams a weight load uploads on (RI-WST-006).</td>
+</tr>
+<tr>
+<td><code>SLUICE_DEFAULT_COPY_STREAMS</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Copy streams when <code>ENV_COPY_STREAMS</code> is unset (RI-WST-006).</td>
+</tr>
+<tr>
+<td><code>SLUICE_MAX_COPY_STREAMS</code></td>
+<td><code>u32</code></td>
+<td><code>4</code></td>
+<td>Most copy streams a load may use: HIP pools streams onto <code>GPU_MAX_HW_QUEUES</code> (default 4) hardware queues, and host traffic uses at most two host-facing SDMA engines (AMD-INV rows QU-01, CE-01, CE-06), so more streams add queues, not bandwidth.</td>
+</tr>
+<tr>
+<td><code>ENV_HOST_WAIT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_HOST_WAIT"</code></td>
+<td>Environment variable setting the executor's host wait mode (RI-ROC-010): how the host waits for the device at a stream or event synchronisation.</td>
+</tr>
+<tr>
+<td><code>HOST_WAIT_NAMES</code></td>
+<td><code>[&amp;str; 3]</code></td>
+<td><code>["auto", "spin", "blocking"]</code></td>
+<td>The host wait modes, as <code>ENV_HOST_WAIT</code> names them and the version manifest records them (RI-ROC-010): <code>auto</code> leaves the runtime's choice (HIP: <code>hipDeviceScheduleAuto</code>, which spins while the host has more cores than devices); <code>spin</code> keeps the waiting thread on its core (<code>hipDeviceScheduleSpin</code>: the shortest wake-up, one core per waiter); <code>blocking</code> sleeps on the device's interrupt (<code>hipDeviceScheduleBlockingSync</code>: the core is free, the wake-up is the interrupt's latency). <code>hip_runtime_api.h</code> of <code>ROCm</code> 7.2: <code>0x0</code>, <code>0x1</code>, <code>0x4</code>.</td>
+</tr>
+<tr>
+<td><code>ENV_METADATA_PATH</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"RUSTINFER_METADATA_PATH"</code></td>
+<td>Environment variable choosing the path per-iteration metadata takes to the device (RI-ROC-016).</td>
+</tr>
+<tr>
+<td><code>METADATA_PATH_NAMES</code></td>
+<td><code>[&amp;str; 4]</code></td>
+<td><code>["auto", "copy", "device", "host"]</code></td>
+<td>The metadata path settings, as <code>ENV_METADATA_PATH</code> names them (RI-ROC-016): <code>auto</code> chooses from the device description (device memory the host writes where the device reports a large BAR, else one batched copy); <code>copy</code> is one batched copy of the inputs from the staging buffer; <code>device</code> is fine-grained device memory the host writes through the large BAR (<code>hipExtMallocWithFlags(hipDeviceMallocFinegrained)</code>), which the kernels read as local memory; <code>host</code> is coherent host memory mapped into the device (<code>hipHostMallocMapped | hipHostMallocCoherent</code>), which the kernels read over the link.</td>
+</tr>
+<tr>
+<td><code>METADATA_BLOCK_ALIGNMENT</code></td>
+<td><code>u64</code></td>
+<td><code>COMPILER_ARENA_ALIGNMENT</code></td>
+<td>Alignment of each input inside the metadata block (RI-ROC-016): the arena's, so a kernel sees its inputs as the compiler placed them.</td>
+</tr>
+<tr>
+<td><code>ROCM_LARGE_BAR_PROBE_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>Bytes the large-BAR probe writes from the host into a fine-grained device allocation and reads back through the copy engine before the allocation becomes a metadata block (RI-ROC-016).</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_HEADER_LENGTH_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Bytes of the little-endian header length that starts a safetensors file.</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_MAX_HEADER_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>100_000_000</code></td>
+<td>Upper bound on a safetensors header, checked before the header is allocated or read (RI-SEC-003); the format's own limit of 100 MB.</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_MAX_TENSORS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the tensors of one safetensors header (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_MAX_TENSOR_NAME_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>ARTIFACT_MAX_STRING_LENGTH</code></td>
+<td>Upper bound on the byte length of a tensor name in a safetensors header.</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_METADATA_KEY</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"__metadata__"</code></td>
+<td>The key of the free-form metadata object a safetensors header may carry.</td>
+</tr>
+<tr>
+<td><code>CHECKPOINT_CONFIG_FILE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"config.json"</code></td>
+<td>The model configuration file of a checkpoint, hashed into the identity (RI-ART-008).</td>
+</tr>
+<tr>
+<td><code>CHECKPOINT_MAX_CONFIG_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>16 * 1024 * 1024</code></td>
+<td>Upper bound on <code>config.json</code>, checked before it is read (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_JSON_FILE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"tokenizer.json"</code></td>
+<td>The tokenizer of a checkpoint (RI-CLI-006, HF-TOKENIZER).</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_JSON_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>128 * 1024 * 1024</code></td>
+<td>Upper bound on <code>tokenizer.json</code>, checked before it is read (RI-SEC-003); the largest reference vocabularies are about 35 MiB.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_PROMPT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Upper bound on the prompt text <code>run --prompt</code> encodes, in bytes (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_VOCAB</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 21</code></td>
+<td>Most entries in a tokenizer's vocabulary, and the largest token id.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_MERGES</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 22</code></td>
+<td>Most merges in a BPE tokenizer.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_ADDED_TOKENS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 16</code></td>
+<td>Most added tokens in a tokenizer.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_NESTING</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Deepest nesting of <code>Sequence</code> normalizers, pre-tokenizers, post-processors and decoders.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_MAX_PATTERN_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>Longest regular expression of a tokenizer, in bytes.</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_REGEX_SIZE_LIMIT</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 24</code></td>
+<td>Largest compiled size of one tokenizer regular expression, in bytes (the <code>regex</code> crate's linear-time engine, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>TOKENIZER_UNIGRAM_UNK_PENALTY</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>The sentencepiece penalty below the lowest score for the unknown token of a unigram lattice.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_LAYOUT_ROW_MAJOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"row_major"</code></td>
+<td>The only source layout the weight streamer accepts in this release.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_LAYOUT_COLUMN_MAJOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"column_major"</code></td>
+<td>The target layout of a weight the layout pass transposes at load: the source's columns contiguous (RI-GC-008).</td>
+</tr>
+<tr>
+<td><code>WEIGHT_LAYOUT_TILED</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"tiled"</code></td>
+<td>The target layout of a weight stored in the matrix unit's operand layout (RI-GC-008, #121): elements arranged so each lane loads its fragment values contiguously from global memory, with no LDS staging of that operand.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_IDENTITY</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"identity"</code></td>
+<td>Manifest transform leaving the source layout unchanged (RI-GC-008).</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_TRANSPOSE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"transpose"</code></td>
+<td>Manifest transform turning a rank-2 row-major tensor into its transpose.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_PAD</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"pad"</code></td>
+<td>Manifest transform zero-padding a rank-2 tensor: <code>pad:&lt;rows&gt;x&lt;cols&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_DEQUANTIZE_MX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"dequantize_mx"</code></td>
+<td>Manifest transform of the at-load fallback of RI-MIR-011: an <code>mx</code> weight (packed <code>fp4x2</code> values and <code>ue8m0</code> scales) dequantized to bf16 at load.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_DEQUANTIZE_LINEAR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"dequantize_linear"</code></td>
+<td>Manifest transform of the at-load fallback of RI-MIR-011 for a weight with a <code>linear</code> encoding (R2): fp8 or <code>int8</code> values and their scales (per tensor, channel or block) dequantized to bf16 at load.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_DEQUANTIZE_LUT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"dequantize_lut"</code></td>
+<td>Manifest transform of the at-load fallback of RI-MIR-011 for a weight with a <code>lookup_table</code> encoding (R2): <code>int8</code> indices and their tables expanded to bf16 at load.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_QUANTIZE_MX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"quantize_mx"</code></td>
+<td>Manifest transform of a weight quantized at build (RI-GC-004): a float source quantized to <code>fp4x2</code> values and <code>ue8m0</code> scales at load by RI-MIR-012.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_TILE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"tile"</code></td>
+<td>Manifest transform that rearranges a rank-2 row-major tensor into the matrix unit's operand layout (#121, RI-WST-003): <code>tile:&lt;tile_rows&gt;x&lt;tile_cols&gt;x&lt;tile_k&gt;x&lt;mfma_m&gt;x&lt;mfma_k&gt;x&lt;lanes&gt;x&lt;chunks&gt;</code>. The tile shape (<code>tile_rows × tile_cols × tile_k</code>) and the MFMA's fragment dimensions (<code>mfma_m × mfma_k</code>, <code>lanes</code>, <code>chunks</code>) fully determine the element permutation: derived from the capability's operand layout data and the GEMM's tile settings, never written per architecture.</td>
+</tr>
+<tr>
+<td><code>MX_SCALE_WEIGHT_SUFFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>".mx_scale"</code></td>
+<td>Suffix of the Model IR weight holding the <code>ue8m0</code> scales of a weight quantized at build (RI-GC-004): <code>&lt;weight&gt;.mx_scale</code>. It has no checkpoint source and no manifest entry of its own; the weight's <code>quantize_mx</code> transform writes it (RI-ART-005, RI-WST-003).</td>
+</tr>
+<tr>
+<td><code>WEIGHT_SCALE_DIGEST_SUFFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"#scale"</code></td>
+<td>Suffix of a scale tensor's key among the weight digests of <code>--verify-weights</code>: <code>&lt;weight&gt;#scale</code> (RI-WST-005).</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_ARGUMENT_SEPARATOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>":"</code></td>
+<td>Separator between a transform name and its arguments: <code>pad:64x128</code>.</td>
+</tr>
+<tr>
+<td><code>WEIGHT_TRANSFORM_SHAPE_SEPARATOR</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"x"</code></td>
+<td>Separator between the row and column arguments of <code>pad</code>: <code>64x128</code>.</td>
+</tr>
+<tr>
+<td><code>CHECKPOINT_ROOT_SELF</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"."</code></td>
+<td>Checkpoint root the frontend records in the weight manifest: the artifact's own directory, overridden by <code>--weights &lt;dir&gt;</code> (RI-ART-012).</td>
+</tr>
+<tr>
+<td><code>SAFETENSORS_EXTENSION</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"safetensors"</code></td>
+<td>File extension of a safetensors shard.</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_SHARDS</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>Upper bound on the safetensors shards of one checkpoint directory.</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_LAYERS</code></td>
+<td><code>u64</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on <code>num_hidden_layers</code> of a checkpoint.</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_DIMENSION</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 24</code></td>
+<td>Upper bound on any dimension of a checkpoint configuration (hidden size, heads, intermediate size, vocabulary, positions).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_ENTRIES</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the entries of one list of a checkpoint's <code>quantization_config</code> (<code>exclude</code>, <code>ignore</code>, <code>layer_quant_config</code>, <code>config_groups</code>, <code>targets</code>), checked before any entry is read (RI-FE-006, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_PATTERN_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the byte length of one <code>exclude</code> or <code>ignore</code> entry of a checkpoint's <code>quantization_config</code>, the <code>re:</code> prefix included (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_PATTERNS</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the entries of one exclusion list (<code>exclude</code>, <code>ignore</code>) of a checkpoint's <code>quantization_config</code>, checked before any entry is compiled (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_REGEX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024</code></td>
+<td>Upper bound on the compiled size in bytes of one <code>re:</code> or glob entry of a checkpoint's <code>quantization_config</code>, the <code>regex</code> crate's <code>size_limit</code> (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_DFA_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024</code></td>
+<td>Upper bound on the lazy DFA cache in bytes of one such entry, the <code>regex</code> crate's <code>dfa_size_limit</code> (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_MAX_QUANT_REGEX_TOTAL_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>16 * 1024 * 1024</code></td>
+<td>Upper bound on the bytes the compiled entries of one exclusion list may take together, each counted at its two limits above: 16 MiB, so at most 128 compiled entries (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>QUANT_REGEX_PREFIX</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"re:"</code></td>
+<td>Prefix of a regular-expression entry of a Quark <code>exclude</code> or a compressed-tensors <code>ignore</code> list (RI-FE-006).</td>
+</tr>
+<tr>
+<td><code>FRONTEND_KV_GROUP</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"main"</code></td>
+<td>Name of the one KV group of a document the frontend emits (RI-MIR-010, R1).</td>
+</tr>
+<tr>
+<td><code>RANK_SINGLE</code></td>
+<td><code>u32</code></td>
+<td><code>0</code></td>
+<td>The rank of a single-rank build (RI-ART-005, R1).</td>
+</tr>
+<tr>
+<td><code>CHECKPOINT_INDEX_FILE</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"model.safetensors.index.json"</code></td>
+<td>Name of the shard index of a Hugging Face checkpoint: its <code>weight_map</code> names the shard that holds each tensor (RI-FE-004).</td>
+</tr>
+<tr>
+<td><code>CHECKPOINT_MAX_INDEX_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of the shard index, checked before it is read (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KC_PINNED_LLVM_MAJOR</code></td>
+<td><code>u32</code></td>
+<td><code>23</code></td>
+<td>LLVM major version the kernel compiler is pinned to (ADR-007, RI-KC-011).</td>
+</tr>
+<tr>
+<td><code>KIR_DIALECT_NAME</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"kir"</code></td>
+<td>Name of the Kernel IR dialect (RI-KC-002, ADR-005).</td>
+</tr>
+<tr>
+<td><code>KIR_MEMORY_SPACE_GLOBAL</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>MLIR memory space of a global buffer in the Kernel IR; the AMDGPU global address space, so the AMD lowering is a direct mapping (RI-KC-002).</td>
+</tr>
+<tr>
+<td><code>KIR_MEMORY_SPACE_SHARED</code></td>
+<td><code>u32</code></td>
+<td><code>3</code></td>
+<td>MLIR memory space of a shared (work-group local, LDS) buffer in the Kernel IR.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_RANK</code></td>
+<td><code>usize</code></td>
+<td><code>2</code></td>
+<td>Upper bound on the rank of a Kernel IR tile, buffer or mask.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_DIMENSION</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Upper bound on one dimension of a Kernel IR tile or buffer.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_NAME_LENGTH</code></td>
+<td><code>usize</code></td>
+<td><code>128</code></td>
+<td>Upper bound on the byte length of a kernel name.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_BUFFERS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>Upper bound on the buffers (function arguments) of one kernel.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_STAGES</code></td>
+<td><code>usize</code></td>
+<td><code>4</code></td>
+<td>Upper bound on the stages of one kernel module, the first included: a split-K GEMM is two, its partial products and their combine (RI-KC-028).</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_OPERATIONS</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the operations of one kernel, loops included.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_LOOP_DEPTH</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>Upper bound on loop nesting in one kernel.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_GRID_AXES</code></td>
+<td><code>usize</code></td>
+<td><code>3</code></td>
+<td>Axes of the launch grid a kernel may index with <code>kir.program_id</code> and <code>kir.num_programs</code> (RI-KC-002, #64): <code>x</code>, <code>y</code>, <code>z</code>.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_GRID_EXTENT</code></td>
+<td><code>u64</code></td>
+<td><code>65_535</code></td>
+<td>Upper bound on the work groups along one grid axis a kernel asks for (<code>KernelModule::grid</code>): 65 535, a design bound of the Kernel IR, not a device fact: the smallest per-axis grid limit HIP launches accept on any platform it runs on (HIP, <code>hipModuleLaunchKernel</code>: <code>gridDimY</code> and <code>gridDimZ</code> of 65 535 on the CUDA platform; AMD devices report larger), so a grid in bound is a valid launch on every axis and every device.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_PENDING_COPIES</code></td>
+<td><code>u64</code></td>
+<td><code>15</code></td>
+<td>Upper bound on the <code>pending</code> attribute of <code>kir.async_wait</code>: the most recent asynchronous copies a wait may leave in flight (a software pipeline <code>pipeline_depth − 2</code> stages deep, per staged operand; the keys and values of a step of 4 blocks left in flight are 8 copies).</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_TEXT_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>16 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of a Kernel IR text entering the MLIR parser; checked before parsing (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_DIAGNOSTICS</code></td>
+<td><code>usize</code></td>
+<td><code>16</code></td>
+<td>Upper bound on the MLIR diagnostics kept for one structured error.</td>
+</tr>
+<tr>
+<td><code>KIR_MAX_DIAGNOSTIC_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1024</code></td>
+<td>Upper bound on the byte length of one captured MLIR diagnostic.</td>
+</tr>
+<tr>
+<td><code>KC_MAX_IOTA_LENGTH</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>Upper bound on the length of a Kernel IR <code>iota</code> tile: below MLIR's threshold of 100 elements for printing a dense constant in hexadecimal, so the builder's text stays the elementwise form MLIR prints (RI-KC-002).</td>
+</tr>
+<tr>
+<td><code>KC_INTERPRET_MAX_STEPS</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 32</code></td>
+<td>Upper bound on the work the CPU interpreter of the Kernel IR does for one kernel, in element operations (an MMA weighs m * n * k, any other tile operation its elements), loop iterations included (RI-KC-007).</td>
+</tr>
+<tr>
+<td><code>KC_HOST_MAX_ELEMENTS</code></td>
+<td><code>u64</code></td>
+<td><code>1 &lt;&lt; 31</code></td>
+<td>Upper bound on the elements of one host buffer the interpreter or the autotuner allocates (RI-KC-007, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_MAX_FRAGMENT_ELEMENTS</code></td>
+<td><code>u64</code></td>
+<td><code>KC_AMD_REGISTERS_PER_LANE</code></td>
+<td>Upper bound on the elements of one tile a lane's fragment holds on AMD (RI-KC-019 (a)): the 512 registers a lane may use (<code>KC_AMD_REGISTERS_PER_LANE</code>), one 32-bit element each, the R1 bound on the tile search until register-pressure-aware tiling (RI-KC-016 (f), R2); a variant whose live fragments do not fit spills and is discarded by the tuner (RI-KC-006).</td>
+</tr>
+<tr>
+<td><code>KC_GFX942_LDS_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64 * 1024</code></td>
+<td>LDS bytes per work group of gfx942 (AMD Instinct CDNA3 ISA reference guide, 5-Aug-2025, the §3.1 table: 64 KiB per CU).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_LDS_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>160 * 1024</code></td>
+<td>LDS bytes per work group of gfx950 (AMD Instinct CDNA4 ISA reference guide, 5-Aug-2025, the §3.1 table: 160 KiB per CU).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_WAVE_LANES</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>Lanes of an AMD Instinct wave (wave64).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_INSTRUCTION_LINE_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>Instruction-cache line bytes of gfx942 and gfx950: 64 (LLVM 23.1 <code>AMDGPU.td</code> <code>FeatureInstCacheLineSize64</code>, in the GFX9 feature set; #106).</td>
+</tr>
+<tr>
+<td><code>KC_DEFAULT_WAVES</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Waves of one work group when the compiler settings name none (#64): the AMD lowering distributes each tile over <code>4 x 64</code> lanes.</td>
+</tr>
+<tr>
+<td><code>KC_MAX_WAVES</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>The most waves of one work group a setting may ask for: 16 waves of 64 lanes is the 1024 work items of the largest AMD work group.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_WAVES</code></td>
+<td><code>[u64; 4]</code></td>
+<td><code>[1, 2, 4, 8]</code></td>
+<td>The waves of a work group the tuner tries around the fastest point of a space (RI-KC-017): 1 to 8, the default 4 among them; 16 stays a setting a catalog may name but is not searched (half the register file per lane, so the R1 tiles rarely fit).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_WAVE_GROUPS</code></td>
+<td><code>[u64; 2]</code></td>
+<td><code>[1, 2]</code></td>
+<td>The wave group counts of <code>wave-pingpong</code> the tuner tries (RI-KC-025, #96): 1 (the pass off) and 2, the two groups of FA3 section 3.1 that alternate matrix and vector phases.</td>
+</tr>
+<tr>
+<td><code>KC_RAISED_WAVE_PRIORITY</code></td>
+<td><code>u64</code></td>
+<td><code>1</code></td>
+<td>The wave priority <code>wave-pingpong</code> raises a wave to for its matrix phase (RI-KC-025): one level above the base level 0, on a target with at least two priority levels (RI-KC-015 (viii)).</td>
+</tr>
+<tr>
+<td><code>KC_MAX_WAVES_PER_EU</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>The largest minimum occupancy (waves per SIMD-equivalent) the <code>waves_per_eu</code> setting may ask for (RI-KC-022, #85): the most any backend target accepts; one above its own target's limit is ignored by the backend, so the tuner measures the default instead.</td>
+</tr>
+<tr>
+<td><code>KC_MAX_RESCALE_THRESHOLD</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>The largest lazy-rescaling threshold (RI-KC-026 (d), #88), in powers of two: between rescales a softmax probability is at most <code>2^threshold</code>, which stays finite in <code>bf16</code> and <code>f32</code> times any sequence length.</td>
+</tr>
+<tr>
+<td><code>KC_DEFAULT_RESCALE_THRESHOLD</code></td>
+<td><code>u64</code></td>
+<td><code>8</code></td>
+<td>The lazy-rescaling threshold a kernel takes when its settings name none (RI-KC-026 (d), #88): FA4's default of 8 in base 2 (FA4 section 3.1.4), a probability growth of 256 before the running output and denominator are rescaled.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_WAVES_PER_EU</code></td>
+<td><code>[u64; 5]</code></td>
+<td><code>[0, 1, 2, 3, 4]</code></td>
+<td>The <code>waves_per_eu</code> values the tuner tries (RI-KC-017, #85): the backend's choice (0) and a minimum occupancy of 1 to 4 waves.</td>
+</tr>
+<tr>
+<td><code>KC_SCHED_STRATEGIES</code></td>
+<td><code>u64</code></td>
+<td><code>5</code></td>
+<td>Backend scheduling strategies the <code>sched_strategy</code> setting selects (RI-KC-022, #85): 1 to this count, 0 the backend's default.</td>
+</tr>
+<tr>
+<td><code>KC_AMD_VECTOR_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>The widest global access of one AMD lane in bytes: <code>GLOBAL_LOAD_DWORDX4</code> and <code>BUFFER_LOAD_DWORDX4</code> (AMD-FNUZ and AMD-CDNA4-ISA, the global and buffer instruction lists: 4 dwords).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_SHARED_VECTOR_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>The widest LDS access of one AMD lane in bytes: <code>DS_READ_B128</code> and <code>DS_WRITE_B128</code> (AMD-FNUZ and AMD-CDNA4-ISA, the LDS instructions).</td>
+</tr>
+<tr>
+<td><code>KC_GFX942_LDS_BANKS</code></td>
+<td><code>u64</code></td>
+<td><code>32</code></td>
+<td>LDS banks of gfx942: 32 (AMD-FNUZ, sections 2.2.1 and 3.6.5).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_LDS_BANKS</code></td>
+<td><code>u64</code></td>
+<td><code>64</code></td>
+<td>LDS banks of gfx950: 64 (AMD-CDNA4-ISA, sections 2.2.1 and 3.6.5).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_LDS_BANK_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Bytes of one LDS bank's word on gfx942 and gfx950: a dword (AMD-FNUZ and AMD-CDNA4-ISA, sections 2.2.1 and 3.6.5).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_TRANSPOSED_READ_LANES</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>Lanes of one group of a transposed LDS read on gfx950 (<code>ds_read_b64_tr_b16</code>, AMD-CDNA4-ISA section 11.4): 16. The lane permutation the lowering assumes (lane <code>l</code> of a group gets element <code>l mod 4</code> of the reads of lanes <code>l / 4 + 4 e</code>) is UNVERIFIED on hardware: the GPU test request of #64 checks it in isolation.</td>
+</tr>
+<tr>
+<td><code>KC_AMD_TRANSPOSED_READ_ELEMENTS</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Elements one lane reads, and gets, in a transposed LDS read on gfx950: 4 of 16 bits (AMD-CDNA4-ISA section 11.4; see <code>KC_AMD_TRANSPOSED_READ_LANES</code>).</td>
+</tr>
+<tr>
+<td><code>KC_TRANSPOSED_READ_BITS</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>The element width in bits the matrix op reads transposed from LDS: the 16-bit element of <code>ds_read_b64_tr_b16</code> (AMD-CDNA4-ISA section 11.4), one of <code>KC_GFX950_TRANSPOSED_LDS_READ_BITS</code>.</td>
+</tr>
+<tr>
+<td><code>KC_AMD_REGISTERS_PER_LANE</code></td>
+<td><code>u64</code></td>
+<td><code>512</code></td>
+<td>Vector registers one lane may use on gfx942 and gfx950, architectural and accumulation registers together: 512, one unified file of 256 VGPRs and 256 AGPRs (AMD-FNUZ and AMD-CDNA4-ISA, section 3.6.4, VGPR and AGPR allocation; AMDGPU-ABI, <code>compute_pgm_rsrc1</code> of GFX90A, GFX942 and GFX950: <code>vgprs_used 0..512</code>; the value of <code>ROCM_MAX_VGPRS</code>).</td>
+</tr>
+<tr>
+<td><code>KC_GFX942_DIRECT_TO_LDS_WIDTHS</code></td>
+<td><code>[u64; 3]</code></td>
+<td><code>[1, 2, 4]</code></td>
+<td>The per-lane direct-to-LDS load widths of gfx942 in bytes: <code>GLOBAL_LOAD_LDS_UBYTE</code>/<code>USHORT</code>/<code>DWORD</code> (AMD-FNUZ section 12.15); LLVM-AMDGPU-DMA and <code>IntrinsicsAMDGPU.td</code> ("Data byte size: 1/2/4 (/12/16 for gfx950)").</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_DIRECT_TO_LDS_WIDTHS</code></td>
+<td><code>[u64; 5]</code></td>
+<td><code>[1, 2, 4, 12, 16]</code></td>
+<td>The per-lane direct-to-LDS load widths of gfx950 in bytes: gfx942's and <code>GLOBAL_LOAD_LDS_DWORDX3</code>/<code>DWORDX4</code> (AMD-CDNA4-ISA section 10.1; LLVM-AMDGPU-DMA).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_TRANSPOSED_LDS_READ_BITS</code></td>
+<td><code>[u64; 4]</code></td>
+<td><code>[4, 6, 8, 16]</code></td>
+<td>The element widths in bits gfx950 reads transposed from LDS: <code>DS_READ_B64_TR_B4</code>, <code>_TR_B8</code>, <code>_TR_B16</code> and <code>DS_READ_B96_TR_B6</code> (AMD-CDNA4-ISA, the LDS instructions; LLVM 23 <code>ROCDLOps.td</code>, "LDS transpose intrinsics (available in GFX950)": <code>rocdl.ds.read.tr4.b64</code>, <code>tr6.b96</code>, <code>tr8.b64</code>, <code>tr16.b64</code>). gfx942 has none.</td>
+</tr>
+<tr>
+<td><code>KC_AMD_BUFFER_RSRC_FLAGS</code></td>
+<td><code>u32</code></td>
+<td><code>(7 &lt;&lt; 12) | (4 &lt;&lt; 15)</code></td>
+<td>The flags word (word 3) of a raw buffer resource on gfx942 and gfx950: <code>DST_SEL</code>/<code>NUM_FORMAT</code>/<code>DATA_FORMAT</code> for 32-bit untyped access, <code>(7 &lt;&lt; 12) | (4 &lt;&lt; 15)</code> = 159 744, the word MLIR 23's <code>amdgpu.fat_raw_buffer_cast</code> lowering builds for gfx9 (AMD-FNUZ and AMD-CDNA4-ISA, the buffer resource table, §9.1.8).</td>
+</tr>
+<tr>
+<td><code>KC_GFX942_LDS_ALLOC_GRANULE</code></td>
+<td><code>u64</code></td>
+<td><code>512</code></td>
+<td>LDS allocation granule of gfx942 in bytes: shared memory is allocated in multiples of 512 B (AMD-FNUZ §3.6.5, the LDS allocation).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_LDS_ALLOC_GRANULE</code></td>
+<td><code>u64</code></td>
+<td><code>1280</code></td>
+<td>LDS allocation granule of gfx950 in bytes: shared memory is allocated in multiples of 1280 B (AMD-CDNA4-ISA §3.6.5, the LDS allocation).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_DPP_ROW_LANES</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>Lanes of one DPP row on gfx942 and gfx950: 16 (AMD-FNUZ §2.3.2.5, AMD-CDNA4-ISA §2.3.2.5: the row of a <code>v_mov_b32 dpp</code> with <code>row_shr</code>, <code>row_shl</code>, <code>row_ror</code>, <code>row_bcast</code>).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_DS_SWIZZLE_GROUP</code></td>
+<td><code>u64</code></td>
+<td><code>32</code></td>
+<td>Lanes of the group a <code>ds_swizzle_b32</code> addresses: 32 on gfx942 and gfx950 (AMD-FNUZ §3.6.6, AMD-CDNA4-ISA §3.6.6: the offset encodes an XOR, AND, OR pattern over 5 lane bits).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_LANE_HALF_SWAPS</code></td>
+<td><code>[u64; 2]</code></td>
+<td><code>[16, 32]</code></td>
+<td>The lane halves gfx950 swaps in one VALU instruction: 16 and 32 (<code>V_PERMLANE16_SWAP_B32</code>, <code>V_PERMLANE32_SWAP_B32</code>, AMD-CDNA4-ISA section 12.8; gfx942 has neither, inventory row XL-02).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_WAVE_SLOTS</code></td>
+<td><code>u64</code></td>
+<td><code>8</code></td>
+<td>Wave slots per SIMD-equivalent on gfx942 and gfx950: 8 (LLVM 23.1 <code>AMDGPUBaseInfo.cpp</code> <code>getMaxWavesPerEU</code>, which returns 8 when <code>isGFX90A</code>; gfx942 sets <code>FeatureGFX90AInsts</code> in <code>AMDGPU.td</code> and gfx950 takes gfx942's feature list).</td>
+</tr>
+<tr>
+<td><code>KC_GFX942_WAVE_SLOTS</code></td>
+<td><code>u64</code></td>
+<td><code>KC_AMD_WAVE_SLOTS</code></td>
+<td>Wave slots per SIMD-equivalent of gfx942: 8, [<code>KC_AMD_WAVE_SLOTS</code>] (#223; was 5, a value <code>getMaxWavesPerEU</code> never returns for gfx942).</td>
+</tr>
+<tr>
+<td><code>KC_GFX950_WAVE_SLOTS</code></td>
+<td><code>u64</code></td>
+<td><code>KC_AMD_WAVE_SLOTS</code></td>
+<td>Wave slots per SIMD-equivalent of gfx950: 8, as gfx942 (#223; was 4).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_SGPRS_PER_SIMD</code></td>
+<td><code>u64</code></td>
+<td><code>800</code></td>
+<td>Scalar registers of one SIMD-equivalent on gfx942 and gfx950, shared by its waves: 800 (LLVM 23.1 <code>AMDGPUBaseInfo.cpp</code> <code>getTotalNumSGPRs</code>, ISA major 8 and later). SGPRs limit occupancy before GFX10 (<code>isSGPROccupancyLimited</code>).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_SGPR_GRANULE</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>Scalar register allocation granule on gfx942 and gfx950: 16 (LLVM 23.1 <code>getSGPRAllocGranule</code>, ISA major 8 and later).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_TRAP_SGPRS</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>Scalar registers each wave reserves for the trap handler, which the <code>amdhsa</code> OS enables (<code>+trap-handler</code>): 16 (LLVM 23.1 <code>TRAP_NUM_SGPRS</code>).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_BARRIERS_PER_CU</code></td>
+<td><code>u64</code></td>
+<td><code>16</code></td>
+<td>Work-group barriers of one compute unit on gfx942 and gfx950: 16, so at most 16 work groups of more than one wave share a compute unit (LLVM 23.1 <code>getMaxWorkGroupsPerCU</code>).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_SIMDS_PER_CU</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>SIMD-equivalents per compute unit on gfx942 and gfx950: 4 (AMD-CDNA3-WP p. 9, AMD-CDNA4-WP p. 9).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_VGPR_GRANULE</code></td>
+<td><code>u64</code></td>
+<td><code>8</code></td>
+<td>VGPR allocation granule in registers on gfx942 and gfx950: 8 (AMDGPU-ABI, <code>compute_pgm_rsrc1</code>).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_SCALAR_REGISTERS</code></td>
+<td><code>u64</code></td>
+<td><code>106</code></td>
+<td>Usable scalar registers per wave on gfx942 and gfx950: 106 (AMDGPU-ABI, <code>compute_pgm_rsrc1</code>; AMD-FNUZ §3.6.3, AMD-CDNA4-ISA §3.6.3).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_MAX_WORKGROUP_SIZE</code></td>
+<td><code>u64</code></td>
+<td><code>1024</code></td>
+<td>Largest work group in work items on gfx942 and gfx950: 1024 (AMD-FNUZ §3.1, AMD-CDNA4-ISA §3.1).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_PRIORITY_LEVELS</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Wave priority levels on gfx942 and gfx950: 4 (priorities 0 to 3; AMD-FNUZ §2.3.1, AMD-CDNA4-ISA §2.3.1).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_PACKED_WIDTH</code></td>
+<td><code>u64</code></td>
+<td><code>2</code></td>
+<td>Elements of one packed vector instruction on gfx942 and gfx950: 2 (the <code>v_pk_*</code> f32, f16 and bf16 instructions; AMD-FNUZ §6.7, AMD-CDNA4-ISA §6.7).</td>
+</tr>
+<tr>
+<td><code>KC_AMD_DOT_LENGTH</code></td>
+<td><code>u64</code></td>
+<td><code>2</code></td>
+<td>Elements of <code>a</code> (and of <code>b</code>) one native dot product of gfx942 and gfx950 reduces: 2 (<code>v_dot2c_f32_f16</code>, <code>v_dot2_f32_bf16</code>; AMD-CDNA4-ISA §12.10).</td>
+</tr>
+<tr>
+<td><code>KC_FP8_E4M3_MAX</code></td>
+<td><code>f64</code></td>
+<td><code>448.0</code></td>
+<td>The largest finite value of fp8 E4M3 (OCP): the quantize kernels' scale denominator (OFP8 Rev 1.1 §5.1).</td>
+</tr>
+<tr>
+<td><code>KC_FP8_E4M3_FNUZ_MAX</code></td>
+<td><code>f64</code></td>
+<td><code>240.0</code></td>
+<td>The largest finite value of fp8 E4M3 FNUZ (AMD-FNUZ).</td>
+</tr>
+<tr>
+<td><code>KC_CATALOG_FORMAT</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"rustinfer-kernel-catalog"</code></td>
+<td>The <code>format</code> of a tuning catalog file (RI-KC-006, RI-ART-010).</td>
+</tr>
+<tr>
+<td><code>KC_CATALOG_FORMAT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The <code>format_version</code> of a tuning catalog file this build reads and writes.</td>
+</tr>
+<tr>
+<td><code>KC_CATALOG_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>16 * 1024 * 1024</code></td>
+<td>Upper bound on the byte length of a catalog file, checked before parsing (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KC_CATALOG_MAX_ENTRIES</code></td>
+<td><code>usize</code></td>
+<td><code>65_536</code></td>
+<td>Upper bound on the entries of one catalog file.</td>
+</tr>
+<tr>
+<td><code>KC_SHAPES_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>1024 * 1024</code></td>
+<td>Upper bound on the byte length of a <code>tune --shapes</code> file (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>KC_SHAPES_MAX_ENTRIES</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>Upper bound on the entries of a shapes file.</td>
+</tr>
+<tr>
+<td><code>KC_PASS_PIPELINE_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>14</code></td>
+<td>The version of the Kernel IR to MLIR to LLVM pass pipeline a catalog entry was compiled with (RI-KC-006, RI-ART-010; SRS v0.4.11). Bumped whenever a pass or pipeline change can change a kernel's code or speed, or a change of how the tuner times a kernel changes its recorded cost: the entries of another version are refused. 5: loads from read-only arguments through the constant address space (#86). 6: f32 division by the native reciprocal, <code>exp</code> as <code>exp2</code> (#84). 7: costs timed from graph replays, not from host-issued launches (#146). 8: the line views of a linear tile (a row reduction inside the lanes and waves of its lines, its broadcast back and a broadcast row of columns without shared memory), cross-lane sums by data-parallel primitive moves, a transpose with a unit axis in place and a loop of at most one iteration as a condition (#153). 9: the register pipeline of loops without a matrix op and its scheduling fence, loop-carried global loads as buffer loads, and loads of one buffer at places apart streamed (#150). 10: every asynchronous copy whose lanes hold whole 16-byte moves by the direct-to-LDS mover, the shared pipeline's steps after its whole rings (each tile copied once), the matrix instruction that spreads a tile over every wave, and the GEMM's LDS budget of its ring alone (#151). 11: each step of a cross-lane reduction by the cheapest exchange the target lists: the swap of lane halves on gfx950, the lane swizzle below 32 lanes, shared memory on a target with none (#83). 12: f32 multiplies and adds contracted into packed fused multiply-adds and <code>kir.dot</code> by the native dot product (#84). 13: <code>wave-pingpong</code> and its <code>wave_groups</code> setting in the tuner's search (RI-KC-025, #96). 14: a kernel writing bit-exact outputs (integer and MX codes) does not contract f32 multiply-adds (#84, RI-MIR-012). A pull request that merges main takes the next unused number above main's and re-records its pins.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_SEED</code></td>
+<td><code>u64</code></td>
+<td><code>9</code></td>
+<td>The seed of the tuner's validation inputs.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_MAX_DEVICES</code></td>
+<td><code>u32</code></td>
+<td><code>64</code></td>
+<td>The most devices one <code>tune --devices</code> run tunes on at once (#123): the bound of the device list a run accepts.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_LAUNCHES</code></td>
+<td><code>u32</code></td>
+<td><code>10</code></td>
+<td>Timed launches per timing sample: on <code>ROCm</code> the first count N of the graph pair (N and 2N launches, #146), doubled while the pair is too short (<code>KC_TUNE_GRAPH_MIN_DEVICE_US</code>).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_GRAPH_MIN_DEVICE_US</code></td>
+<td><code>f64</code></td>
+<td><code>50.0</code></td>
+<td>The least device time, in microseconds, of the longer replay (2N launches) of a graph timing sample (#146): N doubles from <code>KC_TUNE_LAUNCHES</code> until <code>2 × (T(2N) − T(N))</code>, the 2N launches' own device time, reaches it. 50 µs keeps a 1 µs timer or dispatch jitter (event timestamps resolve far finer; the jitter between two replays is the larger term) to at most 2% of the measured difference, and is 3× the 16.7 µs host issue floor GPU test #144 measured, so the smallest kernels (1 to 3 µs on MI350X) run 16 to 50 times back to back per replay.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_GRAPH_MAX_LAUNCHES</code></td>
+<td><code>u32</code></td>
+<td><code>256</code></td>
+<td>The most launches N of a graph timing sample's shorter replay (#146): the longer one queues 2N = 512 kernel nodes behind the stream gate. The bound keeps them, with their barrier packets, under the packets of one <code>ROCm</code> hardware queue (an assumption GPU test #148 checks: a full queue would make the host wait on the closed stream, which the watchdog catches and logs); at N = 256 the doubling stops for kernels under about 0.1 µs. Every launch of a kernel of several stages (split-K, RI-KC-028) is a node per stage, so its N is at most this over its stages (128 for a split-K GEMM's two): stages × 2N stays within the 512 nodes.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_GATE_WATCHDOG_MS</code></td>
+<td><code>u64</code></td>
+<td><code>1000</code></td>
+<td>Milliseconds after which the stream gate's watchdog opens the gate itself (#146): queueing the gated sequence is host work of at most a few milliseconds (2 × <code>KC_TUNE_GRAPH_MAX_LAUNCHES</code> nodes), so a gate still closed after a second means a HIP call blocked on the closed stream; the watchdog opens it so the stream cannot deadlock, and the sample is logged as <code>timing=graph_ungated</code>.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_SAMPLES</code></td>
+<td><code>u32</code></td>
+<td><code>5</code></td>
+<td>Timing samples per variant; the cost is their median (review of #68).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_VARIANT_TIMEOUT_MS</code></td>
+<td><code>u64</code></td>
+<td><code>10_000</code></td>
+<td>The wall-clock limit of one timing sample (<code>KC_TUNE_LAUNCHES</code> launches) in milliseconds; a slower variant is rejected (review of #68).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_WARMUP_LAUNCHES</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Untimed launches before the timed ones.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_PROGRESS_INTERVAL_MS</code></td>
+<td><code>u64</code></td>
+<td><code>30_000</code></td>
+<td>Milliseconds between two progress lines of a key being tuned (RI-OBS-008): often enough to see a long key move, rarely enough that a key of thousands of variants logs a few hundred lines, not one per variant.</td>
+</tr>
+<tr>
+<td><code>NFR_REFERENCE_GATE</code></td>
+<td><code>f64</code></td>
+<td><code>1.25</code></td>
+<td>The RI-NFR-006 gate: a tuned key meets it when the reference's time over its cost is at least this (<code>row=vs_reference</code>): 1.25, 125 percent of the best AITER kernel (SRS v0.5.33).</td>
+</tr>
+<tr>
+<td><code>NFR_REFERENCE_PARITY</code></td>
+<td><code>f64</code></td>
+<td><code>0.02</code></td>
+<td>Above the gate by less than this the verdict is <code>parity</code>, not <code>ahead</code>: the tuner's timing noise (#146's 2 %).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_PROFILE_MAX_KEYS</code></td>
+<td><code>usize</code></td>
+<td><code>100_000</code></td>
+<td>The most keys (tuned and pending) a tune profile file holds that <code>rustinfer profile report</code> reads (RI-SEC-003): a run of every R1 key is under a hundred.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_COMPILE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>60.0</code></td>
+<td>Above this percent of the wall time the compile on the critical path (on the device thread, or the device thread's wait for a compile worker) is a <code>compile_bound</code> finding (RI-OBS-008; the coordinator's rule of 2026-11-20).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_RUNQUEUE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>10.0</code></td>
+<td>Above this percent of their scheduled time spent runnable but waiting for a CPU the compile threads are contended (<code>cpu_contention</code>): other processes (another tune on the same host) hold the cores.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_CPU_UTILISATION</code></td>
+<td><code>f64</code></td>
+<td><code>0.8</code></td>
+<td>Below this fraction of its compile time on a CPU a compile thread is held up (<code>cpu_contention</code>): waiting for a CPU or for its files.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_CORES_FRACTION</code></td>
+<td><code>f64</code></td>
+<td><code>0.5</code></td>
+<td>In a compile-bound run, compiles keeping fewer cores busy on average than this fraction of the compile workers the host can run are a <code>cpu_contention</code> finding.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_VALIDATE_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>30.0</code></td>
+<td>Above this percent of the wall time the CPU reference and the validation runs are a <code>validation_bound</code> finding.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_UPLOAD_PCT</code></td>
+<td><code>f64</code></td>
+<td><code>20.0</code></td>
+<td>Above this percent of the wall time the copies of the case's buffers to and from the device are an <code>upload_bound</code> finding.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_MAX_GRID</code></td>
+<td><code>usize</code></td>
+<td><code>1000</code></td>
+<td>A key's grid of more runnable points than this is a <code>search_space_large</code> finding: GPU test #155's m=1 GEMM keys measured about 1,500 to 2,300 each, and two of them more than 15,000 in 8 hours.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIAG_TIME_MS</code></td>
+<td><code>f64</code></td>
+<td><code>500.0</code></td>
+<td>A variant whose timing samples took longer than this many milliseconds in all is a <code>timing_long</code> finding (with how many reached the launch cap): five samples of a well-sized graph pair take a few milliseconds of device time each.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_SCREEN_SAMPLES</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>Timing samples of a variant's screening in the successive-halving search (ADR-014): two, so the screen measures its own spread; the variants kept are timed again at <code>KC_TUNE_SAMPLES</code>.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_KEEP_FRACTION</code></td>
+<td><code>f64</code></td>
+<td><code>0.25</code></td>
+<td>The fraction of a round's variants the successive-halving search keeps for the next (ADR-014), besides every variant within the round's measured spread of the fastest.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_FINALISTS</code></td>
+<td><code>usize</code></td>
+<td><code>4</code></td>
+<td>The variants validated against the CPU reference, in order of cost, at the end of the successive-halving search (ADR-014): a round keeps at least this many, and the search stops once no more are left.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_NOISE_FRACTION</code></td>
+<td><code>f64</code></td>
+<td><code>0.02</code></td>
+<td>The relative timing noise of one sample (ADR-014): #146's graph timing keeps a sample's jitter to about 2 % (<code>KC_TUNE_GRAPH_MIN_DEVICE_US</code>). A point whose roofline bound is above the best screened cost by more than this is deferred, and the halving's choice is proved within it of the exhaustive search's.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_BOUND_RATE_FACTOR</code></td>
+<td><code>f64</code></td>
+<td><code>2.0</code></td>
+<td>The arithmetic rate of the roofline bound as a multiple of the bf16 peak (ADR-014): the fp8 matrix rate is twice the bf16 rate on CDNA3 and CDNA4, and taking the fastest dtype keeps the bound below any variant's time.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_PRUNE_GENERATORS</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>"gemm",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"logits_head",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"rmsnorm",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"residual_add",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"silu_and_mul",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]`</td>
+<td>The generators whose kernels read or write every byte of every buffer of their case, so that the bytes over the bandwidth bound their time (ADR-014); a gather or a paged cache reads only part of a buffer and gets no bound.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>KC_TUNE_KEEP_KERNELS</code></td>
+<td><code>usize</code></td>
+<td><code>4096</code></td>
+<td>The screened variants whose code objects the successive-halving search keeps in memory for their re-timing (ADR-014); a variant past it is compiled again (deterministically, RI-KC-011) when it is kept.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_GUARD_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>4096</code></td>
+<td>Bytes of the guard region before and after each buffer the tuning device keeps for a key (ADR-014): a kernel writing past its buffer changes a guard, checked after every screened and re-timed variant, as XLA's redzone allocator does.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_PEAK_OCCUPANCY</code></td>
+<td><code>u64</code></td>
+<td><code>2</code></td>
+<td>The waves per SIMD a kernel needs in flight to keep the memory system at its bandwidth (ADR-014's resource filter): with fewer, the roofline bound of a variant is divided by their share of it. Two waves per SIMD is the least a streaming kernel overlaps its loads with.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_GUARD_PATTERN</code></td>
+<td><code>u8</code></td>
+<td><code>0xA5</code></td>
+<td>The byte the guard regions are filled with.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_CACHE_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>512 * 1024 * 1024</code></td>
+<td>Bytes of code objects the tuner's compile cache holds in memory (ADR-014 amendment): a run's variants at a few hundred kilobytes each; the oldest are dropped past it (the cache on disk keeps them).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_CACHE_OBJECT_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>64 * 1024 * 1024</code></td>
+<td>The largest cached code object read back from <code>tune --compile-cache</code> (RI-SEC-003): a file past it is compiled again.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_COMPILE_WINDOW</code></td>
+<td><code>usize</code></td>
+<td><code>4</code></td>
+<td>Jobs each compile worker may run ahead of the device thread (ADR-014 amendment): enough to keep the workers busy while the device measures, few enough that a grid's code objects are not all held at once.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DB_MAX_BYTES</code></td>
+<td><code>u64</code></td>
+<td><code>256 * 1024 * 1024</code></td>
+<td>The largest timing database (<code>&lt;catalog&gt;.timings.jsonl</code>) a tune reads (RI-SEC-003): about a million measurements.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_SEEDS</code></td>
+<td><code>usize</code></td>
+<td><code>4</code></td>
+<td>Seeds a key with no timing record of its own takes from its nearest keys (ADR-014 amendment): kept through the halving's first cut.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_MAX_COMPILE_WORKERS</code></td>
+<td><code>usize</code></td>
+<td><code>256</code></td>
+<td>The most compile workers per device <code>tune --compile-workers</code> takes.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_SHORTLIST</code></td>
+<td><code>usize</code></td>
+<td><code>24</code></td>
+<td>The points the calibrated analytical model shortlists for the halving (ADR-014 amendment of the ranking), before its diversity points and seeds; <code>K</code> of nvMatmulHeuristics' top-K. The PR's K-against-quality table on the mock fixtures chose it.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_CALIBRATION_MIN</code></td>
+<td><code>usize</code></td>
+<td><code>24</code></td>
+<td>The measurements of a generator the timing database must hold for the analytical model to be calibrated and trusted to shortlist.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_FORM_AXES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td>`&amp;[</td>
+<td></td>
+</tr>
+<tr>
+<td>"tile_m",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"split_k",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"split_combine",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"lazy_rescale",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"transposed_scores",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| The structural setting axes (ADR-014 amendment, #89): the fastest screened point of each of their values, within</code>KC_TUNE_FORM_MARGIN<code>of the best, is timed at every wave count of</code>KC_TUNE_WAVES<code>before the tuned settings are refined, because the work group a structure wants differs from structure to structure: the kernel form (</code>tile_m<code>: the GEMM's and paged decode's dot form at 1, their matrix forms above), the split (</code>split_k<code>) and its combine (</code>split_combine<code>: the second pass or the atomic accumulate, #87), attention's rescaling (</code>lazy_rescale<code>) and the layout of</code>attention_mixed<code>'s scores (</code>transposed_scores<code>: one wave per work group wins there, four lose). A block variant (</code>block_variant<code>) exists only at its own row tile, so</code>tile_m` already starts it.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>KC_TUNE_FORM_MARGIN</code></td>
+<td><code>f64</code></td>
+<td><code>1.5</code></td>
+<td>How much slower than the best screened point a structural alternative may screen and still be timed at every wave count: the most a wave count was measured to change a variant's cost (paged decode's dot form, 29.5 µs at 4 waves and 21 µs at 8 on gfx950, #89), with room.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_DIVERSITY_AXES</code></td>
+<td><code>&amp;[&amp;str]</code></td>
+<td><code>&amp;["form", "split_k", "split_combine"]</code></td>
+<td>The setting axes whose every value keeps its best-predicted point in the shortlist whatever its rank: a kernel form, a split class and the split's combine (the second pass or the atomic accumulate, #87).</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_MODEL_STEP_OVERHEAD</code></td>
+<td><code>f64</code></td>
+<td><code>32.0</code></td>
+<td>The analytical model's per-step overhead of the reduction loop, in elements of <code>tile_k</code>: a step costs <code>1 + this / tile_k</code> of its work.</td>
+</tr>
+<tr>
+<td><code>KC_TUNE_MODEL_PIPELINE_LATENCY</code></td>
+<td><code>f64</code></td>
+<td><code>0.5</code></td>
+<td>The analytical model's unhidden latency of a pipeline of depth 1, as a fraction of the work; a pipeline of depth d leaves <code>this / d</code>.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_ITERS</code></td>
+<td><code>u64</code></td>
+<td><code>4096</code></td>
+<td>Iterations of the timed loop of every microbenchmark kernel: enough to dominate the launch and loop overhead while staying within a few milliseconds of device time.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_WAVES</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Waves per work group of the throughput microbenchmarks (the one-wave exchange kernels launch this many times more work groups instead).</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_CHAINS</code></td>
+<td><code>u64</code></td>
+<td><code>8</code></td>
+<td>Independent values each lane of an arithmetic microbenchmark carries, so the loop is bound by the unit's throughput, not by one dependency chain's latency.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_GROUPS_PER_CU</code></td>
+<td><code>u64</code></td>
+<td><code>4</code></td>
+<td>Work groups per compute unit of a timed microbenchmark launch: four waves per SIMD-equivalent for the work groups of <code>KC_BENCH_WAVES</code> waves, one for the one-wave exchange kernels.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_LDS_ELEMENTS</code></td>
+<td><code>u64</code></td>
+<td><code>4096</code></td>
+<td><code>f32</code> elements of the shared buffer the shared-memory bandwidth microbenchmark sweeps (16 KiB).</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_CHASE_LINKS</code></td>
+<td><code>u64</code></td>
+<td><code>16_384</code></td>
+<td>Links of the global-memory chain of the wave-slot microbenchmark: 64 KiB of <code>i32</code>, twice the L1 cache of a compute unit.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_CHASE_STRIDE</code></td>
+<td><code>u64</code></td>
+<td><code>32</code></td>
+<td>Elements between two links of the chain: 32 <code>i32</code>, one 128-byte line.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_MAX_WAVES_PER_SIMD</code></td>
+<td><code>u64</code></td>
+<td><code>12</code></td>
+<td>The most waves per SIMD-equivalent the wave-slot sweep launches.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_SLOT_JUMP</code></td>
+<td><code>f64</code></td>
+<td><code>1.5</code></td>
+<td>The cost ratio over one wave's launch above which the wave-slot sweep counts a second round of waves: a launch whose waves all run at once costs about one chain's latency, one with a second round about two.</td>
+</tr>
+<tr>
+<td><code>KC_BENCH_TOLERANCE</code></td>
+<td><code>f64</code></td>
+<td><code>0.05</code></td>
+<td>The agreement tolerance of two microbenchmark runs on the same device: 5 percent, as the acceptance criteria state.</td>
+</tr>
+<tr>
+<td><code>BENCH_DATASET_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>256 &lt;&lt; 20</code></td>
+<td>Most bytes <code>bench</code> reads of a JSONL dataset (RI-OBS-003, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_DATASET_MAX_REQUESTS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Most requests <code>bench</code> takes from a dataset or a synthetic spec (RI-OBS-003, RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_DATASET_MAX_PROMPT_TOKENS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 20</code></td>
+<td>Most tokens of one prompt <code>bench</code> reads or generates (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_DATASET_MAX_TOTAL_TOKENS</code></td>
+<td><code>usize</code></td>
+<td><code>1 &lt;&lt; 28</code></td>
+<td>Most tokens of a whole synthetic dataset (<code>n × in</code>), so a spec cannot ask for an allocation the host has no memory for (RI-SEC-003; #244 review: <code>n=1M,in=1M</code> passed the per-field bounds and asked for about 4 TB). 2^28 ids are 1 GiB.</td>
+</tr>
+<tr>
+<td><code>BENCH_SYNTHETIC_DEFAULT_REQUESTS</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>The requests of a synthetic dataset when its spec gives no count.</td>
+</tr>
+<tr>
+<td><code>BENCH_SYNTHETIC_DEFAULT_SEED</code></td>
+<td><code>u64</code></td>
+<td><code>1</code></td>
+<td>The seed of a synthetic dataset when its spec gives none.</td>
+</tr>
+<tr>
+<td><code>BENCH_DEFAULT_OUTPUT_TOKENS</code></td>
+<td><code>u32</code></td>
+<td><code>128</code></td>
+<td>The new tokens of a dataset record that gives none (<code>--output-tokens</code>).</td>
+</tr>
+<tr>
+<td><code>BENCH_LATENCY_DEFAULT_ITERATIONS</code></td>
+<td><code>u32</code></td>
+<td><code>10</code></td>
+<td>The measured waves of <code>bench latency</code> (<code>--iterations</code>).</td>
+</tr>
+<tr>
+<td><code>BENCH_LATENCY_MAX_ITERATIONS</code></td>
+<td><code>u32</code></td>
+<td><code>100_000</code></td>
+<td>Most waves <code>bench latency</code> measures (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_DEFAULT_WARMUP_WAVES</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>The unmeasured waves of <code>concurrency</code> requests before a measured run (<code>--warmup</code>): the first graph replays and the first touches of memory are not what is measured.</td>
+</tr>
+<tr>
+<td><code>BENCH_MAX_WARMUP_WAVES</code></td>
+<td><code>u32</code></td>
+<td><code>1024</code></td>
+<td>Most unmeasured waves <code>--warmup</code> runs (RI-SEC-003): a bound on the unmeasured work, not a tuning value.</td>
+</tr>
+<tr>
+<td><code>BENCH_MAX_CONCURRENCY</code></td>
+<td><code>u32</code></td>
+<td><code>65_536</code></td>
+<td>Most concurrent requests <code>bench</code> drives (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_PERCENTILES</code></td>
+<td><code>[u32; 3]</code></td>
+<td><code>[50, 90, 99]</code></td>
+<td>The percentiles every <code>bench</code> metric reports (RI-CLI-008).</td>
+</tr>
+<tr>
+<td><code>BENCH_REPORT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>1</code></td>
+<td>Version of the <code>bench</code> JSON report; changes with any renamed or removed field.</td>
+</tr>
+<tr>
+<td><code>BENCH_TELEMETRY_INTERVAL_MS</code></td>
+<td><code>u64</code></td>
+<td><code>250</code></td>
+<td>Milliseconds between two telemetry samples of a <code>bench</code> run (RI-OBS-005).</td>
+</tr>
+<tr>
+<td><code>BENCH_SMI_OUTPUT_MAX_BYTES</code></td>
+<td><code>usize</code></td>
+<td><code>4 &lt;&lt; 20</code></td>
+<td>Most bytes <code>bench</code> reads of one AMD SMI CLI answer (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_SMI_TIMEOUT_SECONDS</code></td>
+<td><code>u64</code></td>
+<td><code>10</code></td>
+<td>Most seconds <code>bench</code> waits for one AMD SMI CLI call.</td>
+</tr>
+<tr>
+<td><code>BENCH_SMI_MAX_DEPTH</code></td>
+<td><code>usize</code></td>
+<td><code>8</code></td>
+<td>The depth <code>bench</code> searches an AMD SMI answer's JSON to (RI-SEC-003).</td>
+</tr>
+<tr>
+<td><code>BENCH_REPORT_MAX_FAILURES</code></td>
+<td><code>usize</code></td>
+<td><code>10</code></td>
+<td>Failed requests a <code>bench</code> report lists with their reason; the count of the rest is in <code>requests.failed</code>.</td>
+</tr>
+<tr>
+<td><code>NFR_AITER_GENERATORS</code></td>
+<td><code>[&amp;str; 12]</code></td>
+<td>`[</td>
+<td></td>
+</tr>
+<tr>
+<td>"gemm",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"logits_head",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"attention_prefill",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"attention_decode_paged",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"rmsnorm",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"residual_add",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"silu_and_mul",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"rope",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"sample",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"quantize",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"embedding",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>"all_reduce",</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>]<code>| The generators AITER has a kernel for, or a library the baseline uses where it has none (RI-NFR-006):</code>bench kernels` reports each one's coverage. The tensor-parallel all-reduce joins when #185 lands.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>KC_TUNE_TIMING_METHOD</code></td>
+<td><code>&amp;str</code></td>
+<td><code>"graph_gated"</code></td>
+<td>The timing method of the tuner's costs (#146): gated graph replays, <code>(T(2N) - T(N)) / N</code>.</td>
+</tr>
+<tr>
+<td><code>BENCH_DEFECT_MAX_BUCKETS_LISTED</code></td>
+<td><code>usize</code></td>
+<td><code>64</code></td>
+<td>Most buckets one defect issue draft of <code>bench kernels --report-defects</code> lists; the rest are counted and are in the JSON report.</td>
+</tr>
+<tr>
+<td><code>BENCH_KERNELS_REPORT_VERSION</code></td>
+<td><code>u32</code></td>
+<td><code>2</code></td>
+<td>The format a <code>bench kernels</code> JSON report states: 2 adds the session check (<code>refused</code> rows and counts, <code>ours_sessions</code>) and drops <code>host</code> (#284).</td>
+</tr>
+<tr>
+<td><code>BENCH_KERNELS_CLOCK_TOLERANCE</code></td>
+<td><code>f64</code></td>
+<td><code>NFR_REFERENCE_PARITY</code></td>
+<td>The most the compute or memory clock of a tuned bucket and of its baseline row may differ, as a fraction of ours, for <code>bench kernels</code> to compare them (RI-NFR-006, review of #284: both sides timed in one session at the same clocks): the tuner's timing noise (<code>NFR_REFERENCE_PARITY</code>, #146's 2 %), so a clock difference cannot pass for a kernel difference the comparison resolves.</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+  
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>d13cd15a 2026-11-30</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

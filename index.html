@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rustinfer</title>
+<meta name="description" content="The inference engine for AMD Instinct and RISC-V accelerators, read from its tree: what it is meant to be, what exists at Release 1 (2026-11-26), and where the work is tracked.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html" class="here">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li><li><a href="ref-kernels.html">Kernel list</a></li><li><details class="nav-sub"><summary>Model kernels</summary><ul><li><a href="ref-model-kernels.html">Overview</a></li><li><a href="ref-mk-text-moe-mla.html">Text MoE and MLA</a></li><li><a href="ref-mk-hybrid-linear-attention.html">Hybrid linear attention</a></li><li><a href="ref-mk-dense-gqa.html">Dense and GQA</a></li><li><a href="ref-mk-vision-understanding.html">Vision understanding</a></li><li><a href="ref-mk-audio.html">Audio</a></li><li><a href="ref-mk-image-generation.html">Image generation</a></li><li><a href="ref-mk-video-generation.html">Video generation</a></li><li><a href="ref-mk-multimodal-omni.html">Multimodal and omni</a></li></ul></details></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <h1 id="rustinfer">rustinfer</h1>
+<p>rustinfer is a compiled inference engine for AMD Instinct GPUs and RISC-V
+accelerators, written in Rust: the model is compiled once per target into a
+semi-static artifact that is a cache, never an obligation. Its specification says the mission is to
+be the engine the industry standardises on for those two families, by owning
+the whole path from model file to machine code: a model is lowered into a
+<strong>Model IR</strong>, compiled for one named target into an <strong>engine artifact</strong> whose
+kernels rustinfer generates itself from a <strong>Kernel IR</strong>, and executed by a
+runtime that makes no graph, kernel, layout or memory decision at inference
+time. No kernel library, no vendor BLAS, no Python, no NVIDIA.</p>
+<p>This site is a reading of the tree at commit <code>cf19e53d</code> on <code>main</code>, the merge
+of GitHub PR #280 and the commit Release 1 was declared complete at, first
+written on 2026-11-10, the day the project was specified and scaffolded, and
+refreshed on 2026-11-11 to 2026-11-14 and on 2026-11-26. Everything on it was
+read from the source, the SRS, the ADRs and the planning documents in
+<code>docs/</code>, and from GitHub; this site ran nothing on a GPU, and the GPU results
+it cites are the owner's, posted on the <code>gpu-test</code> issues: on gfx950 (MI350X)
+the R1 acceptance (#120) passes, and gfx942 has not run (#61, parked: no
+MI300X). Where a page describes behaviour that does not exist yet it says so
+and names the issue that will add it.</p>
+<h2 id="where-it-stands">Where it stands</h2>
+<p><strong>Done</strong> means the code is in the tree and exercised by a test; <strong>done for
+R1</strong> that the area's R1 issues are closed, with the requirement counts the
+test tags give, since a requirement whose tests are tagged <code>Groundwork for</code>
+stays partial after the release shipped. <strong>In progress</strong> means a branch
+exists and is not merged. <strong>Planned</strong> means an approved-for-draft
+requirement and an issue exist. <strong>Not started</strong> means only the requirement
+exists. The numbers behind this table, issues
+closed, pull requests, the latest CI run, tests and coverage, are on the
+<a href="progress.html">progress</a> page, generated from GitHub and the tree; the
+steps in order are the <a href="roadmap.html">roadmap</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Release 1</td>
+<td><span class="state-ok">done</span> — declared complete by the owner and Epic #1 closed on 2026-11-26 at <code>main</code> <code>cf19e53</code>: its 42 checklist issues closed; on gfx950 (8× MI350X) the full R1 tune with 73 catalog entries and no failed key, the R1 acceptance (#120, TinyLlama-1.1B, margin-aware logits check of #176) passing all four sets, bf16, fp8 KV, MXFP4 KV and <code>--precision mxfp4</code>, with every bucket replayed as HIP graphs; known limits: gfx942 verified offline only (#61, parked) and the long tier of the GPU test lane not completed (#278) (<a href="release-plan.html">release plan</a>)</td>
+</tr>
+<tr>
+<td>Release 2</td>
+<td><span class="state-part">started</span> — Epic #255, milestone R2 due 2026-12-09 (49 issues on GitHub, 1 closed, read 2026-11-26): the critical path to RI-NFR-003, own collectives and tensor parallelism, execution forms, sampler, KV and scheduling, kernels and precision, observability and frontends; open PRs #281 to #292, none merged at <code>cf19e53d</code></td>
+</tr>
+<tr>
+<td>Specification: SRS-RI-v0.1 at version 0.5.22 (2026-11-25), 229 requirements, 28 groups, release tags R1 to R4</td>
+<td><span class="state-ok">approved</span> — every version approved by merging its pull request; v0.2 on 2026-11-11 (PR #16) to v0.4.10 on 2026-11-14 (PR #62), then among others v0.4.11 with ADR-011 (PR #65), v0.4.12 making gfx942 hardware verification not gate R1 (PR #71), v0.5 the AMD hardware features (PR #80), v0.5.2 parity with AITER as the floor (PR #129) and v0.5.18 own collectives with ADR-015 (PR #186). The <a href="ref-requirements.html">requirements</a> page derives each requirement's state from the test tags of <code>docs/testing.md</code>: 69 implemented, 57 partial, 1 reserved only, 102 planned; of the 139 R1 requirements 68 implemented, 56 partial and 15 planned</td>
+</tr>
+<tr>
+<td>Standards: the 31 that SRS §1.4 marks mandatory (22 from R1, 3 from R2, 6 from R3); RCCL is no longer one since SRS v0.5.18 (ADR-015) and is listed among the informative references</td>
+<td><span class="state-part">in part</span> — as last audited, between 2026-11-13 and 2026-11-15 and not since: R1: 6 work (IEEE 754, FIPS 180-4, RFC 8259, ISO 8601, AMD Quark, compressed-tensors), 10 partly work, 6 are missing (AMD Instinct system acceptance, AMD SMI, HIP and ROCm environment variables, HIP memory management, AMDGPU DMA Operations, AMDGPU intrinsics); the R2 and R3 standards are not due yet. 32 gaps open, 31 of them against R1 standards. Most R1 code merged after these audits, so the states are not a reading of <code>cf19e53d</code> (<a href="standards.html">standards map</a>, <a href="issues.html#standards">issues</a>)</td>
+</tr>
+<tr>
+<td>Decisions: ADR-001 to ADR-015</td>
+<td><span class="state-ok">recorded</span> — since 2026-11-14: ADR-011 a smart compiler, not hand-tuned kernels, no assembly (PR #65, accepted); ADR-012 the profiler (PR #168, accepted for PR 1, amended for PR 2 and PR 3 part 1; the counters part proposed); ADR-013 graph replay of prepared launches (PRs #174, #177), ADR-014 the tuner's search (PR #183) and ADR-015 own collectives, no RCCL or NCCL (PR #186), all three merged with their files still reading "Proposed"; ADR-007 amended on 2026-11-18 so the pinned LLVM may be a fork (PR #129) and ADR-008 for the owner's self-hosted CI runner (PR #122); OI-016 (minimum Vulkan and SPIR-V version) still open (<a href="decisions.html">decisions</a>)</td>
+</tr>
+<tr>
+<td>Workspace: 17 crates, dependency direction fixed, lints as design rules, toolchain pinned to Rust 1.100.0, MSRV 1.89</td>
+<td><span class="state-ok">done</span> — <code>rustinfer-kir</code> and <code>rustinfer-generators</code> split out of the kernel compiler by PR #77 (#64); CI on the owner's self-hosted runner since PR #122; per-architecture host builds with a startup CPU guard (PR #220, RI-NFR-018). The owner's closing comment on Epic #1 says CI on <code>main</code> passes; on GitHub the runs on <code>main</code> read on 2026-11-26 show the last ones cancelled by the concurrency group and run 573 on <code>cf19e53d</code> queued (<a href="ref-crates.html">crates</a>, <a href="build-steps.html">build steps</a>)</td>
+</tr>
+<tr>
+<td><code>rustinfer-core</code>: constants, settings, structured errors, <code>key=value</code> logging, version manifest</td>
+<td><span class="state-ok">done</span> — PR #17; the HIP and HSA environment and the device in the manifest since PRs #115 and #119 (<a href="design.html">design</a>)</td>
+</tr>
+<tr>
+<td>The <code>rustinfer</code> command: <code>build</code>, <code>inspect</code>, <code>run</code>, <code>tune</code>, <code>bench</code>, <code>serve</code>, <code>profile report</code> and <code>profile diff</code>, <code>compare-logits</code></td>
+<td><span class="state-part">R1 subcommands done</span> — <code>tune</code> (PR #68, #9), <code>build</code> and <code>inspect</code> with the first-load build (PR #73, #11), <code>run</code> end to end (PR #119, #14), <code>profile</code> (PRs #168, #179), <code>compare-logits</code> (PR #180); <code>bench</code> (R2) and <code>serve</code> (R3) answer <code>not_implemented</code>. CLI R1 requirements: 6 implemented, 5 partial by the tags (<a href="getting-started.html">getting started</a>)</td>
+</tr>
+<tr>
+<td>Model IR: <code>rustinfer-mir</code></td>
+<td><span class="state-ok">done for R1</span> — PR #19 (Codeberg) and the amendments through placement v2, grouped rmsnorm and the MXFP4 dtypes; R1 requirements 7 implemented, 5 partial (<a href="design.html">design</a>)</td>
+</tr>
+<tr>
+<td>Artifact: <code>rustinfer-artifact</code>, the <code>.rie</code> format</td>
+<td><span class="state-ok">done for R1</span> — PR #21 (Codeberg) and its later versions; <code>build</code> writes it since PR #73; split-K Plan entries (PRs #190, #211); R1 requirements 8 implemented, 4 partial (<a href="artifact.html">artifact</a>)</td>
+</tr>
+<tr>
+<td>Frontend: <code>rustinfer-frontend</code>, <code>llama</code>, <code>mistral</code>, <code>qwen2</code>, <code>qwen3</code>, with Quark and compressed-tensors MXFP4</td>
+<td><span class="state-ok">done for R1</span> — PR #24, Qwen3 QK norm (PR #42), MXFP4 import (PR #49); called by <code>build</code> since PR #73; <code>llama3</code>, <code>yarn</code> and <code>dynamic</code> RoPE scaling refused until #31 (R2, PR #291 in review); R1 requirements 4 implemented, 1 partial (<a href="frontend.html">frontend</a>)</td>
+</tr>
+<tr>
+<td>Graph compiler (#10): <code>rustinfer-compiler</code>, the pass pipeline from Model IR to Plan</td>
+<td><span class="state-ok">done for R1</span> — PR #75 (2026-11-19), the MXFP4 precision pass (PR #76, #36), split-K and split-KV entries (PRs #190, #211, #269); R1 requirements 7 implemented, 4 partial (<a href="graph-compiler.html">graph compiler</a>)</td>
+</tr>
+<tr>
+<td>Kernel compiler: Kernel IR (<code>rustinfer-kir</code>), lowering and passes (<code>rustinfer-kc</code>), generators (<code>rustinfer-generators</code>), catalog and autotuner (#9)</td>
+<td><span class="state-part">done for R1, mostly partial by the tags</span> — the generators (PRs #63, #74), the catalog, autotuner and <code>tune</code> (PR #68), the optimisation passes and capability model (PR #77, #64; #81 to #96), the tuner search of ADR-014; no assembly anywhere (ADR-011); R1 requirements 5 implemented, 17 partial, 2 planned (<a href="kernel-compiler.html">kernel compiler</a>)</td>
+</tr>
+<tr>
+<td>Targets: <code>rustinfer-target</code>, the CPU reference, three stub backends</td>
+<td><span class="state-ok">done for R1</span> — PR #21; the device description (PR #112), pinned staging and copy classes (PR #110), the profiler contract; the RISC-V and Vulkan crates are still stubs; R1 requirements 3 implemented, 3 partial (<a href="hardware.html">hardware</a>)</td>
+</tr>
+<tr>
+<td>ROCm target (#12): <code>rustinfer-target-rocm</code> over the HIP 7 runtime</td>
+<td><span class="state-ok">done for R1 on gfx950</span> — PR #58, then the device description, priority streams, HIP graph replay (PRs #174, #177) and rocprofiler-sdk timing (PR #173); gfx942 offline only (#61); R1 requirements 8 implemented, 1 partial, 1 planned (<a href="hardware.html">hardware</a>)</td>
+</tr>
+<tr>
+<td>Planner: <code>rustinfer-planner</code>, the topology model, <code>Placement</code>, the single-device planner</td>
+<td><span class="state-ok">done for R1</span> — PR #20 and placement v2 (PR #32); topology version 2 with the v0.5 device fields (PR #112); called by the executor at load; discovery and the cost-model planner answer <code>not_implemented</code> until R2 (#249, #250); R1 requirements 3 implemented (<a href="planner.html">planner</a>)</td>
+</tr>
+<tr>
+<td>Sluice: <code>rustinfer-sluice</code>, the weight streamer</td>
+<td><span class="state-ok">done for R1</span> — PR #23, pinned staging with asynchronous uploads (PR #113, #94), MX conversions at load (PR #214); R1 requirements 4 implemented, 2 partial (<a href="sluice.html">Sluice</a>)</td>
+</tr>
+<tr>
+<td>Runtime: <code>rustinfer-runtime</code>, executor with static batch, KV block pool, sampler (#13), <code>run</code> (#14)</td>
+<td><span class="state-ok">done for R1</span> — PRs #72, #116 and #119, graph replay (PRs #174, #177), teacher forcing (PR #180); R1 requirements: executor 4 implemented, 4 partial; KV cache 2 and 2; scheduler and sampler 1 partial each (<a href="runtime.html">runtime</a>)</td>
+</tr>
+<tr>
+<td>MXFP4 in Release 1 (#34 to #39, ADR-010)</td>
+<td><span class="state-ok">done</span> — all six closed: dtypes and oracle (PR #43), frontend import (PR #49), precision pass (PRs #76, #271), KV dtypes (PR #48 and the GPU kernels), AMD lowering with W4A16 GEMM and the opt-in gfx950 scaled MFMA (PR #118), manifest and Sluice (PR #47); the accuracy of <code>--activations mxfp8/mxfp4</code> moved to R2 as #275 (<a href="roadmap.html">roadmap</a>)</td>
+</tr>
+<tr>
+<td>Profiler (#127, #166, ADR-012)</td>
+<td><span class="state-part">in part</span> — timeline, gap report, rocprofiler-sdk timing, diagnosis and <code>profile diff</code> merged (PRs #168, #173, #179, #188), the tuner's own profile (PR #182); the hardware counters (#166) and the on-hardware overhead check (#276) remain; RI-OBS-007 partial, RI-OBS-008 implemented (<a href="profiler.html">profiler</a>)</td>
+</tr>
+<tr>
+<td>Any model running on any device</td>
+<td><span class="state-ok">done on gfx950 and the CPU reference</span> — TinyLlama-1.1B in the R1 acceptance (#120); no server yet (R3) (<a href="supported-models.html">supported models</a>)</td>
+</tr>
+<tr>
+<td>Documentation in the tree: diagrams, entry points, observability, feature matrix, collectives design, API changelog, the schemas in <code>docs/api/</code></td>
+<td><span class="state-ok">done</span> — kept current by the merged PRs; <code>docs/collectives.md</code> (2026-11-22) designs the R2 collectives and says nothing of it is implemented yet (<a href="design-diagrams.html">design diagrams</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-things-live">Where things live</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository</td>
+<td><a href="https://github.com/itej89/rustinfer"><code>github.com/itej89/rustinfer</code></a>, private, since the move from Codeberg on 2026-11-12 (ADR-008); <code>main</code> at <code>cf19e53d</code> holds SRS v0.5.22, ADR-001 to ADR-015 and the seventeen-crate workspace that ran Release 1 (Codeberg PRs #16, #17, #19 and #21 before the move; 133 GitHub pull requests merged after it, the numbers coincide by accident). This site: <a href="https://github.com/itej89/rustinfer-docs"><code>github.com/itej89/rustinfer-docs</code></a>, published at <a href="https://itej89.github.io/rustinfer-docs/">https://itej89.github.io/rustinfer-docs/</a></td>
+</tr>
+<tr>
+<td>Tracker</td>
+<td><a href="https://github.com/itej89/rustinfer/issues">GitHub issues</a>, read on 2026-11-26: 140 issues, 58 open. Epic #1 (Release 1) closed on 2026-11-26 with its 42 checklist issues; milestone <code>R1 — foundation</code> (due 2026-11-27) has 118 issues closed and one open, the parked gfx942 GPU test #61. Epic #255 (Release 2) is open with milestone <code>R2</code> (due 2026-12-09: 49 issues, 1 closed) and milestone <code>R3</code> (due 2026-12-22) has 4 open issues. Hardware tests are <code>gpu-test</code> issues; #61 is the only one open. 133 pull requests merged; 12 open (#281 to #292), among them #291 (<code>llama3</code>, <code>yarn</code> and <code>dynamic</code> RoPE scaling, #31) and #281 and #282 (the R2 scheduler, #234) (<a href="issues.html">issues</a>)</td>
+</tr>
+<tr>
+<td>Specification</td>
+<td><code>docs/SRS-RI-v0.1.md</code></td>
+</tr>
+<tr>
+<td>Decisions</td>
+<td><code>docs/adr/ADR-001</code> to <code>ADR-015</code></td>
+</tr>
+<tr>
+<td>Planning</td>
+<td><code>docs/planning/</code>: the TensorRT-LLM feature inventory, 24 use cases, the device inventory, the issue drafts; <code>docs/collectives.md</code> for the R2 collectives</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td><code>CONTRIBUTING.md</code>, SWG-001 v4.0 as adapted by ADR-001 and, since the move, ADR-008 (ADR-004 until 2026-11-12)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-shape-it-is-built-into">The shape it is built into</h2>
+<p>Three decisions produce everything else; they are set out in full under
+<a href="design.html">design</a>.</p>
+<p><strong>Three representations and nothing else between a model file and the
+device.</strong> The Model IR is a typed SSA graph with profile-bounded dynamic
+dimensions that every frontend lowers to and every backend consumes. The
+Kernel IR is a tile-level MLIR dialect with explicit layouts and no thread
+identity, emitted by Rust generator functions. Two of the three are in the
+code: the Model IR as <code>rustinfer-mir</code> since Codeberg PR #19, and the Kernel
+IR as the <code>kir</code> dialect, its own crate <code>rustinfer-kir</code> since PR #77 (first
+in <code>rustinfer-kc</code> by GitHub PR #25); the launch form the Plan is made of,
+<code>Launch</code> in <code>rustinfer-target</code>, since GitHub PR #21, and the Plan itself,
+written by the graph compiler, since PR #75 (#10). The Plan is the static
+schedule the executor runs verbatim. ADR-005 calls this Apple's arrangement applied to
+data-centre inference.</p>
+<p><strong>Every kernel is generated, autotuned and validated.</strong> There is no kernel
+library and no vendor BLAS. Generators emit Kernel IR; the kernel compiler
+lowers it through MLIR to AMD code objects, through MLIR's <code>spirv</code> dialect for
+Vulkan-class devices, and through rustinfer's own lowering to RISC-V vector and
+mesh targets. No kernel enters the catalog without validation against the CPU
+reference target. In the code since GitHub PR #21: the <code>Target</code> trait family,
+the registry, the CPU reference with every R1 operator, and the catalog
+selection that serves only an entry validated on the catalog's architecture.
+Since PR #68 (#9) <code>rustinfer tune</code> fills the gfx950 catalog, 73 entries in
+the final R1 tune; gfx942 has no catalog until an MI300X is available, and
+the RISC-V and Vulkan catalogs are empty.</p>
+<p><strong>The artifact is a cache, and strict mode makes it a requirement.</strong> <code>build</code>
+writes a <code>.rie</code> file; <code>run</code> and <code>serve</code> build the same file on first load and
+reuse it; <code>--require-prebuilt</code> refuses to build at start. ADR-006 records why
+the mandatory build step of the TensorRT engine model was dropped and its
+properties kept.</p>
+<ul class="cards">
+<li><a href="roadmap.html"><span class="card-title">Roadmap</span><span class="card-note">The steps to Release 1 in order, dated as they closed, with the defects met on the way; Release 1 complete on 2026-11-26.</span></a></li>
+<li><a href="progress.html"><span class="card-title">Progress</span><span class="card-note">Issues closed, PRs, CI, requirements, tests, coverage: the roadmap's measure.</span></a></li>
+<li><a href="design.html"><span class="card-title">Design</span><span class="card-note">The three representations, the crates, the error contract, logging, settings and constants.</span></a></li>
+<li><a href="architecture-diagram.html"><span class="card-title">Architecture diagram</span><span class="card-note">rustinfer in the C4 model, context to code, with the layers, the standards, build-then-run and the deployment; every chip derived.</span></a></li>
+<li><a href="design-diagrams.html"><span class="card-title">Design diagrams</span><span class="card-note">The six UML diagrams the tree keeps, drawn as cards and numbered steps from their source.</span></a></li>
+<li><a href="features.html"><span class="card-title">Features</span><span class="card-note">Every feature with its release and its status today.</span></a></li>
+<li><a href="supported-models.html"><span class="card-title">Supported models</span><span class="card-note">What runs in each release; TinyLlama-1.1B runs on gfx950 in Release 1.</span></a></li>
+<li><a href="frontend.html"><span class="card-title">Frontend</span><span class="card-note">The LLaMA family and its MXFP4 checkpoints into Model IR; the Architecture seam; the gaps refused by name.</span></a></li>
+<li><a href="kernel-compiler.html"><span class="card-title">Kernel compiler</span><span class="card-note">Generators, the Kernel IR, the lowerings, the catalog and the autotuner.</span></a></li>
+<li><a href="runtime.html"><span class="card-title">Runtime and serving</span><span class="card-note">Executor, Sluice, scheduler, KV cache, sampler; what R1 has and what follows.</span></a></li>
+<li><a href="hardware.html"><span class="card-title">Hardware</span><span class="card-note">The targets and the AMD and RISC-V device landscape the planner must describe.</span></a></li>
+<li><a href="build-steps.html"><span class="card-title">Build steps</span><span class="card-note">Toolchain, the cargo gates, the CI scripts, coverage.</span></a></li>
+<li><a href="deployment.html"><span class="card-title">Deployment</span><span class="card-note">One binary, one artifact, strict mode; what is not there yet.</span></a></li>
+<li><a href="issues.html"><span class="card-title">Issue tracker</span><span class="card-note">Every issue and pull request with blockers, branches and status, generated from GitHub.</span></a></li>
+<li><a href="decisions.html"><span class="card-title">Decisions</span><span class="card-note">The ADRs, the owner's decisions, and the conclusions this site had to retract.</span></a></li>
+<li><a href="ref-requirements.html"><span class="card-title">Requirements</span><span class="card-note">All 229, generated from the SRS.</span></a></li>
+</ul>
+
+<h2 id="reading-order">Reading order</h2>
+<p>Start with the <strong>roadmap</strong> and its measure, <strong>progress</strong>, then <strong>design</strong> for the three representations and the rules the
+compiler enforces, then the <strong>architecture diagram</strong> and the <strong>design diagrams</strong>. <strong>Features</strong> and <strong>supported
+models</strong> say what each release delivers and what exists today. <strong>Compiler</strong>
+takes the frontend, the graph compiler and the kernel compiler in turn; <strong>Runtime</strong> covers
+the executor, Sluice, the artifact cache and the planner. <strong>Hardware</strong> lists the
+targets and the devices. <strong>Development</strong> has the engineering rules, the build
+and the deployment story. <strong>Trackers</strong> hold the issues, the open questions and
+the decisions. <strong>Reference</strong> is generated from the tree: requirements,
+constants, error codes and crates.</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-head">On this page</p><ul><li><a href="#where-it-stands">Where it stands</a></li><li><a href="#where-things-live">Where things live</a></li><li><a href="#the-shape-it-is-built-into">The shape it is built into</a></li><li><a href="#reading-order">Reading order</a></li></ul></nav>
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>d13cd15a 2026-11-30</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>
