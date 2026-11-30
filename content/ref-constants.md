@@ -8,8 +8,8 @@ summary: Every named constant of rustinfer-core, the single definition of each d
 # Constants
 
 Generated from `crates/rustinfer-core/src/config/constants.rs` at commit
-cf19e53d 2026-11-26. The file's own header says a literal that encodes a concept appears
-there and nowhere else (design heuristics G25 and G35 of SWG-001); 416
+3ac2c3da 2026-11-30. The file's own header says a literal that encodes a concept appears
+there and nowhere else (design heuristics G25 and G35 of SWG-001); 493
 constants are defined. The requirement id in a note is the one the source cites.
 
 | constant | type | value | what it is for |
@@ -31,11 +31,15 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `PRECISION_HELP` | `&str` | `"Format of the eligible matmul weights: bf16, fp8 or mxfp4 (fp4x2 with one UE8M0 scale per 32 values, by RTN at load). Absent, each weight keeps its imported quantization or source dtype` | The `--precision` help text (RI-CLI-002). |
 | `ACTIVATIONS_NAMES` | `&[&str]` | `&["bf16", "mxfp8", "mxfp4"]` | The R1 activation formats of `build --activations`, in help order; the first is the default (RI-CLI-002, RI-KC-003). |
 | `ACTIVATIONS_HELP` | `&str` | `"Format the matrix unit receives activations in for every MXFP4 GEMM: bf16 (default, every target)` | The `--activations` help text (RI-CLI-002). |
+| `SAMPLER_OPTION_NAMES` | `&[&str]` | `&["min_p", "top_p_decay"]` | The sampling options of `build --sampler-options` (RI-SMP-001), in help order: each is code and a request-state field in the sampler, and an option left out costs nothing. |
+| `SAMPLER_OPTIONS_HELP` | `&str` | `"Comma-separated sampling options the artifact's sampler is built with (min_p, top_p_decay)` | The `--sampler-options` help text (RI-SMP-001). |
 | `ENV_SOURCE_DATE_EPOCH` | `&str` | `"SOURCE_DATE_EPOCH"` | Environment variable fixing the build timestamp in seconds since the Unix epoch, for byte-identical builds (reproducible-builds.org `SOURCE_DATE_EPOCH`; RI-ART-008, RI-GC-009). |
 | `BUILD_OPTION_PRECISION` | `&str` | `"precision"` | The `build_options` keys of the artifact `metadata` (RI-ART-008): the options `build` and a first load record. `precision` is absent when the weights keep their imported quantization or source dtype. |
 | `BUILD_OPTION_KV_DTYPE` | `&str` | `"kv_dtype"` | The KV storage dtype (RI-KVC-008). |
 | `BUILD_OPTION_ACTIVATIONS` | `&str` | `"activations"` | The activation format (RI-KC-003). |
+| `BUILD_OPTION_SAMPLER` | `&str` | `"sampler_options"` | The `build_options` key of the sampler options (RI-SMP-001); absent when there are none. |
 | `BUILD_OPTION_HASH_WEIGHTS` | `&str` | `"hash_weights"` | Whether the manifest records per-tensor digests (`--hash-weights`, RI-ART-005). |
+| `BUILD_OPTION_MIXED` | `&str` | `"mixed"` | The metadata `build_options` key recording that the artifact has the `mixed` function (RI-GC-007, R2). |
 | `BUILD_PROFILE_MAX_BYTES` | `usize` | `64 * 1024` | Upper bound on the byte length of a `build --profile` file, checked before it is read (RI-SEC-003). |
 | `DEFAULT_PROFILE_BATCH` | `(u64, u64, u64)` | `(1, 1, 16)` | The profile of a build without `--profile`, as `(min, opt, max)` per dynamic dimension (RI-MIR-002, RI-ART-009): up to 16 sequences, 2048 tokens per step and 4096 tokens of context, one beam. `num_tokens.max` is a multiple of the default KV block size (RI-GC-002). |
 | `DEFAULT_PROFILE_NUM_TOKENS` | `(u64, u64, u64)` | `(1, 256, 2048)` | `num_tokens` of the default profile. |
@@ -75,20 +79,29 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `MODEL_IR_LEGACY_VERSION` | `u32` | `1` | The Model IR version whose placement slots name a tier kind; the reader upgrades it to `MODEL_IR_FORMAT_VERSION` (RI-MIR-005, ADR-009). |
 | `MODEL_IR_FUNCTION_PREFILL` | `&str` | `"prefill"` | Name of the prefill function of a Model IR document (RI-MIR-009). |
 | `MODEL_IR_FUNCTION_DECODE` | `&str` | `"decode"` | Name of the decode function of a Model IR document (RI-MIR-009). |
+| `MODEL_IR_FUNCTION_MIXED` | `&str` | `"mixed"` | Name of the mixed function of a Model IR document: prefill chunks and decode tokens of different requests in one packed iteration (RI-MIR-009, R2). |
 | `FUNCTION_INPUT_TOKEN_IDS` | `&str` | `"token_ids"` | Function input: token ids, `[num_tokens]`. |
 | `FUNCTION_INPUT_POSITIONS` | `&str` | `"positions"` | Function input: positions, `[num_tokens]`. |
+| `FUNCTION_INPUT_QUERY_END` | `&str` | `"query_end"` | Mixed input: the cumulative end row of every request among the packed tokens, `[batch]` (RI-MIR-009, RI-GC-007). |
+| `FUNCTION_INPUT_SAMPLE_ROWS` | `&str` | `"sample_rows"` | Mixed input: for each request, the packed row whose hidden state the head reads, `[batch]`; rows past the requests that sample are unspecified and never read (RI-MIR-009, RI-GC-007). |
 | `FUNCTION_INPUT_SLOT_MAPPING` | `&str` | `"slot_mapping"` | Function input: the KV pool slot of every token, `[num_tokens]`. |
 | `FUNCTION_INPUT_BLOCK_TABLE` | `&str` | `"block_table"` | Decode input: the block table, `[batch, max_blocks]`. |
 | `FUNCTION_INPUT_SEQ_LENS` | `&str` | `"seq_lens"` | Decode input: the context length of every sequence, `[batch]`. |
-| `FUNCTION_OUTPUT_LOGITS` | `&str` | `"logits"` | Function output: logits, `[num_tokens, vocab]`. |
-| `FUNCTION_OUTPUT_TOKENS` | `&str` | `"tokens"` | Function output: sampled tokens, `[num_tokens]`. |
-| `MODEL_IR_FUNCTION_NAMES` | `&[&str]` | `&[MODEL_IR_FUNCTION_PREFILL, MODEL_IR_FUNCTION_DECODE]` | Function names a Model IR document may define in this release (RI-MIR-009). |
+| `FUNCTION_OUTPUT_LOGITS` | `&str` | `"logits"` | Function output: logits, `[num_tokens, vocab]` (`[batch, vocab]` for the mixed function, one row per sampling request). |
+| `FUNCTION_OUTPUT_TOKENS` | `&str` | `"tokens"` | Function output: sampled tokens, `[num_tokens]` (`[batch]` for the mixed function). |
+| `MODEL_IR_FUNCTION_NAMES` | `&[&str]` | `&[
+    MODEL_IR_FUNCTION_PREFILL,
+    MODEL_IR_FUNCTION_DECODE,
+    MODEL_IR_FUNCTION_MIXED,
+]` | Function names a Model IR document may define in this release (RI-MIR-009). |
+| `MODEL_IR_NODE_ADVANCE_STEP` | `&str` | `"advance_step"` | The name of the `advance_step` node the graph compiler inserts first in the decode function (RI-MIR-004, RI-RT-010, ADR-021): the executor's operator, which a frontend document never holds. |
 | `MODEL_IR_FUNCTION_NAMES_R3` | `&[&str]` | `&["draft", "adapter"]` | Function names the specification reserves for Release 3 (RI-MIR-009). |
 | `MODEL_IR_MAX_DOCUMENT_BYTES` | `usize` | `64 * 1024 * 1024` | Upper bound on the byte length of a Model IR JSON document the reader parses; checked before parsing (RI-SEC-003). |
 | `MODEL_IR_MAX_FUNCTIONS` | `usize` | `8` | Upper bound on the functions of one Model IR document. |
 | `MODEL_IR_MAX_NODES_PER_FUNCTION` | `usize` | `65_536` | Upper bound on the nodes of one Model IR function. |
 | `MODEL_IR_MAX_WEIGHTS` | `usize` | `65_536` | Upper bound on the weights of one Model IR document. |
 | `MODEL_IR_MAX_NODE_INPUTS` | `usize` | `16` | Upper bound on the inputs of one Model IR node. |
+| `MODEL_IR_MAX_COLLECTIVE_RANKS` | `usize` | `64` | Upper bound on the ranks of one Model IR `collective` group (RI-MIR-004). |
 | `MODEL_IR_MAX_NODE_OUTPUTS` | `usize` | `8` | Upper bound on the outputs of one Model IR node. |
 | `MODEL_IR_MAX_SHAPE_RANK` | `usize` | `8` | Upper bound on the rank of a Model IR tensor shape. |
 | `MODEL_IR_MAX_NAME_LENGTH` | `usize` | `256` | Upper bound on the length in bytes of a Model IR tensor or node name. |
@@ -246,11 +259,17 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `STATE_FIELD_TEMPERATURE` | `&str` | `"temperature"` | The request-state field of the per-row temperature (RI-GC-007). |
 | `STATE_FIELD_TOP_K` | `&str` | `"top_k"` | The request-state field of the per-row top-k (RI-GC-007). |
 | `STATE_FIELD_TOP_P` | `&str` | `"top_p"` | The request-state field of the per-row top-p (RI-GC-007). |
+| `STATE_FIELD_MIN_P` | `&str` | `"min_p"` | The name of the per-row min-p request-state field (RI-SMP-001). |
 | `KV_NULL_BLOCK` | `u32` | `0` | The null KV block (RI-KVC-001): never allocated; padding rows of a bucket and finished rows of a batch write their KV there. |
 | `SAMPLING_GREEDY_TEMPERATURE` | `f32` | `0.0` | The temperature of greedy sampling (RI-SMP-001). |
 | `SAMPLING_MIN_TEMPERATURE` | `f32` | `1e-3` | The smallest temperature above greedy a request may ask (RI-SMP-001): a positive temperature below it would scale finite logits past `f32`'s range; for sampling that close to greedy, ask for greedy (0). |
 | `SAMPLING_TOP_K_UNLIMITED` | `u32` | `0` | A top-k that keeps every token (RI-SMP-001). |
 | `SAMPLING_TOP_P_ALL` | `f32` | `1.0` | A top-p that keeps every token (RI-SMP-001). |
+| `SAMPLING_MIN_P_NONE` | `f32` | `0.0` | Min-p that keeps every token (RI-SMP-001). |
+| `SAMPLING_TOP_P_DECAY_NONE` | `f32` | `1.0` | Top-p decay factor that keeps top-p constant (RI-SMP-001). |
+| `SAMPLING_TOP_P_FLOOR` | `f32` | `1e-6` | The floor of top-p under decay when the request names none (RI-SMP-001): the smallest top-p a request may ask for is positive, and decay never takes it below this. |
+| `SAMPLING_MAX_LOGPROBS` | `u32` | `20` | The most logprobs a request may ask for per position (`OutputConfig:: logprobs`, `prompt_logprobs`; #238): vLLM's default `max_logprobs`, so a request valid there is valid here. |
+| `REQUEST_MAX_STOP_TOKENS` | `usize` | `64` | The most stop tokens one request may carry (`Request::stop_tokens`, #238): each sampled token is compared with every one on the host. |
 | `RUN_DEFAULT_MAX_NEW_TOKENS` | `u32` | `16` | Tokens `rustinfer run` generates when `--max-new-tokens` is not given (RI-CLI-006). |
 | `RUN_BATCH_SIZE` | `u32` | `1` | Requests in the static batch of `rustinfer run`: the one request of the command line (RI-CLI-006, RI-SCH-003). |
 | `LOGITS_FILE_MAGIC` | `[u8; 8]` | `*b"RILOGIT1"` | The first bytes of a `run --logits-out` file (RI-CLI-006, RI-RT-011): the format and its version. |
@@ -264,6 +283,13 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `LOGITS_KL_FP8_KV` | `f64` | `9.2e-2` | `compare-logits`'s default largest KL per step with fp8 KV (RI-CLI-013): at most `2.29e-2` measured, times the safety factor squared. |
 | `LOGITS_ATOL_MXFP4_KV` | `f64` | `4.2` | `compare-logits`'s default largest |Δlogit| per step with MXFP4 KV (RI-CLI-013): at most 2.093 measured, times the safety factor, rounded up. |
 | `LOGITS_KL_MXFP4_KV` | `f64` | `0.92` | `compare-logits`'s default largest KL per step with MXFP4 KV (RI-CLI-013): at most 0.229 measured, times the safety factor squared. |
+| `LOWPREC_OUTPUT_FACTOR_FP8` | `f64` | `1.5` | The accuracy gate of low-precision attention with fp8 KV (RI-KC-027, `docs/testing.md`, "Low-precision attention gate"): its output's relative RMSE against the unquantized bf16 attention is at most this multiple of the dequantizing attention's on the same pools. Measured worst ratio 1.47 on TinyLlama-1.1B's decode attention and 1.36 on the study's six synthetic cases (outlier channels, peaked and flat attention, `head_dim` 64 and 128), rounded up to 1.5. |
+| `LOWPREC_OUTPUT_FACTOR_MXFP4` | `f64` | `1.25` | The same gate with MXFP4 KV: measured worst ratio 1.02 on the synthetic cases and 0.88 on TinyLlama-1.1B's decode attention (the K and V quantization dominates the error and the rotation lowers it), rounded up to 1.25. |
+| `LOWPREC_ATOL_FP8_KV` | `f64` | `3.4` | The model-level gate of low-precision attention with fp8 KV (RI-KC-027, `docs/testing.md`, "Low-precision attention gate"): the CPU reference run with it, teacher-forced on the bf16 CPU run's greedy tokens, has a largest |Δlogit| per step of at most this. Measured over three prompts of 40 steps on TinyLlama-1.1B: at most 1.652 (the dequantizing attention's own distance from the bf16 run: at most 1.647), times `LOGITS_TOLERANCE_SAFETY`, rounded up. |
+| `LOWPREC_KL_FP8_KV` | `f64` | `0.26` | The largest `KL(p_bf16 ‖ p_lowprec)` per step with fp8 KV: at most 0.0635 measured (the dequantizing attention's own: 0.0255), times the safety factor squared, rounded up. |
+| `LOWPREC_ATOL_MXFP4_KV` | `f64` | `9.6` | The largest |Δlogit| per step with MXFP4 KV: at most 4.763 measured (the dequantizing attention's own: 9.31; MXFP4 KV moves a 1.1B model's logits this far, ADR-010's caveat), times the safety factor, rounded up. |
+| `LOWPREC_KL_MXFP4_KV` | `f64` | `3.4` | The largest KL per step with MXFP4 KV: at most 0.835 measured (the dequantizing attention's own: 0.621), times the safety factor squared, rounded up. |
+| `LOWPREC_KERNEL_REL_RMSE` | `f64` | `2.5e-2` | How far two correct implementations of the low-precision attention contract may be apart (RI-KC-027): the relative RMSE of one's output against the other's. A kernel's tile width, accumulation order and `exp2` differ from the reference's; the largest disagreement measured between the reference at tile widths 32 and 128 is 1.15e-2 (different P rounding), times `LOGITS_TOLERANCE_SAFETY` and rounded up. |
 | `MANIFEST_ENVIRONMENT_VARIABLES` | `[&str; 13]` | `[
     "HSA_ENABLE_SDMA",
     "HSA_ENABLE_PEER_SDMA",
@@ -282,6 +308,12 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `MANIFEST_ENVIRONMENT_UNSET` | `&str` | `"unset"` | The manifest's value of an environment variable that is not set (RI-ROC-015). |
 | `MANIFEST_ENVIRONMENT_MAX_VALUE_BYTES` | `usize` | `256` | Bytes of an environment value the manifest records; a longer value is cut at a character boundary and marked (RI-ROC-015, RI-SEC-003). |
 | `RUNTIME_DEFAULT_QUEUE_CAPACITY` | `usize` | `1024` | Requests the executor's queue holds by default before `enqueue` refuses one (RI-RT-003). |
+| `SCHEDULER_MAX_BATCH_SIZE` | `u32` | `4096` | The most requests one scheduler runs at once (RI-SCH-003): it allocates a slot per request when it is made, so a larger `max_batch_size` is refused. |
+| `SCHEDULER_MAX_WAITING` | `usize` | `1 << 20` | The most requests a scheduler's waiting list holds: it reserves room for them when it is made, so a larger `max_waiting` is refused. |
+| `SCHEDULER_MAX_KV_GROUPS` | `usize` | `64` | The most KV groups a scheduler accounts for. |
+| `SCHEDULER_DEFAULT_MAX_PARTIAL_PREFILLS` | `u32` | `1` | Requests that may take a chunk short of their prompt (a partial prefill) in one iteration, by default (RI-SCH-004; vLLM's `max_num_partial_prefills` default). |
+| `SCHEDULER_DEFAULT_MAX_LONG_PARTIAL_PREFILLS` | `u32` | `1` | Of the partial prefills of an iteration, how many may be long (more than `long_prefill_threshold` tokens left), by default (vLLM's `max_long_partial_prefills` default). |
+| `SCHEDULER_DEFAULT_LONG_PREFILL_THRESHOLD` | `u32` | `0` | Tokens left above which a prefill is long and its chunk is capped at them, by default; 0 is no long class and no cap (vLLM's `long_prefill_token_threshold` default). |
 | `RUNTIME_IDLE_WAIT_MS` | `u64` | `50` | How long the idle executor thread waits on the queue before it looks again, in milliseconds; a request or a stop wakes it at once. |
 | `RUNTIME_PROFILE_DEFAULT_SPANS` | `usize` | `1 << 18` | Spans the profiler holds by default (RI-OBS-007): its buffer is allocated once, before the first iteration, and a span past it is dropped and counted. |
 | `RUNTIME_PROFILE_MAX_SPANS` | `usize` | `1 << 20` | Most spans a profile may hold (RI-OBS-007), which bounds its memory and the size of its trace file (a few hundred bytes a span). |
@@ -315,9 +347,16 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `ENV_READ_THREADS` | `&str` | `"RUSTINFER_READ_THREADS"` | Environment variable setting the number of reader threads of a weight load (RI-WST-006). |
 | `SLUICE_DEFAULT_READ_THREADS` | `u32` | `8` | Reader threads when `ENV_READ_THREADS` is unset (RI-WST-006). One thread reads the page cache into page-locked memory at about 14 GB/s on the gfx950 host (#114: fed by one reader, the copy stream moved 4 GiB in 288 ms of device time), a quarter of the 57 GB/s of the host-to-device link, so eight readers keep the copy engine busy with room to spare. |
 | `SLUICE_MAX_READ_THREADS` | `u32` | `32` | Most reader threads a load may use: each needs a staging chunk of its own, so a load uses at most its chunk count of them. |
+| `ENV_REGISTERED_UPLOAD` | `&str` | `"RUSTINFER_REGISTERED_UPLOAD"` | Environment variable that turns on the registered page-cache upload of a weight load (RI-WST-007): `0`, `1`, `false`, `true`, `off` or `on`. |
 | `ENV_COPY_STREAMS` | `&str` | `"RUSTINFER_COPY_STREAMS"` | Environment variable setting the number of copy streams a weight load uploads on (RI-WST-006). |
 | `SLUICE_DEFAULT_COPY_STREAMS` | `u32` | `1` | Copy streams when `ENV_COPY_STREAMS` is unset (RI-WST-006). |
 | `SLUICE_MAX_COPY_STREAMS` | `u32` | `4` | Most copy streams a load may use: HIP pools streams onto `GPU_MAX_HW_QUEUES` (default 4) hardware queues, and host traffic uses at most two host-facing SDMA engines (AMD-INV rows QU-01, CE-01, CE-06), so more streams add queues, not bandwidth. |
+| `ENV_HOST_WAIT` | `&str` | `"RUSTINFER_HOST_WAIT"` | Environment variable setting the executor's host wait mode (RI-ROC-010): how the host waits for the device at a stream or event synchronisation. |
+| `HOST_WAIT_NAMES` | `[&str; 3]` | `["auto", "spin", "blocking"]` | The host wait modes, as `ENV_HOST_WAIT` names them and the version manifest records them (RI-ROC-010): `auto` leaves the runtime's choice (HIP: `hipDeviceScheduleAuto`, which spins while the host has more cores than devices); `spin` keeps the waiting thread on its core (`hipDeviceScheduleSpin`: the shortest wake-up, one core per waiter); `blocking` sleeps on the device's interrupt (`hipDeviceScheduleBlockingSync`: the core is free, the wake-up is the interrupt's latency). `hip_runtime_api.h` of `ROCm` 7.2: `0x0`, `0x1`, `0x4`. |
+| `ENV_METADATA_PATH` | `&str` | `"RUSTINFER_METADATA_PATH"` | Environment variable choosing the path per-iteration metadata takes to the device (RI-ROC-016). |
+| `METADATA_PATH_NAMES` | `[&str; 4]` | `["auto", "copy", "device", "host"]` | The metadata path settings, as `ENV_METADATA_PATH` names them (RI-ROC-016): `auto` chooses from the device description (device memory the host writes where the device reports a large BAR, else one batched copy); `copy` is one batched copy of the inputs from the staging buffer; `device` is fine-grained device memory the host writes through the large BAR (`hipExtMallocWithFlags(hipDeviceMallocFinegrained)`), which the kernels read as local memory; `host` is coherent host memory mapped into the device (`hipHostMallocMapped | hipHostMallocCoherent`), which the kernels read over the link. |
+| `METADATA_BLOCK_ALIGNMENT` | `u64` | `COMPILER_ARENA_ALIGNMENT` | Alignment of each input inside the metadata block (RI-ROC-016): the arena's, so a kernel sees its inputs as the compiler placed them. |
+| `ROCM_LARGE_BAR_PROBE_BYTES` | `u64` | `64` | Bytes the large-BAR probe writes from the host into a fine-grained device allocation and reads back through the copy engine before the allocation becomes a metadata block (RI-ROC-016). |
 | `SAFETENSORS_HEADER_LENGTH_BYTES` | `usize` | `8` | Bytes of the little-endian header length that starts a safetensors file. |
 | `SAFETENSORS_MAX_HEADER_BYTES` | `u64` | `100_000_000` | Upper bound on a safetensors header, checked before the header is allocated or read (RI-SEC-003); the format's own limit of 100 MB. |
 | `SAFETENSORS_MAX_TENSORS` | `usize` | `65_536` | Upper bound on the tensors of one safetensors header (RI-SEC-003). |
@@ -325,6 +364,16 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `SAFETENSORS_METADATA_KEY` | `&str` | `"__metadata__"` | The key of the free-form metadata object a safetensors header may carry. |
 | `CHECKPOINT_CONFIG_FILE` | `&str` | `"config.json"` | The model configuration file of a checkpoint, hashed into the identity (RI-ART-008). |
 | `CHECKPOINT_MAX_CONFIG_BYTES` | `u64` | `16 * 1024 * 1024` | Upper bound on `config.json`, checked before it is read (RI-SEC-003). |
+| `TOKENIZER_JSON_FILE` | `&str` | `"tokenizer.json"` | The tokenizer of a checkpoint (RI-CLI-006, HF-TOKENIZER). |
+| `TOKENIZER_MAX_JSON_BYTES` | `u64` | `128 * 1024 * 1024` | Upper bound on `tokenizer.json`, checked before it is read (RI-SEC-003); the largest reference vocabularies are about 35 MiB. |
+| `TOKENIZER_MAX_PROMPT_BYTES` | `usize` | `1 << 20` | Upper bound on the prompt text `run --prompt` encodes, in bytes (RI-SEC-003). |
+| `TOKENIZER_MAX_VOCAB` | `usize` | `1 << 21` | Most entries in a tokenizer's vocabulary, and the largest token id. |
+| `TOKENIZER_MAX_MERGES` | `usize` | `1 << 22` | Most merges in a BPE tokenizer. |
+| `TOKENIZER_MAX_ADDED_TOKENS` | `usize` | `1 << 16` | Most added tokens in a tokenizer. |
+| `TOKENIZER_MAX_NESTING` | `usize` | `8` | Deepest nesting of `Sequence` normalizers, pre-tokenizers, post-processors and decoders. |
+| `TOKENIZER_MAX_PATTERN_BYTES` | `usize` | `4096` | Longest regular expression of a tokenizer, in bytes. |
+| `TOKENIZER_REGEX_SIZE_LIMIT` | `usize` | `1 << 24` | Largest compiled size of one tokenizer regular expression, in bytes (the `regex` crate's linear-time engine, RI-SEC-003). |
+| `TOKENIZER_UNIGRAM_UNK_PENALTY` | `f64` | `10.0` | The sentencepiece penalty below the lowest score for the unknown token of a unigram lattice. |
 | `WEIGHT_LAYOUT_ROW_MAJOR` | `&str` | `"row_major"` | The only source layout the weight streamer accepts in this release. |
 | `WEIGHT_LAYOUT_COLUMN_MAJOR` | `&str` | `"column_major"` | The target layout of a weight the layout pass transposes at load: the source's columns contiguous (RI-GC-008). |
 | `WEIGHT_LAYOUT_TILED` | `&str` | `"tiled"` | The target layout of a weight stored in the matrix unit's operand layout (RI-GC-008, #121): elements arranged so each lane loads its fragment values contiguously from global memory, with no LDS staging of that operand. |
@@ -332,6 +381,8 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `WEIGHT_TRANSFORM_TRANSPOSE` | `&str` | `"transpose"` | Manifest transform turning a rank-2 row-major tensor into its transpose. |
 | `WEIGHT_TRANSFORM_PAD` | `&str` | `"pad"` | Manifest transform zero-padding a rank-2 tensor: `pad:<rows>x<cols>`. |
 | `WEIGHT_TRANSFORM_DEQUANTIZE_MX` | `&str` | `"dequantize_mx"` | Manifest transform of the at-load fallback of RI-MIR-011: an `mx` weight (packed `fp4x2` values and `ue8m0` scales) dequantized to bf16 at load. |
+| `WEIGHT_TRANSFORM_DEQUANTIZE_LINEAR` | `&str` | `"dequantize_linear"` | Manifest transform of the at-load fallback of RI-MIR-011 for a weight with a `linear` encoding (R2): fp8 or `int8` values and their scales (per tensor, channel or block) dequantized to bf16 at load. |
+| `WEIGHT_TRANSFORM_DEQUANTIZE_LUT` | `&str` | `"dequantize_lut"` | Manifest transform of the at-load fallback of RI-MIR-011 for a weight with a `lookup_table` encoding (R2): `int8` indices and their tables expanded to bf16 at load. |
 | `WEIGHT_TRANSFORM_QUANTIZE_MX` | `&str` | `"quantize_mx"` | Manifest transform of a weight quantized at build (RI-GC-004): a float source quantized to `fp4x2` values and `ue8m0` scales at load by RI-MIR-012. |
 | `WEIGHT_TRANSFORM_TILE` | `&str` | `"tile"` | Manifest transform that rearranges a rank-2 row-major tensor into the matrix unit's operand layout (#121, RI-WST-003): `tile:<tile_rows>x<tile_cols>x<tile_k>x<mfma_m>x<mfma_k>x<lanes>x<chunks>`. The tile shape (`tile_rows × tile_cols × tile_k`) and the MFMA's fragment dimensions (`mfma_m × mfma_k`, `lanes`, `chunks`) fully determine the element permutation: derived from the capability's operand layout data and the GEMM's tile settings, never written per architecture. |
 | `MX_SCALE_WEIGHT_SUFFIX` | `&str` | `".mx_scale"` | Suffix of the Model IR weight holding the `ue8m0` scales of a weight quantized at build (RI-GC-004): `<weight>.mx_scale`. It has no checkpoint source and no manifest entry of its own; the weight's `quantize_mx` transform writes it (RI-ART-005, RI-WST-003). |
@@ -367,7 +418,7 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KIR_MAX_LOOP_DEPTH` | `usize` | `8` | Upper bound on loop nesting in one kernel. |
 | `KIR_MAX_GRID_AXES` | `usize` | `3` | Axes of the launch grid a kernel may index with `kir.program_id` and `kir.num_programs` (RI-KC-002, #64): `x`, `y`, `z`. |
 | `KIR_MAX_GRID_EXTENT` | `u64` | `65_535` | Upper bound on the work groups along one grid axis a kernel asks for (`KernelModule::grid`): 65 535, a design bound of the Kernel IR, not a device fact: the smallest per-axis grid limit HIP launches accept on any platform it runs on (HIP, `hipModuleLaunchKernel`: `gridDimY` and `gridDimZ` of 65 535 on the CUDA platform; AMD devices report larger), so a grid in bound is a valid launch on every axis and every device. |
-| `KIR_MAX_PENDING_COPIES` | `u64` | `7` | Upper bound on the `pending` attribute of `kir.async_wait`: the most recent asynchronous copies a wait may leave in flight (a software pipeline `pipeline_depth − 2` stages deep, per staged operand). |
+| `KIR_MAX_PENDING_COPIES` | `u64` | `15` | Upper bound on the `pending` attribute of `kir.async_wait`: the most recent asynchronous copies a wait may leave in flight (a software pipeline `pipeline_depth − 2` stages deep, per staged operand; the keys and values of a step of 4 blocks left in flight are 8 copies). |
 | `KIR_MAX_TEXT_BYTES` | `usize` | `16 * 1024 * 1024` | Upper bound on the byte length of a Kernel IR text entering the MLIR parser; checked before parsing (RI-SEC-003). |
 | `KIR_MAX_DIAGNOSTICS` | `usize` | `16` | Upper bound on the MLIR diagnostics kept for one structured error. |
 | `KIR_MAX_DIAGNOSTIC_BYTES` | `usize` | `1024` | Upper bound on the byte length of one captured MLIR diagnostic. |
@@ -378,6 +429,7 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_GFX942_LDS_BYTES` | `u64` | `64 * 1024` | LDS bytes per work group of gfx942 (AMD Instinct CDNA3 ISA reference guide, 5-Aug-2025, the §3.1 table: 64 KiB per CU). |
 | `KC_GFX950_LDS_BYTES` | `u64` | `160 * 1024` | LDS bytes per work group of gfx950 (AMD Instinct CDNA4 ISA reference guide, 5-Aug-2025, the §3.1 table: 160 KiB per CU). |
 | `KC_AMD_WAVE_LANES` | `u64` | `64` | Lanes of an AMD Instinct wave (wave64). |
+| `KC_AMD_INSTRUCTION_LINE_BYTES` | `u64` | `64` | Instruction-cache line bytes of gfx942 and gfx950: 64 (LLVM 23.1 `AMDGPU.td` `FeatureInstCacheLineSize64`, in the GFX9 feature set; #106). |
 | `KC_DEFAULT_WAVES` | `u64` | `4` | Waves of one work group when the compiler settings name none (#64): the AMD lowering distributes each tile over `4 x 64` lanes. |
 | `KC_MAX_WAVES` | `u64` | `16` | The most waves of one work group a setting may ask for: 16 waves of 64 lanes is the 1024 work items of the largest AMD work group. |
 | `KC_TUNE_WAVES` | `[u64; 4]` | `[1, 2, 4, 8]` | The waves of a work group the tuner tries around the fastest point of a space (RI-KC-017): 1 to 8, the default 4 among them; 16 stays a setting a catalog may name but is not searched (half the register file per lane, so the R1 tiles rarely fit). |
@@ -406,8 +458,13 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_AMD_DPP_ROW_LANES` | `u64` | `16` | Lanes of one DPP row on gfx942 and gfx950: 16 (AMD-FNUZ §2.3.2.5, AMD-CDNA4-ISA §2.3.2.5: the row of a `v_mov_b32 dpp` with `row_shr`, `row_shl`, `row_ror`, `row_bcast`). |
 | `KC_AMD_DS_SWIZZLE_GROUP` | `u64` | `32` | Lanes of the group a `ds_swizzle_b32` addresses: 32 on gfx942 and gfx950 (AMD-FNUZ §3.6.6, AMD-CDNA4-ISA §3.6.6: the offset encodes an XOR, AND, OR pattern over 5 lane bits). |
 | `KC_GFX950_LANE_HALF_SWAPS` | `[u64; 2]` | `[16, 32]` | The lane halves gfx950 swaps in one VALU instruction: 16 and 32 (`V_PERMLANE16_SWAP_B32`, `V_PERMLANE32_SWAP_B32`, AMD-CDNA4-ISA section 12.8; gfx942 has neither, inventory row XL-02). |
-| `KC_GFX942_WAVE_SLOTS` | `u64` | `5` | Wave slots per SIMD-equivalent of gfx942: 5 (LLVM `GCNSubtarget` `getMaxWavesPerEU()` for gfx942, AMDGPU-ABI). |
-| `KC_GFX950_WAVE_SLOTS` | `u64` | `4` | Wave slots per SIMD-equivalent of gfx950: 4 (LLVM `GCNSubtarget` `getMaxWavesPerEU()` for gfx950, AMDGPU-ABI). |
+| `KC_AMD_WAVE_SLOTS` | `u64` | `8` | Wave slots per SIMD-equivalent on gfx942 and gfx950: 8 (LLVM 23.1 `AMDGPUBaseInfo.cpp` `getMaxWavesPerEU`, which returns 8 when `isGFX90A`; gfx942 sets `FeatureGFX90AInsts` in `AMDGPU.td` and gfx950 takes gfx942's feature list). |
+| `KC_GFX942_WAVE_SLOTS` | `u64` | `KC_AMD_WAVE_SLOTS` | Wave slots per SIMD-equivalent of gfx942: 8, [`KC_AMD_WAVE_SLOTS`] (#223; was 5, a value `getMaxWavesPerEU` never returns for gfx942). |
+| `KC_GFX950_WAVE_SLOTS` | `u64` | `KC_AMD_WAVE_SLOTS` | Wave slots per SIMD-equivalent of gfx950: 8, as gfx942 (#223; was 4). |
+| `KC_AMD_SGPRS_PER_SIMD` | `u64` | `800` | Scalar registers of one SIMD-equivalent on gfx942 and gfx950, shared by its waves: 800 (LLVM 23.1 `AMDGPUBaseInfo.cpp` `getTotalNumSGPRs`, ISA major 8 and later). SGPRs limit occupancy before GFX10 (`isSGPROccupancyLimited`). |
+| `KC_AMD_SGPR_GRANULE` | `u64` | `16` | Scalar register allocation granule on gfx942 and gfx950: 16 (LLVM 23.1 `getSGPRAllocGranule`, ISA major 8 and later). |
+| `KC_AMD_TRAP_SGPRS` | `u64` | `16` | Scalar registers each wave reserves for the trap handler, which the `amdhsa` OS enables (`+trap-handler`): 16 (LLVM 23.1 `TRAP_NUM_SGPRS`). |
+| `KC_AMD_BARRIERS_PER_CU` | `u64` | `16` | Work-group barriers of one compute unit on gfx942 and gfx950: 16, so at most 16 work groups of more than one wave share a compute unit (LLVM 23.1 `getMaxWorkGroupsPerCU`). |
 | `KC_AMD_SIMDS_PER_CU` | `u64` | `4` | SIMD-equivalents per compute unit on gfx942 and gfx950: 4 (AMD-CDNA3-WP p. 9, AMD-CDNA4-WP p. 9). |
 | `KC_AMD_VGPR_GRANULE` | `u64` | `8` | VGPR allocation granule in registers on gfx942 and gfx950: 8 (AMDGPU-ABI, `compute_pgm_rsrc1`). |
 | `KC_AMD_SCALAR_REGISTERS` | `u64` | `106` | Usable scalar registers per wave on gfx942 and gfx950: 106 (AMDGPU-ABI, `compute_pgm_rsrc1`; AMD-FNUZ §3.6.3, AMD-CDNA4-ISA §3.6.3). |
@@ -434,7 +491,7 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_TUNE_VARIANT_TIMEOUT_MS` | `u64` | `10_000` | The wall-clock limit of one timing sample (`KC_TUNE_LAUNCHES` launches) in milliseconds; a slower variant is rejected (review of #68). |
 | `KC_TUNE_WARMUP_LAUNCHES` | `u32` | `2` | Untimed launches before the timed ones. |
 | `KC_TUNE_PROGRESS_INTERVAL_MS` | `u64` | `30_000` | Milliseconds between two progress lines of a key being tuned (RI-OBS-008): often enough to see a long key move, rarely enough that a key of thousands of variants logs a few hundred lines, not one per variant. |
-| `NFR_REFERENCE_GATE` | `f64` | `1.0` | The RI-NFR-006 gate: a tuned key meets it when the reference's time over its cost is at least this (`row=vs_reference`). |
+| `NFR_REFERENCE_GATE` | `f64` | `1.25` | The RI-NFR-006 gate: a tuned key meets it when the reference's time over its cost is at least this (`row=vs_reference`): 1.25, 125 percent of the best AITER kernel (SRS v0.5.33). |
 | `NFR_REFERENCE_PARITY` | `f64` | `0.02` | Above the gate by less than this the verdict is `parity`, not `ahead`: the tuner's timing noise (#146's 2 %). |
 | `KC_TUNE_PROFILE_MAX_KEYS` | `usize` | `100_000` | The most keys (tuned and pending) a tune profile file holds that `rustinfer profile report` reads (RI-SEC-003): a run of every R1 key is under a hundred. |
 | `KC_TUNE_DIAG_COMPILE_PCT` | `f64` | `60.0` | Above this percent of the wall time the compile on the critical path (on the device thread, or the device thread's wait for a compile worker) is a `compile_bound` finding (RI-OBS-008; the coordinator's rule of 2026-11-20). |
@@ -469,7 +526,13 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_TUNE_MAX_COMPILE_WORKERS` | `usize` | `256` | The most compile workers per device `tune --compile-workers` takes. |
 | `KC_TUNE_SHORTLIST` | `usize` | `24` | The points the calibrated analytical model shortlists for the halving (ADR-014 amendment of the ranking), before its diversity points and seeds; `K` of nvMatmulHeuristics' top-K. The PR's K-against-quality table on the mock fixtures chose it. |
 | `KC_TUNE_CALIBRATION_MIN` | `usize` | `24` | The measurements of a generator the timing database must hold for the analytical model to be calibrated and trusted to shortlist. |
-| `KC_TUNE_FORM_AXES` | `&[&str]` | `&["tile_m", "split_k", "split_combine", "lazy_rescale"]` | The structural setting axes (ADR-014 amendment, #89): the fastest screened point of each of their values, within `KC_TUNE_FORM_MARGIN` of the best, is timed at every wave count of `KC_TUNE_WAVES` before the tuned settings are refined, because the work group a structure wants differs from structure to structure: the kernel form (`tile_m`: the GEMM's and paged decode's dot form at 1, their matrix forms above), the split (`split_k`) and its combine (`split_combine`: the second pass or the atomic accumulate, #87), and attention's rescaling (`lazy_rescale`). A block variant (`block_variant`) exists only at its own row tile, so `tile_m` already starts it. |
+| `KC_TUNE_FORM_AXES` | `&[&str]` | `&[
+    "tile_m",
+    "split_k",
+    "split_combine",
+    "lazy_rescale",
+    "transposed_scores",
+]` | The structural setting axes (ADR-014 amendment, #89): the fastest screened point of each of their values, within `KC_TUNE_FORM_MARGIN` of the best, is timed at every wave count of `KC_TUNE_WAVES` before the tuned settings are refined, because the work group a structure wants differs from structure to structure: the kernel form (`tile_m`: the GEMM's and paged decode's dot form at 1, their matrix forms above), the split (`split_k`) and its combine (`split_combine`: the second pass or the atomic accumulate, #87), attention's rescaling (`lazy_rescale`) and the layout of `attention_mixed`'s scores (`transposed_scores`: one wave per work group wins there, four lose). A block variant (`block_variant`) exists only at its own row tile, so `tile_m` already starts it. |
 | `KC_TUNE_FORM_MARGIN` | `f64` | `1.5` | How much slower than the best screened point a structural alternative may screen and still be timed at every wave count: the most a wave count was measured to change a variant's cost (paged decode's dot form, 29.5 µs at 4 waves and 21 µs at 8 on gfx950, #89), with room. |
 | `KC_TUNE_DIVERSITY_AXES` | `&[&str]` | `&["form", "split_k", "split_combine"]` | The setting axes whose every value keeps its best-predicted point in the shortlist whatever its rank: a kernel form, a split class and the split's combine (the second pass or the atomic accumulate, #87). |
 | `KC_TUNE_MODEL_STEP_OVERHEAD` | `f64` | `32.0` | The analytical model's per-step overhead of the reduction loop, in elements of `tile_k`: a step costs `1 + this / tile_k` of its work. |
@@ -484,3 +547,40 @@ constants are defined. The requirement id in a note is the one the source cites.
 | `KC_BENCH_MAX_WAVES_PER_SIMD` | `u64` | `12` | The most waves per SIMD-equivalent the wave-slot sweep launches. |
 | `KC_BENCH_SLOT_JUMP` | `f64` | `1.5` | The cost ratio over one wave's launch above which the wave-slot sweep counts a second round of waves: a launch whose waves all run at once costs about one chain's latency, one with a second round about two. |
 | `KC_BENCH_TOLERANCE` | `f64` | `0.05` | The agreement tolerance of two microbenchmark runs on the same device: 5 percent, as the acceptance criteria state. |
+| `BENCH_DATASET_MAX_BYTES` | `usize` | `256 << 20` | Most bytes `bench` reads of a JSONL dataset (RI-OBS-003, RI-SEC-003). |
+| `BENCH_DATASET_MAX_REQUESTS` | `usize` | `1 << 20` | Most requests `bench` takes from a dataset or a synthetic spec (RI-OBS-003, RI-SEC-003). |
+| `BENCH_DATASET_MAX_PROMPT_TOKENS` | `usize` | `1 << 20` | Most tokens of one prompt `bench` reads or generates (RI-SEC-003). |
+| `BENCH_DATASET_MAX_TOTAL_TOKENS` | `usize` | `1 << 28` | Most tokens of a whole synthetic dataset (`n × in`), so a spec cannot ask for an allocation the host has no memory for (RI-SEC-003; #244 review: `n=1M,in=1M` passed the per-field bounds and asked for about 4 TB). 2^28 ids are 1 GiB. |
+| `BENCH_SYNTHETIC_DEFAULT_REQUESTS` | `usize` | `64` | The requests of a synthetic dataset when its spec gives no count. |
+| `BENCH_SYNTHETIC_DEFAULT_SEED` | `u64` | `1` | The seed of a synthetic dataset when its spec gives none. |
+| `BENCH_DEFAULT_OUTPUT_TOKENS` | `u32` | `128` | The new tokens of a dataset record that gives none (`--output-tokens`). |
+| `BENCH_LATENCY_DEFAULT_ITERATIONS` | `u32` | `10` | The measured waves of `bench latency` (`--iterations`). |
+| `BENCH_LATENCY_MAX_ITERATIONS` | `u32` | `100_000` | Most waves `bench latency` measures (RI-SEC-003). |
+| `BENCH_DEFAULT_WARMUP_WAVES` | `u32` | `1` | The unmeasured waves of `concurrency` requests before a measured run (`--warmup`): the first graph replays and the first touches of memory are not what is measured. |
+| `BENCH_MAX_WARMUP_WAVES` | `u32` | `1024` | Most unmeasured waves `--warmup` runs (RI-SEC-003): a bound on the unmeasured work, not a tuning value. |
+| `BENCH_MAX_CONCURRENCY` | `u32` | `65_536` | Most concurrent requests `bench` drives (RI-SEC-003). |
+| `BENCH_PERCENTILES` | `[u32; 3]` | `[50, 90, 99]` | The percentiles every `bench` metric reports (RI-CLI-008). |
+| `BENCH_REPORT_VERSION` | `u32` | `1` | Version of the `bench` JSON report; changes with any renamed or removed field. |
+| `BENCH_TELEMETRY_INTERVAL_MS` | `u64` | `250` | Milliseconds between two telemetry samples of a `bench` run (RI-OBS-005). |
+| `BENCH_SMI_OUTPUT_MAX_BYTES` | `usize` | `4 << 20` | Most bytes `bench` reads of one AMD SMI CLI answer (RI-SEC-003). |
+| `BENCH_SMI_TIMEOUT_SECONDS` | `u64` | `10` | Most seconds `bench` waits for one AMD SMI CLI call. |
+| `BENCH_SMI_MAX_DEPTH` | `usize` | `8` | The depth `bench` searches an AMD SMI answer's JSON to (RI-SEC-003). |
+| `BENCH_REPORT_MAX_FAILURES` | `usize` | `10` | Failed requests a `bench` report lists with their reason; the count of the rest is in `requests.failed`. |
+| `NFR_AITER_GENERATORS` | `[&str; 12]` | `[
+    "gemm",
+    "logits_head",
+    "attention_prefill",
+    "attention_decode_paged",
+    "rmsnorm",
+    "residual_add",
+    "silu_and_mul",
+    "rope",
+    "sample",
+    "quantize",
+    "embedding",
+    "all_reduce",
+]` | The generators AITER has a kernel for, or a library the baseline uses where it has none (RI-NFR-006): `bench kernels` reports each one's coverage. The tensor-parallel all-reduce joins when #185 lands. |
+| `KC_TUNE_TIMING_METHOD` | `&str` | `"graph_gated"` | The timing method of the tuner's costs (#146): gated graph replays, `(T(2N) - T(N)) / N`. |
+| `BENCH_DEFECT_MAX_BUCKETS_LISTED` | `usize` | `64` | Most buckets one defect issue draft of `bench kernels --report-defects` lists; the rest are counted and are in the JSON report. |
+| `BENCH_KERNELS_REPORT_VERSION` | `u32` | `2` | The format a `bench kernels` JSON report states: 2 adds the session check (`refused` rows and counts, `ours_sessions`) and drops `host` (#284). |
+| `BENCH_KERNELS_CLOCK_TOLERANCE` | `f64` | `NFR_REFERENCE_PARITY` | The most the compute or memory clock of a tuned bucket and of its baseline row may differ, as a fraction of ours, for `bench kernels` to compare them (RI-NFR-006, review of #284: both sides timed in one session at the same clocks): the tuner's timing noise (`NFR_REFERENCE_PARITY`, #146's 2 %), so a clock difference cannot pass for a kernel difference the comparison resolves. |

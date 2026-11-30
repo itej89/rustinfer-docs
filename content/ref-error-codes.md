@@ -8,7 +8,7 @@ summary: The stable error codes of the structured failure line and the error var
 # Error codes
 
 Generated from `crates/rustinfer-core/src/error.rs` and each crate's
-`src/error.rs` at commit cf19e53d 2026-11-26. A failure leaves the command as one line on
+`src/error.rs` at commit 3ac2c3da 2026-11-30. A failure leaves the command as one line on
 stderr, `error=<code> component=<name> detail="<text>"`, and the code column
 below is the wire value. The source marks the enum `#[non_exhaustive]` and says
 a class may be added but never renamed (SWG-001 §14.4).
@@ -71,10 +71,10 @@ and component.
 | `rustinfer-cli` | `cli` | `NotWritable` | `delegated` |
 | `rustinfer-cli` | `cli` | `PrebuiltRequired` | `delegated` |
 | `rustinfer-cli` | `cli` | `Reserved` | `not_implemented` |
-| `rustinfer-cli` | `cli` | `Generation` | `device` |
+| `rustinfer-cli` | `cli` | `Generation` | `delegated` |
 | `rustinfer-cli` | `cli` | `NoResponse` | `delegated` |
 | `rustinfer-cli` | `cli` | `NotAmd` | `delegated` |
-| `rustinfer-cli` | `cli` | `TuneIncomplete` | `incomplete` |
+| `rustinfer-cli` | `cli` | `TuneIncomplete` | `delegated` |
 | `rustinfer-cli` | `cli` | `NothingToTune` | `delegated` |
 | `rustinfer-cli` | `cli` | `ActivationsUnsupported` | `delegated` |
 | `rustinfer-cli` | `cli` | `NoCapabilities` | `delegated` |
@@ -90,6 +90,11 @@ and component.
 | `rustinfer-cli` | `cli` | `InvalidLogits` | `delegated` |
 | `rustinfer-cli` | `cli` | `LogitsDiffer` | `delegated` |
 | `rustinfer-cli` | `cli` | `InvalidFlag` | `delegated` |
+| `rustinfer-cli` | `cli` | `InvalidDataset` | `delegated` |
+| `rustinfer-cli` | `cli` | `BenchFailed` | `device` |
+| `rustinfer-cli` | `cli` | `BenchBehind` | `incomplete` |
+| `rustinfer-cli` | `cli` | `BenchReport` | `delegated` |
+| `rustinfer-cli` | `cli` | `ProfileBeyondModel` | `delegated` |
 | `rustinfer-cli` | `cli` | `NoGeneratedConfig` | `unsupported` |
 | `rustinfer-cli` | `cli` | `Frontend` | `delegated` |
 | `rustinfer-cli` | `cli` | `Sluice` | `delegated` |
@@ -113,6 +118,7 @@ and component.
 | `rustinfer-compiler` | `compiler` | `KernelMismatch` | `delegated` |
 | `rustinfer-compiler` | `compiler` | `Binding` | `unsupported` |
 | `rustinfer-compiler` | `compiler` | `Abi` | `internal` |
+| `rustinfer-compiler` | `compiler` | `ExecutorOperator` | `delegated` |
 | `rustinfer-compiler` | `compiler` | `TooLarge` | `delegated` |
 | `rustinfer-compiler` | `compiler` | `Target` | `delegated` |
 | `rustinfer-compiler` | `compiler` | `Kernel` | `delegated` |
@@ -140,6 +146,8 @@ and component.
 | `rustinfer-frontend` | `frontend` | `NoShards` | `not_found` |
 | `rustinfer-frontend` | `frontend` | `ArchitectureMismatch` | `internal` |
 | `rustinfer-frontend` | `frontend` | `Mir` | `delegated` |
+| `rustinfer-frontend` | `frontend` | `Tokenizer` | `delegated` |
+| `rustinfer-frontend` | `frontend` | `UnsupportedTokenizer` | `delegated` |
 | `rustinfer-frontend` | `frontend` | `NotImplemented` | `not_implemented` |
 | `rustinfer-kir` | `kc` | `InvalidName` | `delegated` |
 | `rustinfer-kir` | `kc` | `InvalidType` | `delegated` |
@@ -222,15 +230,20 @@ and component.
 | `rustinfer-runtime` | `runtime` | `MissingFunction` | `delegated` |
 | `rustinfer-runtime` | `runtime` | `InvalidPlan` | `artifact` |
 | `rustinfer-runtime` | `runtime` | `Launch` | `delegated` |
-| `rustinfer-runtime` | `runtime` | `Iteration` | `device` |
+| `rustinfer-runtime` | `runtime` | `Iteration` | `delegated` |
 | `rustinfer-runtime` | `runtime` | `InvalidRequest` | `delegated` |
 | `rustinfer-runtime` | `runtime` | `SequenceTooLong` | `delegated` |
 | `rustinfer-runtime` | `runtime` | `QueueFull` | `delegated` |
-| `rustinfer-runtime` | `runtime` | `ResponsesUncollected` | `invalid` |
+| `rustinfer-runtime` | `runtime` | `ResponsesUncollected` | `delegated` |
 | `rustinfer-runtime` | `runtime` | `Stopped` | `delegated` |
+| `rustinfer-runtime` | `runtime` | `UnknownRequest` | `delegated` |
+| `rustinfer-runtime` | `runtime` | `CancelsPending` | `delegated` |
+| `rustinfer-runtime` | `runtime` | `BadLogits` | `delegated` |
+| `rustinfer-runtime` | `runtime` | `TokenOutOfVocabulary` | `device` |
 | `rustinfer-runtime` | `runtime` | `InvalidConfig` | `config` |
 | `rustinfer-runtime` | `runtime` | `InvalidBlock` | `delegated` |
-| `rustinfer-runtime` | `runtime` | `Thread` | `internal` |
+| `rustinfer-runtime` | `runtime` | `Scheduler` | `delegated` |
+| `rustinfer-runtime` | `runtime` | `Thread` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `Io` | `io` |
 | `rustinfer-sluice` | `sluice` | `InvalidPath` | `delegated` |
 | `rustinfer-sluice` | `sluice` | `TooLarge` | `delegated` |
@@ -267,6 +280,8 @@ and component.
 | `rustinfer-target` | `target` | `UnknownStaging` | `delegated` |
 | `rustinfer-target` | `target` | `StagingOutOfBounds` | `delegated` |
 | `rustinfer-target` | `target` | `StagingBusy` | `delegated` |
+| `rustinfer-target` | `target` | `StagingReadOnly` | `delegated` |
+| `rustinfer-target` | `target` | `Mapping` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownStream` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownEvent` | `delegated` |
 | `rustinfer-target` | `target` | `UnknownPrepared` | `delegated` |
