@@ -14,4 +14,40 @@ trace was recorded at; times are milliseconds per step, summed over the launches
 (bytes or FLOPs, whichever binds) where the trace recorded the work; kernels without a recorded work show *no floor*.
 Every number is a measurement; the page compares only with our own earlier milestones.
 
-No per-kernel profiles have been recorded yet: `xtask perfboard ingest-profile` appends one per decode batch from a `profile report`.
+## deepseek-r1 {#deepseek-r1}
+
+### Run configuration `fc7e31416d1a`
+
+gfx950, 8 GPUs, TP1 EP8, dispatch static, launches eager, weights fp8 e4m3, 128x128 block scales, KV cache bf16. Latest milestone: baseline: clean main, eager event-timed profile (eager step 105 ms; the graph-replayed TPOT at C=1 is 75.6 ms) (2026-12-06).
+
+#### Time per kernel per decode step
+
+| Kernel | B=1 ms/step | Share at B=1 | Roofline at B=1 | Bound |
+|---|---:|---:|---:|---|
+| `tp_barrier.06e94168e10a721e` | 24.6 | 23.3% | 1.30% | latency |
+| `gemm.28cefa8c5237fb42` | 5.62 | 5.34% | 3.79% | latency |
+| `gemm.311fcde94131cd3a` | 5.29 | 5.03% | 16.9% | memory |
+| `all_to_all_blocks.913a7e56665c3549` | 4.47 | 4.25% | 2.68% | latency |
+| `ep_pack.f3009fdbed023413` | 4.35 | 4.14% | 0.160% | latency |
+| `moe_gemm.526ccf8bcaaeff3e` | 4.23 | 4.02% | 163% | memory |
+| `quantize.eb9722d56ee3aaef` | 3.76 | 3.57% | 0.010% | latency |
+| `gemm.7a5ff84ed97940b4` | 0.289 | 0.270% | no floor | - |
+| `logits_head.fc3ba06c004bffce` | 0.283 | 0.270% | no floor | - |
+| other kernels and idle (not in the report's top-N lists) | - | 49.8% | | |
+| **Step (wall)** | **105** | | | |
+| device busy | 86.8 | | | |
+
+#### Share of the step
+
+<svg class="sb-svg" viewBox="0 0 430 80" width="430" height="80" role="img" aria-label="Share of the step per kernel by batch"><text class="sb-tick" x="4" y="41.0">B=1</text><rect class="sb-bar sb-f1" x="52.0" y="20" width="84.4" height="34"><title>gfx950.tp_barrier.06e94168e10a721e, B=1: 23.3% of the step</title></rect><rect class="sb-bar sb-f2" x="138.4" y="20" width="17.8" height="34"><title>gfx950.gemm.28cefa8c5237fb42, B=1: 5.34% of the step</title></rect><rect class="sb-bar sb-f3" x="158.1" y="20" width="16.6" height="34"><title>gfx950.gemm.311fcde94131cd3a, B=1: 5.03% of the step</title></rect><rect class="sb-bar sb-f4" x="176.7" y="20" width="13.7" height="34"><title>gfx950.all_to_all_blocks.913a7e56665c3549, B=1: 4.25% of the step</title></rect><rect class="sb-bar sb-f5" x="192.5" y="20" width="13.3" height="34"><title>gfx950.ep_pack.f3009fdbed023413, B=1: 4.14% of the step</title></rect><rect class="sb-bar sb-fo" x="207.8" y="20" width="212.2" height="34"><title>other kernels and gaps, B=1: 57.9%</title></rect></svg><div class="sb-legend"><span class="sb-key"><span class="sb-sw sb-f1"></span> gfx950.tp_barrier.06e94168e10a721e</span><span class="sb-key"><span class="sb-sw sb-f2"></span> gfx950.gemm.28cefa8c5237fb42</span><span class="sb-key"><span class="sb-sw sb-f3"></span> gfx950.gemm.311fcde94131cd3a</span><span class="sb-key"><span class="sb-sw sb-f4"></span> gfx950.all_to_all_blocks.913a7e56665c3549</span><span class="sb-key"><span class="sb-sw sb-f5"></span> gfx950.ep_pack.f3009fdbed023413</span><span class="sb-key"><span class="sb-sw sb-fo"></span> other kernels and idle</span></div>
+
+#### Iteration overlay
+
+One milestone recorded so far: the overlay starts with the second.
+
+#### Provenance
+
+| | Date | Milestone | Git | Binary | Catalog | Which catalogue | Method |
+|---|---|---|---|---|---|---|---|
+| M1 | 2026-12-06 | baseline: clean main, eager event-timed profile (eager step 105 ms; the graph-replayed TPOT at C=1 is 75.6 ms) | <code title="64ac6f8547">64ac6f8547</code> | <code title="2cbd4ecd9f1fd357e0ea224fbee316e51bf5672a62daf65fab7de11536a05f3c">2cbd4ecd9f1f</code> | <code title="bdc16559ed10cb923d80fc9db2b57613c817fd0e23b8700ee96394dff0298d9a">bdc16559ed10</code> | not in the pretuned store yet | events |
+

@@ -22,6 +22,11 @@ from sb_charts import fmt  # noqa: E402
 PHASE = "decode"
 
 
+def short(name):
+    """The kernel name without the target prefix (the hash stays: it names the compiled variant)."""
+    return name.split(".", 1)[1] if name.startswith("gfx950.") else name
+
+
 def kernel_table(run):
     batches = sorted(run["batches"])
     top = run["batches"][batches[-1]]
@@ -40,7 +45,11 @@ def kernel_table(run):
             cells.append(fmt(k["ms_per_step"]) if k else "-")
         t = by_top.get(n)
         roof = f"{fmt(t['roofline_pct'])}%" if t and "roofline_pct" in t else "no floor"
-        rows.append(f"| `{esc(n)}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {esc(t.get('bound', '-')) if t else '-'} |")
+        rows.append(f"| `{esc(short(n))}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {esc(t.get('bound', '-')) if t else '-'} |")
+    listed = top.get("listed_share_pct")
+    if listed is not None and listed < 99.9:
+        rows.append(f"| other kernels and idle (not in the report's top-N lists) | " + " | ".join("-" for _ in batches)
+                    + f" | {fmt(100 - listed)}% | | |")
     rows.append("| **Step (wall)** | " + " | ".join(f"**{fmt(run['batches'][b]['step_ms'])}**" for b in batches)
                 + " | | | |")
     rows.append("| device busy | " + " | ".join(fmt(run["batches"][b]["device_busy_ms"]) for b in batches) + " | | | |")
