@@ -22,6 +22,11 @@ from sb_charts import fmt  # noqa: E402
 PHASE = "decode"
 
 
+# Kernels whose launch reports the nominal bytes of the whole expert table, not what the routing reads:
+# their achieved bandwidth and roofline percent are not meaningful.
+NOMINAL_BYTES = ("moe_gemm",)
+
+
 def short(name):
     """The kernel name without the target prefix (the hash stays: it names the compiled variant)."""
     return name.split(".", 1)[1] if name.startswith("gfx950.") else name
@@ -45,10 +50,12 @@ def kernel_table(run):
             cells.append(fmt(k["ms_per_step"]) if k else "-")
         t = by_top.get(n)
         roof = f"{fmt(t['roofline_pct'])}%" if t and "roofline_pct" in t else "no floor"
-        rows.append(f"| `{esc(short(n))}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {esc(t.get('bound', '-')) if t else '-'} |")
+        if t and short(n).startswith(NOMINAL_BYTES):
+            roof = "n/a (nominal bytes)"
+        rows.append(f"| `{esc(short(n))}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {'-' if not t or short(n).startswith(NOMINAL_BYTES) else esc(t.get('bound', '-'))} |")
     listed = top.get("listed_share_pct")
     if listed is not None and listed < 99.9:
-        rows.append(f"| other kernels and idle (not in the report's top-N lists) | " + " | ".join("-" for _ in batches)
+        rows.append(f"| device idle and kernels not in the report's lists | " + " | ".join("-" for _ in batches)
                     + f" | {fmt(100 - listed)}% | | |")
     rows.append("| **Step (wall)** | " + " | ".join(f"**{fmt(run['batches'][b]['step_ms'])}**" for b in batches)
                 + " | | | |")
@@ -145,6 +152,7 @@ def section(model, records, pretuned):
                 f"dispatch {esc(cfg['dispatch'])}, launches {esc(cfg['launches'])}, weights {esc(cfg['quantization']['weights'])}, "
                 f"KV cache {esc(cfg['quantization']['kv_cache'])}. Latest milestone: {esc(last['milestone'])} ({last['date_utc'][:10]}).", "",
                 "#### Time per kernel per decode step", "", kernel_table(last), "",
+                "Roofline is shown where the launch's byte and FLOP counts describe the work; *n/a (nominal bytes)* marks the MoE GEMMs, which report the bytes of the whole local expert table rather than the experts the routing reads.", "",
                 "#### Share of the step", "", share_chart(last), "",
                 "#### Iteration overlay", "", overlay(run_list), "",
                 "#### Provenance", "", provenance(run_list, pretuned), ""]

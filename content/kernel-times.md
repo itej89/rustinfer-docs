@@ -29,13 +29,52 @@ gfx950, 8 GPUs, TP1 EP8, dispatch static, launches eager, weights fp8 e4m3, 128x
 | `gemm.311fcde94131cd3a` | 5.29 | 5.03% | 16.9% | memory |
 | `all_to_all_blocks.913a7e56665c3549` | 4.47 | 4.25% | 2.68% | latency |
 | `ep_pack.f3009fdbed023413` | 4.35 | 4.14% | 0.160% | latency |
-| `moe_gemm.526ccf8bcaaeff3e` | 4.23 | 4.02% | 163% | memory |
+| `moe_gemm.526ccf8bcaaeff3e` | 4.23 | 4.02% | n/a (nominal bytes) | - |
 | `quantize.eb9722d56ee3aaef` | 3.76 | 3.57% | 0.010% | latency |
-| `gemm.7a5ff84ed97940b4` | 0.289 | 0.270% | no floor | - |
-| `logits_head.fc3ba06c004bffce` | 0.283 | 0.270% | no floor | - |
-| other kernels and idle (not in the report's top-N lists) | - | 49.8% | | |
+| `quantize.ad6e5c203ad97665` | 3.43 | 3.26% | 0.010% | latency |
+| `mla_project.cfcc18ef5dc6e8e0.mla_chain.value_up` | 3.23 | 3.07% | 2.05% | latency |
+| `mla_project.be0836bb1eace537.mla_chain.absorb` | 2.98 | 2.83% | 13.0% | memory |
+| `gemm.c3dd7b532740f9c8` | 2.61 | 2.48% | 1.08% | latency |
+| `gemm.b7c08511b320a3d1` | 2.60 | 2.47% | 3.23% | latency |
+| `gemm.24103b9e4ab0dbd4` | 2.56 | 2.43% | 0.140% | latency |
+| `moe_dispatch.0017a90f2abff3a5` | 2.05 | 1.95% | 3.34% | latency |
+| `gemm.79c1103b5f196231` | 1.31 | 1.24% | 22.1% | memory |
+| `gemm.75b47b92da46ff12` | 1.16 | 1.10% | 9.21% | latency |
+| `moe_gemm.64bbe46ed6dc8d52` | 0.959 | 0.910% | n/a (nominal bytes) | - |
+| `mla_decode_paged.2dade26cc979c65f.mla_chain.decode` | 0.932 | 0.890% | 65.7% | memory |
+| `fusion.4ef91920e3a52a41` | 0.928 | 0.880% | 0.120% | latency |
+| `mla_decode_paged.2dade26cc979c65f.mla_chain.decode.stage1` | 0.757 | 0.720% | 80.9% | memory |
+| `quantize.f5297e52ee812c1d` | 0.578 | 0.550% | 0.010% | latency |
+| `moe_router.134741b231817801` | 0.547 | 0.520% | 0% | latency |
+| `all_to_all_blocks.3fd2cb50d765e6aa` | 0.527 | 0.500% | 0% | latency |
+| `all_to_all_blocks.88f908432c1b547b` | 0.527 | 0.500% | 0% | latency |
+| `quantize.341770d7ae551bce` | 0.522 | 0.500% | 0.010% | latency |
+| `ep_unpack.f3009fdbed023413` | 0.505 | 0.480% | 1.34% | latency |
+| `moe_combine.77d1ff223f4640c4` | 0.498 | 0.470% | 25.4% | memory |
+| `rmsnorm.e4cad40637889cab` | 0.467 | 0.440% | 0.010% | latency |
+| `mla_kv_write.ef27018d41566613` | 0.467 | 0.440% | 315% | memory |
+| `rmsnorm.96a7036645e663b4` | 0.465 | 0.440% | 0.020% | latency |
+| `moe_permute.3ae1123f4ed304bb` | 0.452 | 0.430% | 0.010% | latency |
+| `moe_permute.3ae1123f4ed304bb.stage2` | 0.451 | 0.430% | 0.010% | latency |
+| `moe_permute.3ae1123f4ed304bb.stage1` | 0.451 | 0.430% | 0.010% | latency |
+| `gemm.d7980cac0495e687` | 0.451 | 0.430% | 5.92% | latency |
+| `residual_add.4fc9827da9984c4e` | 0.450 | 0.430% | 0.070% | latency |
+| `silu_and_mul.9fbb6bfefbdf9e92` | 0.448 | 0.430% | 0.020% | latency |
+| `gemm.471e71b67e0001c2` | 0.391 | 0.370% | 25.4% | memory |
+| `gemm.7a5ff84ed97940b4` | 0.289 | 0.270% | 17.1% | memory |
+| `logits_head.fc3ba06c004bffce` | 0.283 | 0.270% | 81.9% | memory |
+| `quantize.d1bfc25a119c8999` | 0.202 | 0.190% | 0.010% | latency |
+| `silu_and_mul.bdbee93142f21710` | 0.035 | 0.030% | 0.120% | latency |
+| `sample.91af6cef9e123246` | 0.019 | 0.020% | 1.00% | latency |
+| `fusion.47a800ab3cbe1872` | 0.008 | 0.010% | 0.090% | latency |
+| `embedding.743cd3169900ee2d` | 0.006 | 0.010% | 3829% | memory |
+| `rmsnorm.b858ff33f7ed3562` | 0.006 | 0.010% | 0.090% | latency |
+| `advance_step.9d2049adb8a891bd` | 0.003 | 0% | 1.65% | latency |
+| device idle and kernels not in the report's lists | - | 17.5% | | |
 | **Step (wall)** | **105** | | | |
 | device busy | 86.8 | | | |
+
+Roofline is shown where the launch's byte and FLOP counts describe the work; *n/a (nominal bytes)* marks the MoE GEMMs, which report the bytes of the whole local expert table rather than the experts the routing reads.
 
 #### Share of the step
 
