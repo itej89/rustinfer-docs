@@ -1366,3 +1366,14 @@ polyline.sb-line, line.sb-line { fill: none; }
 .sb-f1 { fill: var(--sb-1); } .sb-f2 { fill: var(--sb-2); } .sb-f3 { fill: var(--sb-3); }
 .sb-f4 { fill: #eda100; } .sb-f5 { fill: #e87ba4; } .sb-fo { fill: var(--sb-prev); opacity: .5; }
 .sb-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
+.pf-card { border: 1px solid var(--rule-soft); background: var(--surface); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 6px; }
+.pf-card h3 { margin-top: 0; }
+.pf-sub { color: var(--ink-2); font-size: .9rem; }
+.pf-strip { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: .5rem 0 1rem; }
+.pf-metric { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); min-width: 9rem; }
+.pf-label { color: var(--ink-2); font-size: .8rem; }
+.pf-value { font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.pf-unit { color: var(--ink-3); font-size: .8rem; }
+.pf-change { font-size: .85rem; }
+.pf-tile { width: 100%; font-size: .9rem; }
+.pf-tile th { text-align: left; width: 12rem; color: var(--ink-2); font-weight: 500; }

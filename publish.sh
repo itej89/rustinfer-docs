@@ -10,6 +10,7 @@ set -eu
 cd "$(dirname "$0")"
 .venv/bin/python build.py
 .venv/bin/python scripts/check_links.py
+.venv/bin/python scripts/scan_board.py
 rev=$(git rev-parse --short HEAD)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
