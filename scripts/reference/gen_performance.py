@@ -25,8 +25,9 @@ HEADLINES = [  # (point key, label, unit, higher is better)
 
 
 def best_runs(records):
-    """(latest run of the configuration of the newest sweep, the run before it in that configuration)."""
-    runs = perfdata.runs(records)
+    """(latest run of the configuration of the newest sweep, the run before it in that configuration), at the workload the
+    headline uses: the customer workload (8K/1K) when it has data, otherwise the latest."""
+    runs = perfdata.runs(records, only=perfdata.default_workload(records))
     if not runs:
         return None, None
     latest = runs[-1]
@@ -41,7 +42,8 @@ def headline_point(run):
 
 def workload(point):
     d = point["dataset"]
-    return f"{d['input_tokens']} in / {d['output_tokens']} out tokens, {d['requests']} requests, closed loop, streaming"
+    customer = " (the customer workload)" if (d["input_tokens"], d["output_tokens"]) == perfdata.CUSTOMER_WORKLOAD else ""
+    return f"ISL/OSL {d['input_tokens']}/{d['output_tokens']} tokens{customer}, {d['requests']} requests, closed loop, streaming"
 
 
 def queued(run, point):
@@ -117,7 +119,7 @@ def trend_charts(data):
         if not latest:
             continue
         conc = headline_point(latest)["concurrency"]
-        runs = [r for r in perfdata.runs(data[model]) if r["config_id"] == latest["config_id"]]
+        runs = [r for r in perfdata.runs(data[model], only=latest["workload"]) if r["config_id"] == latest["config_id"]]
         longest = max(longest, len(runs))
         for key, *_ in HEADLINES:
             pts = [(i, get(p, key)) for i, r in enumerate(runs) for p in r["points"] if p["concurrency"] == conc]

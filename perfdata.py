@@ -51,14 +51,40 @@ def sweeps(records):
     return [r for r in records if r["kind"] == "serve_sweep"]
 
 
-def runs(records):
-    """The serve sweeps grouped by (config_id, milestone), oldest first; each is
-    {"config_id", "milestone", "date_utc" (first point), "config", "points" (by concurrency),
-    "provenance" (of the first point)}. Points of one run measured in several windows are one run."""
+CUSTOMER_WORKLOAD = (8192, 1024)  # input and output tokens of the customer workload (8K/1K)
+
+
+def workload(rec):
+    """(input tokens, output tokens) of a serve_sweep record: a first-class filter key."""
+    return (rec["dataset"]["input_tokens"], rec["dataset"]["output_tokens"])
+
+
+def workloads(records):
+    """The (ISL, OSL) pairs present in the sweeps, ascending."""
+    return sorted({workload(r) for r in sweeps(records)})
+
+
+def default_workload(records):
+    """The customer workload (8K/1K) when it has data, otherwise the workload of the latest sweep; None without sweeps."""
+    present = sweeps(records)
+    if not present:
+        return None
+    if CUSTOMER_WORKLOAD in {workload(r) for r in present}:
+        return CUSTOMER_WORKLOAD
+    return workload(max(present, key=lambda r: r["date_utc"]))
+
+
+def runs(records, only=None):
+    """The serve sweeps grouped by (config_id, milestone, workload), oldest first; each is
+    {"config_id", "milestone", "workload", "date_utc" (first point), "config", "points" (by concurrency),
+    "provenance" (of the first point)}. Points of one run measured in several windows are one run; a workload is never
+    merged with another (`only` keeps one workload)."""
     by = {}
     for r in sweeps(records):
-        run = by.setdefault((r["config_id"], r["milestone"]), {
-            "config_id": r["config_id"], "milestone": r["milestone"], "date_utc": r["date_utc"],
+        if only is not None and workload(r) != tuple(only):
+            continue
+        run = by.setdefault((r["config_id"], r["milestone"], workload(r)), {
+            "config_id": r["config_id"], "milestone": r["milestone"], "workload": workload(r), "date_utc": r["date_utc"],
             "config": r["config"], "points": {}, "provenance": r["provenance"]})
         run["date_utc"] = min(run["date_utc"], r["date_utc"])
         run["points"][r["concurrency"]] = r

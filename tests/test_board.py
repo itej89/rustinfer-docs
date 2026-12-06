@@ -24,11 +24,11 @@ CONFIG = {"target": "gfx950", "gpus": 8, "parallelism": {"tp": 1, "ep": 8, "dp_a
           "launches": "graphs", "artifact_profile": "p"}
 
 
-def sweep(milestone, date, conc, tps):
+def sweep(milestone, date, conc, tps, isl=128, osl=256):
     pct = {"p50": 100.0, "p90": 110.0, "p99": 120.0}
     return {"schema": perfdata.SCHEMA, "kind": "serve_sweep", "run_id": "0" * 16, "date_utc": date, "model": "m",
             "config_id": "c" * 12, "config": CONFIG, "milestone": milestone, "provenance": PROV, "concurrency": conc,
-            "dataset": {"input_tokens": 128, "output_tokens": 256, "requests": 2 * conc}, "tokens_per_s_total": tps,
+            "dataset": {"input_tokens": isl, "output_tokens": osl, "requests": 2 * conc}, "tokens_per_s_total": tps,
             "tokens_per_s_per_gpu": tps / 8, "ttft_ms": pct, "tpot_ms": pct, "failed_requests": 0, "wall_s": 10.0}
 
 
@@ -259,6 +259,70 @@ class Board(unittest.TestCase):
             self.assertEqual([p.name for p in scan_board.board_files()], ["m.md"])
         finally:
             scan_board.CONTENT = ROOT / "content"
+
+    def two_workloads(self, customer=True):
+        recs = [sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c, 64, 64) for c in (1, 8)]
+        recs += [sweep("m2", "2026-12-02T00:00:00Z", c, 20.0 * c, 64, 64) for c in (1, 8)]
+        if customer:
+            recs += [sweep("m1", "2026-12-01T01:00:00Z", c, 3.0 * c, 8192, 1024) for c in (1, 8)]
+            recs += [sweep("m2", "2026-12-02T01:00:00Z", c, 4.0 * c, 8192, 1024) for c in (1, 8)]
+        return recs
+
+    def test_the_loader_filters_and_groups_by_workload_and_the_default_is_the_customer_workload(self):
+        os.environ["RUSTINFER_SRC"] = str(store(self.two_workloads()))
+        recs = perfdata.load()["m"]
+        self.assertEqual(perfdata.workloads(recs), [(64, 64), (8192, 1024)])
+        self.assertEqual(perfdata.default_workload(recs), (8192, 1024))
+        self.assertEqual({r["workload"] for r in perfdata.runs(recs)}, {(64, 64), (8192, 1024)})
+        self.assertEqual(len(perfdata.runs(recs, only=(64, 64))), 2)  # m1 and m2 at 64/64 only
+        os.environ["RUSTINFER_SRC"] = str(store(self.two_workloads(customer=False)))
+        self.assertEqual(perfdata.default_workload(perfdata.load()["m"]), (64, 64))
+        later = self.two_workloads() + [sweep("m3", "2026-12-03T00:00:00Z", 1, 1.0, 128, 256)]
+        os.environ["RUSTINFER_SRC"] = str(store(later))
+        self.assertEqual(perfdata.default_workload(perfdata.load()["m"]), (8192, 1024))  # customer data wins over a later routine run
+        os.environ["RUSTINFER_SRC"] = str(store([sweep("a", "2026-12-01T00:00:00Z", 1, 1.0, 64, 64), sweep("b", "2026-12-02T00:00:00Z", 1, 1.0, 128, 256)]))
+        self.assertEqual(perfdata.default_workload(perfdata.load()["m"]), (128, 256))  # no customer data: the latest
+
+    def test_the_workload_selector_defaults_to_the_customer_workload_and_labels_every_point(self):
+        import re
+        page = generate(store(self.two_workloads()))[MODEL_PAGE]
+        wl = re.search(r'<div class="wl">.*?<div class="wl-bar">(.*?)</div>', page, re.S)
+        labels = re.findall(r"<label[^>]*>(.*?)</label>", wl.group(1))
+        self.assertEqual(labels, ["ISL/OSL 8192/1024 (customer workload)", "ISL/OSL 64/64"])  # the default first
+        self.assertEqual(page.count('class="wl-radio"'), 2)
+        self.assertEqual(len(re.findall(r'class="wl-radio" name="wl" checked', page)), 1)
+        self.assertEqual(len(re.findall(r'class="wl-radio"[^>]*checked[^>]*id="wl-0"|checked id="wl-0"', page)), 1)
+        self.assertIn("ISL/OSL 8192/1024, max batch 8", page)  # the workload is the first label of a point
+        self.assertIn("ISL/OSL 64/64, max batch 8", page)
+        self.assertIn("<th>ISL/OSL</th>", page)
+        single = generate(store(self.two_workloads(customer=False)))[MODEL_PAGE]
+        self.assertNotIn('class="wl-radio"', single)  # one workload: no selector
+        self.assertIn("**Workload:**".replace("**", ""), re.sub(r"<[^>]+>", "", single))
+
+    def test_the_headline_and_the_index_card_state_the_workload_and_prefer_the_customer_one(self):
+        pages = generate(store(self.two_workloads()))
+        for page in (pages["scoreboard.md"], pages[MODEL_PAGE]):
+            self.assertIn("ISL/OSL 8192/1024 tokens (the customer workload)", page)
+            self.assertIn('<span class="pf-value">32.0</span>', page)  # 4.0 x 8 at 8K/1K, not 160 from 64/64
+            self.assertNotIn('<span class="pf-value">160</span>', page)
+        routine = generate(store(self.two_workloads(customer=False)))["scoreboard.md"]
+        self.assertIn("ISL/OSL 64/64 tokens, ", routine)
+        self.assertNotIn("customer workload)", routine)
+
+    def test_the_overlay_and_deltas_never_mix_workloads(self):
+        import re
+        page = generate(store(self.two_workloads()))[MODEL_PAGE]
+        self.assertIn("compares milestones at the same workload only: ISL/OSL 8192/1024", page)
+        self.assertIn("compares milestones at the same workload only: ISL/OSL 64/64", page)
+        sections = re.findall(r'<section class="wl-p">(.*?)</section>', page, re.S)
+        self.assertEqual(len(sections), 2)
+        self.assertIn("+33.3% better", sections[0])  # 3 -> 4 per C at 8K/1K
+        self.assertNotIn("+100.0% better", sections[0])  # the 64/64 change (10 -> 20) is not in the 8K/1K section
+        self.assertIn("+100.0% better", sections[1])
+        self.assertNotIn("+33.3% better", sections[1])
+        os.environ["RUSTINFER_SRC"] = str(store(self.two_workloads()))
+        for run in perfdata.runs(perfdata.load()["m"]):
+            self.assertEqual({workload for workload in [perfdata.workload(p) for p in run["points"]]}, {run["workload"]})
 
     def test_delta_words(self):
         from gen_scoreboard import delta

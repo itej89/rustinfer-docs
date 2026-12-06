@@ -9,7 +9,10 @@ catalogue iteration it ran on. Own measurements only: no other system is
 measured, named or compared."""
 import html
 import pathlib
+import re
 import sys
+
+import markdown
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -74,7 +77,8 @@ def zone_of(run):
 def point_label(point_run):
     """The profile and flags of a run, for a marker's tooltip."""
     c = point_run["config"]
-    return (f"max batch {c['profile']['max_batch']}, EP{c['parallelism']['ep']}, "
+    i, o = point_run["workload"]
+    return (f"ISL/OSL {i}/{o}, max batch {c['profile']['max_batch']}, EP{c['parallelism']['ep']}, "
             f"DP attention {'on' if c['parallelism']['dp_attention'] else 'off'}, {c['dispatch']}, {c['launches']}")
 
 
@@ -99,7 +103,7 @@ def curves(run_list):
         series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, key, "sb-s1", name=f"M{len(run_list)} (latest)"))
         charts.append(chart(title, unit.strip(), xs, xl, series, yunit=unit, **kw) + leg([(f"M{len(run_list)} latest", "sb-s1", False, False)]))
-    panels = [toggle(latest["config_id"], charts[0], charts[1])]
+    panels = [toggle(f'{latest["config_id"]}-{latest["workload"][0]}-{latest["workload"][1]}', charts[0], charts[1])]
     for row, title in (("ttft_ms", "Time to first token (ms)"), ("tpot_ms", "Time per output token (ms)")):
         series = [_curve(r, row + ".p50", "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, row + ".p99", "sb-s1", dash=True, name="p99"))
@@ -152,11 +156,11 @@ def delta_table(run_list):
 
 
 def latest_table(run):
-    rows = ["| C | Profile and flags | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
-            "|---:|---|---:|---:|---:|---|---|---:|---:|"]
+    rows = ["| ISL/OSL | C | Profile and flags | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
+            "|---|---:|---|---:|---:|---:|---|---|---:|---:|"]
     for p in run["points"]:
         t, o = p["ttft_ms"], p["tpot_ms"]
-        rows.append(f"| {p['concurrency']} | {esc(point_label(run))}{' (queued)' if p['concurrency'] > run['config']['profile']['max_batch'] else ''} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
+        rows.append(f"| {run['workload'][0]}/{run['workload'][1]} | {p['concurrency']} | {esc(point_label(run))}{' (queued)' if p['concurrency'] > run['config']['profile']['max_batch'] else ''} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
                     f"{fmt(p['tokens_per_s_per_gpu'])} | {fmt(t['p50'])} / {fmt(t['p90'])} / {fmt(t['p99'])} | "
                     f"{fmt(o['p50'])} / {fmt(o['p90'])} / {fmt(o['p99'])} | {fmt(p['wall_s'])} | {p['failed_requests']} |")
     return "\n".join(rows)
@@ -207,20 +211,51 @@ def provenance_table(run_list, pretuned):
     return "\n".join(rows)
 
 
-def model_body(records, pretuned):
-    """The Model Scoreboard tab: per run configuration the table, milestones, curves, deltas and provenance."""
+def md(text):
+    """Markdown to HTML with no blank lines, so a block of it stays one raw HTML block inside a page."""
+    return re.sub(r"\n\s*\n", "\n", markdown.markdown(text, extensions=["extra"]))
+
+
+def workload_label(w):
+    """'8192/1024 (customer workload)' for the customer workload, else 'ISL/OSL'."""
+    return f"{w[0]}/{w[1]}" + (" (customer workload)" if w == perfdata.CUSTOMER_WORKLOAD else "")
+
+
+def configs_body(records, w, pretuned):
+    """The per-configuration sections of one workload; the overlay and deltas compare this workload only."""
     out = []
     by_config = {}
-    for r in perfdata.runs(records):
+    for r in perfdata.runs(records, only=w):
         by_config.setdefault(r["config_id"], []).append(r)
     for cid, run_list in by_config.items():
         latest = run_list[-1]
         out += [f"### Run configuration `{cid}`", "", config_table(latest["config"], latest), "",
                 "#### Milestones", "", milestone_key(run_list), "",
+                f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
                 "#### Concurrency curves", "",
                 "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
                 curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
                 "#### Improvement over time", "", over_time(run_list), "",
                 delta_table(run_list), "",
                 "#### Provenance", "", provenance_table(run_list, pretuned), ""]
-    return "\n".join(out) if out else "Throughput, TTFT and TPOT: not measured yet."
+    return "\n".join(out)
+
+
+def workload_switch(records, pretuned, uid="wl"):
+    """A section per workload with a CSS-only selector (default: the customer workload, else the latest); a single workload has none."""
+    ws = perfdata.workloads(records)
+    default = perfdata.default_workload(records)
+    ordered = [default] + [w for w in ws if w != default]
+    if len(ordered) == 1:
+        return f"**Workload:** ISL/OSL {workload_label(default)}.\n\n" + configs_body(records, default, pretuned)
+    radios = "".join(f'<input type="radio" class="wl-radio" name="{uid}"{" checked" if i == 0 else ""} id="{uid}-{i}">' for i in range(len(ordered)))
+    labels = "".join(f'<label for="{uid}-{i}">ISL/OSL {esc(workload_label(w))}</label>' for i, w in enumerate(ordered))
+    panels = "".join(f'<section class="wl-p">\n{md(configs_body(records, w, pretuned))}\n</section>\n' for w in ordered)
+    return f'<div class="wl">{radios}<div class="wl-bar">{labels}</div>\n{panels}</div>'
+
+
+def model_body(records, pretuned):
+    """The Model Scoreboard tab: a workload selector, then per configuration the table, curves, deltas and provenance."""
+    if not perfdata.sweeps(records):
+        return "Throughput, TTFT and TPOT: not measured yet."
+    return workload_switch(records, pretuned)
