@@ -1362,3 +1362,7 @@ a.stdchip:hover { background: color-mix(in srgb, var(--std-c) 24%, var(--surface
 .sb-better { color: var(--sb-better); }
 .sb-worse { color: var(--sb-worse); }
 polyline.sb-line, line.sb-line { fill: none; }
+.sb-bar { stroke: none; }
+.sb-f1 { fill: var(--sb-1); } .sb-f2 { fill: var(--sb-2); } .sb-f3 { fill: var(--sb-3); }
+.sb-f4 { fill: #eda100; } .sb-f5 { fill: #e87ba4; } .sb-fo { fill: var(--sb-prev); opacity: .5; }
+.sb-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
