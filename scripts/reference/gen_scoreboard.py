@@ -42,12 +42,12 @@ def code(sha, n=12):
     return f'<code title="{esc(sha)}">{esc(sha[:n])}</code>'
 
 
-def delta(new, old, higher):
+def delta(new, old, higher, within=0.05):
     """'+12.3% better' / '-4.0% worse' / 'same' with an arrow; text, not colour alone."""
     if old in (None, 0) or new is None:
         return "-"
     pct = (new - old) / old * 100
-    if abs(pct) < 0.05:
+    if abs(pct) < within:
         return "= same"
     better = (pct > 0) == higher
     arrow = "&#9650;" if pct > 0 else "&#9660;"

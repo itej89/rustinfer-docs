@@ -20,6 +20,7 @@ from gen_scoreboard import delta, esc, code  # noqa: E402
 from sb_charts import fmt  # noqa: E402
 
 PHASE = "decode"
+PROFILE_NOISE_PCT = 1.0  # one profile per milestone: a change under 1 percent is shown as same, not as better or worse
 
 
 # Kernels whose launch reports the nominal bytes of the whole expert table, not what the routing reads:
@@ -95,19 +96,36 @@ def share_chart(run):
     return "".join(out) + f'<div class="sb-legend">{legend}<span class="sb-key"><span class="sb-sw sb-fo"></span> other kernels and idle</span></div>'
 
 
+def family(name):
+    """The generator family of a kernel (`quantize`, `gemm`, `moe_gemm`): a re-tuned variant has a new hash, so a delta by
+    full name would miss it."""
+    return short(name).split(".")[0]
+
+
+def family_ms(record):
+    totals = {}
+    for k in record["kernels"]:
+        totals[family(k["name"])] = totals.get(family(k["name"]), 0.0) + k["ms_per_step"]
+    return totals
+
+
 def overlay(run_list):
-    """Step time and the top kernels across milestones at the largest common batch."""
+    """Step time, device busy time and each kernel family's time per step across milestones, at the largest common batch."""
     common = set.intersection(*[set(r["batches"]) for r in run_list])
     if len(run_list) < 2 or not common:
         return "One milestone recorded so far: the overlay starts with the second."
     b = max(common)
-    names = [k["name"] for k in sorted(run_list[-1]["batches"][b]["kernels"], key=lambda k: -k["ms_per_step"])[:8]]
-    rows = [f"Decode batch {b}, ms per step:", "", "| Kernel | Latest | vs previous milestone | vs baseline |", "|---|---:|---|---|"]
-    def at(run, n):
-        return next((k["ms_per_step"] for k in run["batches"][b]["kernels"] if k["name"] == n), None)
-    series = [("Step (wall)", [r["batches"][b]["step_ms"] for r in run_list])] + [(f"`{esc(n)}`", [at(r, n) for r in run_list]) for n in names]
+    recs = [r["batches"][b] for r in run_list]
+    fams = [family_ms(r) for r in recs]
+    names = sorted(fams[-1], key=lambda n: -fams[-1][n])[:8]
+    rows = [f"Decode batch {b}, ms per step (a change under 1 percent shows as same); kernels are summed by generator family because a re-tuned variant has a new name.", "",
+            "| | Latest | Previous milestone | vs previous | Baseline | vs baseline |", "|---|---:|---:|---|---:|---:|"]
+    series = [("Step (wall)", [r["step_ms"] for r in recs]), ("Device busy", [r["device_busy_ms"] for r in recs])]
+    series += [(f"`{esc(n)}`", [f.get(n) for f in fams]) for n in names]
     for label, vals in series:
-        rows.append(f"| {label} | {fmt(vals[-1])} | {delta(vals[-1], vals[-2], False)} | {delta(vals[-1], vals[0], False)} |")
+        prev, base = vals[-2], vals[0]
+        rows.append(f"| {label} | {fmt(vals[-1])} | {'-' if prev is None else fmt(prev)} | {delta(vals[-1], prev, False, within=PROFILE_NOISE_PCT)} | "
+                    f"{'-' if base is None else fmt(base)} | {delta(vals[-1], base, False, within=PROFILE_NOISE_PCT)} |")
     return "\n".join(rows)
 
 
