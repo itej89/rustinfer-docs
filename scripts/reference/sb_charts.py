@@ -1,0 +1,96 @@
+"""Deterministic inline SVG charts of the Scoreboard page: thin 2px lines,
+markers with a 2px surface ring, hairline grid, muted axis text, a native
+<title> tooltip per marker. Colours come from the CSS variables of
+theme/style.css (light and dark); no value is coloured by text."""
+import html
+import math
+
+W, H = 430, 250
+ML, MR, MT, MB = 54, 18, 14, 38
+
+
+def fmt(v):
+    """A value as the page shows it: 3 significant digits, never an exponent."""
+    if v == 0:
+        return "0"
+    digits = max(0, 2 - int(math.floor(math.log10(abs(v)))))
+    return f"{v:.{min(digits, 3)}f}"
+
+
+def nice_max(top):
+    """A round axis maximum with four even intervals."""
+    if top <= 0:
+        return 4.0, 1.0
+    mag = 10 ** math.floor(math.log10(top / 4))
+    for m in (1, 2, 2.5, 5, 10):
+        if m * mag * 4 >= top:
+            return m * mag * 4, m * mag
+    return top, top / 4
+
+
+def _x_positions(xs, log):
+    lo, hi = min(xs), max(xs)
+    span = (math.log2(hi) - math.log2(lo)) if log and hi > lo else (hi - lo)
+    out = {}
+    for x in xs:
+        if span == 0:
+            frac = 0.5
+        else:
+            frac = ((math.log2(x) - math.log2(lo)) if log else (x - lo)) / span
+        out[x] = ML + frac * (W - ML - MR)
+    return out
+
+
+def chart(title, ylabel, xs, xlabels, series, log=False, yunit=""):
+    """series: [{name, pts: [(x, y)], cls, dash(bool), faint(bool), label(str|None)}] drawn in order,
+    xs: the x values (concurrency or run index), xlabels: {x: text}."""
+    ys = [y for s in series for _, y in s["pts"]]
+    top, step = nice_max(max(ys) if ys else 1)
+    px = _x_positions(xs, log)
+    py = lambda y: MT + (1 - y / top) * (H - MT - MB)  # noqa: E731
+    out = [f'<svg class="sb-svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
+           f'aria-label="{html.escape(title)}"><title>{html.escape(title)}</title>']
+    for i in range(5):
+        v = i * step
+        out.append(f'<line class="sb-grid" x1="{ML}" x2="{W - MR}" y1="{py(v):.1f}" y2="{py(v):.1f}"/>'
+                   f'<text class="sb-tick" x="{ML - 6}" y="{py(v) + 4:.1f}" text-anchor="end">{fmt(v)}</text>')
+    out.append(f'<line class="sb-axis" x1="{ML}" x2="{W - MR}" y1="{py(0):.1f}" y2="{py(0):.1f}"/>')
+    for x in xs:
+        out.append(f'<text class="sb-tick" x="{px[x]:.1f}" y="{H - MB + 16}" text-anchor="middle">'
+                   f'{html.escape(xlabels[x])}</text>')
+    out.append(f'<text class="sb-tick" x="{ML}" y="{MT - 2}" text-anchor="start">{html.escape(ylabel)}</text>')
+    for s in series:
+        out.append(_series(s, px, py, yunit))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _series(s, px, py, yunit):
+    pts = [(px[x], py(y), x, y) for x, y in s["pts"]]
+    if not pts:
+        return ""
+    cls = f'sb-line {s["cls"]}' + (" sb-dash" if s.get("dash") else "") + (" sb-faint" if s.get("faint") else "")
+    path = " ".join(f"{x:.1f},{y:.1f}" for x, y, _, _ in pts)
+    out = [f'<polyline class="{cls}" fill="none" points="{path}"/>']
+    if not s.get("faint"):
+        for x, y, xv, yv in pts:
+            tip = f'{s["name"]}, {s["xtext"][xv]}: {fmt(yv)}{yunit}'
+            out.append(f'<circle class="sb-dot {s["cls"]}" cx="{x:.1f}" cy="{y:.1f}" r="4"><title>{html.escape(tip)}</title></circle>')
+        if s.get("label"):
+            x, y = pts[-1][0], pts[-1][1]
+            out.append(f'<text class="sb-label" x="{x - 6:.1f}" y="{y - 9:.1f}" text-anchor="end">{html.escape(s["label"])}</text>')
+    elif s.get("label"):
+        x, y = pts[-1][0], pts[-1][1]
+        out.append(f'<text class="sb-label sb-muted" x="{x - 4:.1f}" y="{y - 6:.1f}" text-anchor="end">{html.escape(s["label"])}</text>')
+    return "".join(out)
+
+
+def legend(entries):
+    """entries: [(name, cls, dash, faint)] as an HTML legend row."""
+    items = []
+    for name, cls, dash, faint in entries:
+        style = " sb-dash" if dash else ""
+        faint_cls = " sb-faint" if faint else ""
+        items.append(f'<span class="sb-key"><svg width="26" height="10" aria-hidden="true">'
+                     f'<line class="sb-line {cls}{style}{faint_cls}" x1="1" x2="25" y1="5" y2="5"/></svg> {html.escape(name)}</span>')
+    return f'<div class="sb-legend">{"".join(items)}</div>'

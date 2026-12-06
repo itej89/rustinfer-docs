@@ -1331,3 +1331,34 @@ a.stdchip:hover { background: color-mix(in srgb, var(--std-c) 24%, var(--surface
   .c4-boundary-label, .c4-node-label { position: static; display: block; max-width: none; padding: 0; margin: 0 0 .3rem; background: none; }
   .c4-sub .c4-boundary-label, .c4-sub .c4-node-label { background: none; }
 }
+
+/* ---- Scoreboard charts (scripts/reference/sb_charts.py) ---- */
+:root {
+  --sb-1: #2a78d6; --sb-2: #eb6834; --sb-3: #1baf7a; --sb-prev: #898781;
+  --sb-better: #006300; --sb-worse: #a8392c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sb-1: #3987e5; --sb-2: #d95926; --sb-3: #199e70; --sb-better: #57b088; --sb-worse: #dd7e70; }
+}
+:root[data-theme="dark"] { --sb-1: #3987e5; --sb-2: #d95926; --sb-3: #199e70; --sb-better: #57b088; --sb-worse: #dd7e70; }
+.sb-grid-charts { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin: .5rem 0 1rem; }
+.sb-fig { margin: 0; }
+.sb-svg { display: block; max-width: 100%; height: auto; background: var(--surface); }
+.sb-grid { stroke: var(--rule-soft); stroke-width: 1; }
+.sb-axis { stroke: var(--rule); stroke-width: 1; }
+.sb-tick { fill: var(--ink-3); font-size: 11px; }
+.sb-label { fill: var(--ink-2); font-size: 11px; }
+.sb-muted { fill: var(--ink-3); }
+.sb-line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sb-dash { stroke-dasharray: 5 4; }
+.sb-faint { stroke-width: 1.5; opacity: .6; }
+.sb-s1 { stroke: var(--sb-1); fill: var(--sb-1); }
+.sb-s2 { stroke: var(--sb-2); fill: var(--sb-2); }
+.sb-s3 { stroke: var(--sb-3); fill: var(--sb-3); }
+.sb-prev { stroke: var(--sb-prev); fill: var(--sb-prev); }
+.sb-dot { stroke: var(--surface); stroke-width: 2; }
+.sb-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem; color: var(--ink-2); margin-top: .25rem; }
+.sb-key svg { vertical-align: middle; }
+.sb-better { color: var(--sb-better); }
+.sb-worse { color: var(--sb-worse); }
+polyline.sb-line, line.sb-line { fill: none; }

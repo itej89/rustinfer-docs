@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""The Scoreboard page: our own measured performance per model and run
+configuration, read from docs/perf/history/<model>.jsonl of the rustinfer
+checkout (perfdata.py). Concurrency curves (tokens/s total and per GPU, TTFT
+and TPOT p50 and p99), the improvement over time at fixed concurrencies with
+the milestone labels, the delta tables against the previous milestone and the
+baseline, per-op rows, and the provenance of every run with the pretuned
+catalogue iteration it ran on. Own measurements only: no other system is
+measured, named or compared."""
+import html
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent))
+
+import perfdata  # noqa: E402
+from common import header, write  # noqa: E402
+from sb_charts import chart, fmt, legend  # noqa: E402
+
+SCRIPT = "gen_scoreboard.py"
+METRICS = [  # (key in a point, title, unit, higher is better)
+    ("tokens_per_s_total", "Output tokens/s, all GPUs", " tok/s", True),
+    ("tokens_per_s_per_gpu", "Output tokens/s per GPU", " tok/s", True),
+    ("ttft_ms.p50", "Time to first token p50", " ms", False),
+    ("tpot_ms.p50", "Time per output token p50", " ms", False),
+]
+
+
+def get(point, key):
+    for part in key.split("."):
+        point = point[part]
+    return point
+
+
+def esc(x):
+    return html.escape(str(x))
+
+
+def code(sha, n=12):
+    return f'<code title="{esc(sha)}">{esc(sha[:n])}</code>'
+
+
+def delta(new, old, higher):
+    """'+12.3% better' / '-4.0% worse' / 'same' with an arrow; text, not colour alone."""
+    if old in (None, 0) or new is None:
+        return "-"
+    pct = (new - old) / old * 100
+    if abs(pct) < 0.05:
+        return "= same"
+    better = (pct > 0) == higher
+    arrow = "&#9650;" if pct > 0 else "&#9660;"
+    word = "better" if better else "worse"
+    return f'<span class="sb-{word}">{arrow} {pct:+.1f}% {word}</span>'
+
+
+def fixed_concurrencies(run_list):
+    measured = sorted({p["concurrency"] for r in run_list for p in r["points"]})
+    chosen = [c for c in (1, 8) if c in measured]
+    if measured and measured[-1] not in chosen:
+        chosen.append(measured[-1])
+    return chosen
+
+
+def run_labels(run_list):
+    return {i: f"M{i + 1}" for i in range(len(run_list))}
+
+
+def curves(run_list):
+    """Four concurrency-curve panels of the latest run, earlier runs faint."""
+    latest, earlier = run_list[-1], run_list[:-1]
+    xs = sorted({p["concurrency"] for r in run_list for p in r["points"]})
+    xl = {x: f"C={x}" for x in xs}
+    panels = []
+    for key, title, unit, _ in METRICS[:2]:
+        series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
+        series.append(_curve(latest, key, "sb-s1", name=f"M{len(run_list)} (latest)"))
+        panels.append(chart(title, unit.strip(), xs, xl, series, log=True, yunit=unit)
+                      + (legend([(f"M{len(run_list)} latest", "sb-s1", False, False)] +
+                                ([("earlier runs", "sb-prev", False, True)] if earlier else []))))
+    for row, title in (("ttft_ms", "Time to first token (ms)"), ("tpot_ms", "Time per output token (ms)")):
+        series = [_curve(r, row + ".p50", "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
+        series.append(_curve(latest, row + ".p99", "sb-s1", dash=True, name="p99"))
+        series.append(_curve(latest, row + ".p50", "sb-s1", name="p50"))
+        panels.append(chart(title, "ms", xs, xl, series, log=True, yunit=" ms")
+                      + legend([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)] +
+                               ([("earlier runs p50", "sb-prev", False, True)] if earlier else [])))
+    return '<div class="sb-grid-charts">' + "".join(f'<figure class="sb-fig">{p}</figure>' for p in panels) + "</div>"
+
+
+def _curve(run, key, cls, faint=False, dash=False, name=""):
+    pts = [(p["concurrency"], get(p, key)) for p in run["points"]]
+    xt = {c: f"C={c}" for c, _ in pts}
+    return {"name": name, "pts": pts, "cls": cls, "faint": faint, "dash": dash, "xtext": xt,
+            "label": name if faint else None}
+
+
+def over_time(run_list):
+    """The headline metrics at fixed concurrencies as a time series over the milestones."""
+    conc = fixed_concurrencies(run_list)
+    labels = run_labels(run_list)
+    xs = list(range(len(run_list)))
+    xt = {i: f"M{i + 1} {run_list[i]['date_utc'][:10]}" for i in xs}
+    panels = []
+    for key, title, unit, _ in [METRICS[0], METRICS[2], METRICS[3]]:
+        series = []
+        for slot, c in enumerate(conc):
+            pts = [(i, get(p, key)) for i, r in enumerate(run_list) for p in r["points"] if p["concurrency"] == c]
+            series.append({"name": f"C={c}", "pts": pts, "cls": f"sb-s{slot + 1}", "xtext": xt, "label": None})
+        panels.append(chart(title, unit.strip(), xs, labels, series, yunit=unit)
+                      + legend([(f"C={c}", f"sb-s{n + 1}", False, False) for n, c in enumerate(conc)]))
+    return '<div class="sb-grid-charts">' + "".join(f'<figure class="sb-fig">{p}</figure>' for p in panels) + "</div>"
+
+
+def delta_table(run_list):
+    conc = fixed_concurrencies(run_list)
+    rows = ["| Concurrency | Metric | Latest | Previous milestone | vs previous | Baseline (first run) | vs baseline |",
+            "|---|---|---:|---:|---|---:|---|"]
+    for c in conc:
+        for key, title, unit, higher in METRICS:
+            vals = [next((get(p, key) for p in r["points"] if p["concurrency"] == c), None) for r in run_list]
+            if vals[-1] is None:
+                continue
+            prev = next((v for v in reversed(vals[:-1]) if v is not None), None)
+            base = next((v for v in vals[:-1] if v is not None), None)
+            first = len(run_list) == 1
+            rows.append(f"| C={c} | {title} | {fmt(vals[-1])}{unit} | {'-' if prev is None else fmt(prev) + unit} | "
+                        f"{'first run' if first else delta(vals[-1], prev, higher)} | "
+                        f"{'-' if base is None else fmt(base) + unit} | {'first run' if first else delta(vals[-1], base, higher)} |")
+    return "\n".join(rows)
+
+
+def latest_table(run):
+    rows = ["| C | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
+            "|---:|---:|---:|---:|---|---|---:|---:|"]
+    for p in run["points"]:
+        t, o = p["ttft_ms"], p["tpot_ms"]
+        rows.append(f"| {p['concurrency']} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
+                    f"{fmt(p['tokens_per_s_per_gpu'])} | {fmt(t['p50'])} / {fmt(t['p90'])} / {fmt(t['p99'])} | "
+                    f"{fmt(o['p50'])} / {fmt(o['p90'])} / {fmt(o['p99'])} | {fmt(p['wall_s'])} | {p['failed_requests']} |")
+    return "\n".join(rows)
+
+
+def config_table(cfg, run):
+    par, prof, q = cfg["parallelism"], cfg["profile"], cfg["quantization"]
+    d = run["points"][0]["dataset"]
+    items = [("Target", f"{cfg['target']}, {cfg['gpus']} GPUs"),
+             ("Parallelism", f"TP{par['tp']}, EP{par['ep']}, DP attention {'on' if par['dp_attention'] else 'off'}"),
+             ("Dispatch", cfg["dispatch"]), ("Launches", cfg["launches"]),
+             ("Profile", f"max batch {prof['max_batch']}; {prof['bucket_policy']}"),
+             ("Quantization", f"weights {q['weights']}; KV cache {q['kv_cache']}"),
+             ("Artifact profile", cfg["artifact_profile"]),
+             ("Workload", f"{d['input_tokens']} input / {d['output_tokens']} output tokens per request, 2 x C requests per point, closed loop, streaming")]
+    return "| | |\n|---|---|\n" + "\n".join(f"| {k} | {esc(v)} |" for k, v in items)
+
+
+def milestone_key(run_list):
+    rows = ["| | Date (UTC) | Milestone | Concurrencies measured |", "|---|---|---|---|"]
+    for i, r in enumerate(run_list):
+        rows.append(f"| M{i + 1} | {r['date_utc'][:10]} | {esc(r['milestone'])} | "
+                    f"{', '.join(str(p['concurrency']) for p in r['points'])} |")
+    return "\n".join(rows)
+
+
+def provenance_table(run_list, pretuned):
+    rows = ["| | Git | Binary | Catalog | Which catalogue | Artifact | LLVM | Box | Driver / ROCm |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for i, r in enumerate(run_list):
+        p = r["provenance"]
+        hit = pretuned.get(p["catalog_sha256"])
+        which = (f"`{esc(hit['path'])}`<br>{esc(hit['config'])} / {esc(hit['iteration'])}" if hit
+                 else "not in the pretuned store yet")
+        rows.append(f"| M{i + 1} | {code(p['git_sha'], 10)} | {code(p['binary_sha256'])} | {code(p['catalog_sha256'])} | "
+                    f"{which} | {code(p['artifact_sha256'])} | {esc(p['llvm_identity'])} | {esc(p['box_class'])} | {esc(p['driver_rocm'])} |")
+    return "\n".join(rows)
+
+
+def op_section(records):
+    ops = perfdata.ops(records)
+    if not ops:
+        return "No per-op records yet: `xtask perfboard ingest-op` appends them from a `perfboard run` that records its LLVM identity and driver."
+    by = {}
+    for r in ops:
+        by.setdefault(r["op"]["id"], []).append(r)
+    rows = ["| Op | Runs | Latest median (us) | vs previous | vs baseline | TFLOP/s | GB/s |", "|---|---:|---:|---|---|---:|---:|"]
+    for oid in sorted(by):
+        seq = sorted(by[oid], key=lambda r: r["date_utc"])
+        last, first = seq[-1]["op"], seq[0]["op"]
+        prev = seq[-2]["op"] if len(seq) > 1 else None
+        rows.append(f"| `{esc(oid)}` | {len(seq)} | {fmt(last['median_us'])} | "
+                    f"{delta(last['median_us'], prev and prev['median_us'], False)} | "
+                    f"{delta(last['median_us'], len(seq) > 1 and first['median_us'] or None, False)} | "
+                    f"{fmt(last['tflops']) if 'tflops' in last else '-'} | {fmt(last['gbps']) if 'gbps' in last else '-'} |")
+    return f"<details><summary>{len(by)} ops</summary>\n\n" + "\n".join(rows) + "\n\n</details>"
+
+
+def model_section(model, records, pretuned):
+    out = [f"## {model} {{#{model}}}", ""]
+    by_config = {}
+    for r in perfdata.runs(records):
+        by_config.setdefault(r["config_id"], []).append(r)
+    for cid, run_list in by_config.items():
+        latest = run_list[-1]
+        out += [f"### Run configuration `{cid}`", "", config_table(latest["config"], latest), "",
+                "#### Milestones", "", milestone_key(run_list), "",
+                "#### Concurrency curves", "",
+                "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
+                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "",
+                "#### Improvement over time", "", over_time(run_list), "",
+                delta_table(run_list), "",
+                "#### Provenance", "", provenance_table(run_list, pretuned), ""]
+    out += ["### Per-op rows", "", op_section(records), ""]
+    return "\n".join(out)
+
+
+INTRO = """Our own measured performance, run after run, so progress and regressions are visible: concurrency against
+throughput, time to first token (TTFT) and time per output token (TPOT) for each model and run configuration, and how
+each moved as the work landed. **Every number on this page is a measurement** from a saved run with its provenance
+(below each table); estimates and model-derived figures are never recorded here. The page compares each run with our
+own earlier runs only.
+
+The data is `docs/perf/history/<model>.jsonl` in the repository (schema `rustinfer-perf-history-v1`), appended by
+`xtask perfboard ingest-sweep` at the end of each serve sweep and checked by `xtask perfboard check`. A *milestone* is
+the label a run was recorded under (the baseline, or the change that landed). Latencies are percentiles over the
+requests of one point; the point's requests are few (2 x C), so p99 is close to the maximum."""
+
+
+def main():
+    data = perfdata.load()
+    pretuned = perfdata.pretuned_index()
+    body = ["# Scoreboard", "", INTRO, ""]
+    if not data:
+        body.append("No measurements have been recorded yet.")
+    body += [f"- [{m}](#{m})" for m in perfdata.models(data)] + [""]
+    body += [model_section(m, data[m], pretuned) for m in perfdata.models(data)]
+    head = header("Scoreboard", "Trackers", 3,
+                  "Our own measured throughput, TTFT and TPOT per model and run configuration, and how they moved milestone by milestone.",
+                  script=SCRIPT)
+    write("scoreboard.md", head + "\n".join(body) + "\n")
+
+
+if __name__ == "__main__":
+    main()
