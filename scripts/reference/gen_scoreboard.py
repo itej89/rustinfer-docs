@@ -142,6 +142,16 @@ def latest_table(run):
     return "\n".join(rows)
 
 
+def queue_note(run):
+    """A sentence when some points run above the profile's max batch: those requests queue, so TTFT includes the wait."""
+    limit = run["config"]["profile"]["max_batch"]
+    over = [p["concurrency"] for p in run["points"] if p["concurrency"] > limit]
+    if not over:
+        return ""
+    return (f"Concurrency {', '.join(map(str, over))} exceeds the profile's max batch ({limit}): the extra requests wait in the queue, "
+            "so their time to first token includes the wait, and throughput there does not rise with concurrency the way it does below the limit.")
+
+
 def config_table(cfg, run):
     par, prof, q = cfg["parallelism"], cfg["profile"], cfg["quantization"]
     d = run["points"][0]["dataset"]
@@ -206,7 +216,7 @@ def model_section(model, records, pretuned):
                 "#### Milestones", "", milestone_key(run_list), "",
                 "#### Concurrency curves", "",
                 "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
-                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "",
+                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
                 "#### Improvement over time", "", over_time(run_list), "",
                 delta_table(run_list), "",
                 "#### Provenance", "", provenance_table(run_list, pretuned), ""]

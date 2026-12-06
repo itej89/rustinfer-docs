@@ -45,6 +45,12 @@ def workload(point):
     return f"{d['input_tokens']} in / {d['output_tokens']} out tokens, {d['requests']} requests, closed loop, streaming"
 
 
+def queued(run, point):
+    limit = run["config"]["profile"]["max_batch"]
+    return (f" This point is above the profile's max batch ({limit}): requests queue, which is why its time to first token is long."
+            if point["concurrency"] > limit else "")
+
+
 def headline_cells(point, previous, detail):
     cells = []
     for key, label, unit, higher in HEADLINES:
@@ -91,7 +97,7 @@ def card(model, records, status, pretuned):
         point = headline_point(latest)
         detail = f"scoreboard.html#{esc(model)}"
         out.append(f'<p class="pf-sub">Best measured output throughput, at concurrency {point["concurrency"]}. Workload: {esc(workload(point))}. '
-                   f'Milestone: {esc(latest["milestone"])}.</p>')
+                   f'Milestone: {esc(latest["milestone"])}.{queued(latest, point)}</p>')
         out.append(f'<div class="pf-strip">{headline_cells(point, previous, detail)}</div>')
     else:
         out.append(f'<p class="pf-sub">Throughput, TTFT and TPOT: {NOT_MEASURED}.</p>')
