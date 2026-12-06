@@ -1,0 +1,95 @@
+"""Loader of the rustinfer perf history: docs/perf/history/<model>.jsonl in the
+rustinfer checkout (RUSTINFER_SRC), schema rustinfer-perf-history-v1, written by
+`xtask perfboard ingest-sweep|ingest-op` and checked by `xtask perfboard check`.
+
+The files hold our own measurements only. This module is the one reader the
+Scoreboard page and the Recipes share:
+
+    load(src=None)            {model: [record, ...]} sorted by (date_utc, concurrency)
+    models(data)              the model names
+    latest_sweeps(records)    {config_id: {"milestone", "date_utc", "config", "points": [...]}}
+    runs(records)             the runs (config_id + milestone) of the serve sweeps, oldest first
+    pretuned_index(src=None)  {catalog_sha256: {"path", "config", "iteration"}} (from each manifest.json: sha256, config, iteration; empty until the store exists)
+"""
+import json
+import os
+import pathlib
+
+SCHEMA = "rustinfer-perf-history-v1"
+SITE = pathlib.Path(__file__).resolve().parent
+
+
+def source(src=None):
+    return pathlib.Path(src or os.environ.get("RUSTINFER_SRC", SITE.parent / "rustinfer")).resolve()
+
+
+def load(src=None):
+    """The records of every history file; a line that is not a v1 record stops the build."""
+    out = {}
+    folder = source(src) / "docs" / "perf" / "history"
+    for path in sorted(folder.glob("*.jsonl")):
+        recs = []
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            rec = json.loads(line)
+            if rec.get("schema") != SCHEMA or "provenance" not in rec:
+                raise SystemExit(f"perfdata: {path.name}:{n}: not a {SCHEMA} record with provenance")
+            recs.append(rec)
+        recs.sort(key=lambda r: (r["date_utc"], r.get("concurrency", 0)))
+        out[path.stem] = recs
+    return out
+
+
+def models(data):
+    return sorted(data)
+
+
+def sweeps(records):
+    return [r for r in records if r["kind"] == "serve_sweep"]
+
+
+def runs(records):
+    """The serve sweeps grouped by (config_id, milestone), oldest first; each is
+    {"config_id", "milestone", "date_utc" (first point), "config", "points" (by concurrency),
+    "provenance" (of the first point)}. Points of one run measured in several windows are one run."""
+    by = {}
+    for r in sweeps(records):
+        run = by.setdefault((r["config_id"], r["milestone"]), {
+            "config_id": r["config_id"], "milestone": r["milestone"], "date_utc": r["date_utc"],
+            "config": r["config"], "points": {}, "provenance": r["provenance"]})
+        run["date_utc"] = min(run["date_utc"], r["date_utc"])
+        run["points"][r["concurrency"]] = r
+    out = list(by.values())
+    for run in out:
+        run["points"] = [run["points"][c] for c in sorted(run["points"])]
+    return sorted(out, key=lambda x: x["date_utc"])
+
+
+def latest_sweeps(records):
+    """{config_id: the latest run of that configuration}."""
+    latest = {}
+    for run in runs(records):
+        latest[run["config_id"]] = run
+    return latest
+
+
+def ops(records):
+    return [r for r in records if r["kind"] == "op"]
+
+
+def pretuned_index(src=None):
+    """Which pretuned catalogue iteration a catalog sha256 belongs to. The store
+    (pretuned/<target>/<vendor>/<model>/<config>/<date>_<label>/) is built by the
+    acceptance work; until its manifests exist the index is empty and the page says so."""
+    root = source(src) / "pretuned"
+    index = {}
+    for manifest in sorted(root.glob("*/*/*/*/*/manifest.json")) if root.is_dir() else []:
+        try:
+            doc = json.loads(manifest.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        sha = doc.get("sha256")  # of the uncompressed catalog: provenance.catalog_sha256
+        if sha:
+            rel = manifest.parent.relative_to(root.parent).as_posix()
+            index[sha] = {"path": rel, "config": doc.get("config") or manifest.parent.parent.name,
+                          "iteration": doc.get("iteration") or manifest.parent.name}
+    return index
