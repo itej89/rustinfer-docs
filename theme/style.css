@@ -1387,3 +1387,66 @@ polyline.sb-line, line.sb-line { fill: none; }
 .sb-tog-per { display: none; }
 .sb-tog .t-per:checked ~ .sb-tog-all { display: none; }
 .sb-tog .t-per:checked ~ .sb-tog-per { display: block; }
+
+/* ---- Model page tabs (scripts/reference/gen_board.py): CSS only, radios + labels ---- */
+.mt { position: relative; }
+.mt-radio, .mt-anchor { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
+.mt-head { color: var(--ink-2); margin: 0 0 .5rem; }
+.mt-now { display: none; font-weight: 600; color: var(--ink); }
+.mt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: .5rem 0 1rem; }
+.mt-tabs { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; }
+.mt-tabs label { padding: .35rem .9rem; border-radius: 6px; cursor: pointer; color: var(--ink-2); font-size: .9rem; user-select: none; }
+.mt-tabs label:hover { color: var(--ink); }
+.mt-panel { display: none; }
+.mt-title { margin-top: 0; }
+.mt-select { position: relative; font-size: .9rem; }
+.mt-select summary { cursor: pointer; padding: .35rem .8rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); list-style: none; }
+.mt-select summary::-webkit-details-marker { display: none; }
+.mt-select summary::after { content: " \25BE"; color: var(--ink-3); }
+.mt-select > ul { position: absolute; z-index: 5; margin: .25rem 0 0; padding: .4rem .6rem; list-style: none; min-width: 14rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.mt-select ul ul { list-style: none; padding-left: .8rem; margin: .1rem 0 .3rem; }
+.mt-vendor { color: var(--ink-3); font-size: .8rem; text-transform: none; }
+.mt-select a { color: var(--ink); text-decoration: none; display: block; padding: .15rem 0; }
+.mt-select a:hover, .mt-select a:focus-visible { text-decoration: underline; }
+
+/* one rule set per tab: selected radio shows its panel, tab label and title-area name */
+#mt-model:checked ~ .mt-p-model { display: block; }
+#mt-model:checked ~ .mt-bar label[for=mt-model] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-model:focus-visible ~ .mt-bar label[for=mt-model] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-model:checked ~ .mt-head .mt-now-model { display: inline; }
+#mt-operator:checked ~ .mt-p-operator { display: block; }
+#mt-operator:checked ~ .mt-bar label[for=mt-operator] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-operator:focus-visible ~ .mt-bar label[for=mt-operator] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-operator:checked ~ .mt-head .mt-now-operator { display: inline; }
+#mt-kernel:checked ~ .mt-p-kernel { display: block; }
+#mt-kernel:checked ~ .mt-bar label[for=mt-kernel] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-kernel:focus-visible ~ .mt-bar label[for=mt-kernel] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-kernel:checked ~ .mt-head .mt-now-kernel { display: inline; }
+#mt-performance:checked ~ .mt-p-performance { display: block; }
+#mt-performance:checked ~ .mt-bar label[for=mt-performance] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-performance:focus-visible ~ .mt-bar label[for=mt-performance] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-performance:checked ~ .mt-head .mt-now-performance { display: inline; }
+#mt-host:checked ~ .mt-p-host { display: block; }
+#mt-host:checked ~ .mt-bar label[for=mt-host] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-host:focus-visible ~ .mt-bar label[for=mt-host] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-host:checked ~ .mt-head .mt-now-host { display: inline; }
+/* a hash opens its tab (needs :has; without it the default tab opens and the radios still switch) */
+.mt:has(.mt-anchor:target) .mt-panel { display: none !important; }
+.mt:has(.mt-anchor:target) .mt-now { display: none !important; }
+.mt:has(.mt-anchor:target) .mt-tabs label { background: transparent !important; box-shadow: none !important; font-weight: 400 !important; color: var(--ink-2) !important; }
+.mt:has(#model:target) .mt-p-model { display: block !important; }
+.mt:has(#model:target) .mt-now-model { display: inline !important; }
+.mt:has(#model:target) label[for=mt-model] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#operator:target) .mt-p-operator { display: block !important; }
+.mt:has(#operator:target) .mt-now-operator { display: inline !important; }
+.mt:has(#operator:target) label[for=mt-operator] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#kernel:target) .mt-p-kernel { display: block !important; }
+.mt:has(#kernel:target) .mt-now-kernel { display: inline !important; }
+.mt:has(#kernel:target) label[for=mt-kernel] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#performance:target) .mt-p-performance { display: block !important; }
+.mt:has(#performance:target) .mt-now-performance { display: inline !important; }
+.mt:has(#performance:target) label[for=mt-performance] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#host:target) .mt-p-host { display: block !important; }
+.mt:has(#host:target) .mt-now-host { display: inline !important; }
+.mt:has(#host:target) label[for=mt-host] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+@media print { .mt-panel { display: block !important; page-break-inside: avoid; } .mt-bar, .mt-select { display: none !important; } .mt-now { display: none !important; } .mt-radio { display: none; } }

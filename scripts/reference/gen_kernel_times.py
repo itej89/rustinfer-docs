@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Kernel times page: time per kernel per decode step, from the step_profile
+"""The Kernel Scoreboard tab (library of gen_board.py): time per kernel per decode step, from the step_profile
 records of docs/perf/history/<model>.jsonl (`xtask perfboard ingest-profile`, from
 `rustinfer profile report`). Per model and run configuration: kernels as rows,
 decode batch sizes as columns (ms per step), the share of the step and the gap to
@@ -15,7 +15,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 
 import perfdata  # noqa: E402
-from common import header, write  # noqa: E402
 from gen_scoreboard import delta, esc, code  # noqa: E402
 from sb_charts import fmt  # noqa: E402
 
@@ -152,12 +151,13 @@ def untuned_section(runs):
     return "\n".join(out)
 
 
-def section(model, records, pretuned):
+def kernel_body(records, pretuned):
+    """The Kernel Scoreboard tab: per run configuration the per-kernel table, share chart, overlay and provenance."""
     runs = perfdata.profile_runs(records, PHASE)
     untuned = perfdata.profile_runs(records, PHASE, untuned=True)
     if not runs and not untuned:
-        return ""
-    out = [f"## {model} {{#{model}}}", ""]
+        return NOT_MEASURED_KERNEL
+    out = []
     if untuned:
         out += [untuned_section(untuned), ""]
     by_config = {}
@@ -177,24 +177,5 @@ def section(model, records, pretuned):
     return "\n".join(out)
 
 
-INTRO = """Where a decode step's time goes, kernel by kernel, from our own profile reports (`rustinfer profile report`
-on a trace of the serving run, eager launches so each kernel is timed on its own). Each column is the decode batch the
-trace was recorded at; times are milliseconds per step, summed over the launches of one kernel name across all layers.
-*Share* is the kernel's part of the step's wall time, and *roofline* is its achieved fraction of the hardware peak
-(bytes or FLOPs, whichever binds) where the trace recorded the work; kernels without a recorded work show *no floor*.
-Every number is a measurement; the page compares only with our own earlier milestones."""
-
-
-def main():
-    data = perfdata.load()
-    pretuned = perfdata.pretuned_index()
-    body = ["# Kernel times", "", INTRO, ""]
-    sections = [s for s in (section(m, data[m], pretuned) for m in perfdata.models(data)) if s]
-    body += sections or ["No per-kernel profiles have been recorded yet: `xtask perfboard ingest-profile` appends one per decode batch from a `profile report`."]
-    head = header("Kernel times", "Trackers", 4, "Time per kernel per decode step by batch size, share of the step and the gap to the hardware roofline, from our own profiles.",
-                  script="gen_kernel_times.py")
-    write("kernel-times.md", head + "\n".join(body) + "\n")
-
-
-if __name__ == "__main__":
-    main()
+NOT_MEASURED_KERNEL = ("Per-kernel time per decode step: not measured yet. It is fed by `step_profile` records "
+                       "(`xtask perfboard ingest-profile` from a `rustinfer profile report`).")

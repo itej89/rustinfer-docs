@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Scoreboard page: our own measured performance per model and run
+"""The Model Scoreboard tab (library of gen_board.py): our own measured performance per model and run
 configuration, read from docs/perf/history/<model>.jsonl of the rustinfer
 checkout (perfdata.py). Concurrency curves (tokens/s total and per GPU, TTFT
 and TPOT p50 and p99), the improvement over time at fixed concurrencies with
@@ -16,10 +16,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 
 import perfdata  # noqa: E402
-from common import header, write  # noqa: E402
 from sb_charts import chart, fmt, legend  # noqa: E402
 
-SCRIPT = "gen_scoreboard.py"
 METRICS = [  # (key in a point, title, unit, higher is better)
     ("tokens_per_s_total", "Output tokens/s, all GPUs", " tok/s", True),
     ("tokens_per_s_per_gpu", "Output tokens/s per GPU", " tok/s", True),
@@ -209,27 +207,9 @@ def provenance_table(run_list, pretuned):
     return "\n".join(rows)
 
 
-def op_section(records):
-    ops = perfdata.ops(records)
-    if not ops:
-        return "No per-op records yet: `xtask perfboard ingest-op` appends them from a `perfboard run` that records its LLVM identity and driver."
-    by = {}
-    for r in ops:
-        by.setdefault(r["op"]["id"], []).append(r)
-    rows = ["| Op | Runs | Latest median (us) | vs previous | vs baseline | TFLOP/s | GB/s |", "|---|---:|---:|---|---|---:|---:|"]
-    for oid in sorted(by):
-        seq = sorted(by[oid], key=lambda r: r["date_utc"])
-        last, first = seq[-1]["op"], seq[0]["op"]
-        prev = seq[-2]["op"] if len(seq) > 1 else None
-        rows.append(f"| `{esc(oid)}` | {len(seq)} | {fmt(last['median_us'])} | "
-                    f"{delta(last['median_us'], prev and prev['median_us'], False)} | "
-                    f"{delta(last['median_us'], len(seq) > 1 and first['median_us'] or None, False)} | "
-                    f"{fmt(last['tflops']) if 'tflops' in last else '-'} | {fmt(last['gbps']) if 'gbps' in last else '-'} |")
-    return f"<details><summary>{len(by)} ops</summary>\n\n" + "\n".join(rows) + "\n\n</details>"
-
-
-def model_section(model, records, pretuned):
-    out = [f"## {model} {{#{model}}}", ""]
+def model_body(records, pretuned):
+    """The Model Scoreboard tab: per run configuration the table, milestones, curves, deltas and provenance."""
+    out = []
     by_config = {}
     for r in perfdata.runs(records):
         by_config.setdefault(r["config_id"], []).append(r)
@@ -243,35 +223,4 @@ def model_section(model, records, pretuned):
                 "#### Improvement over time", "", over_time(run_list), "",
                 delta_table(run_list), "",
                 "#### Provenance", "", provenance_table(run_list, pretuned), ""]
-    out += ["### Per-op rows", "", op_section(records), ""]
-    return "\n".join(out)
-
-
-INTRO = """Our own measured performance, run after run, so progress and regressions are visible: concurrency against
-throughput, time to first token (TTFT) and time per output token (TPOT) for each model and run configuration, and how
-each moved as the work landed. **Every number on this page is a measurement** from a saved run with its provenance
-(below each table); estimates and model-derived figures are never recorded here. The page compares each run with our
-own earlier runs only.
-
-The data is `docs/perf/history/<model>.jsonl` in the repository (schema `rustinfer-perf-history-v1`), appended by
-`xtask perfboard ingest-sweep` at the end of each serve sweep and checked by `xtask perfboard check`. A *milestone* is
-the label a run was recorded under (the baseline, or the change that landed). Latencies are percentiles over the
-requests of one point; the point's requests are few (2 x C), so p99 is close to the maximum."""
-
-
-def main():
-    data = perfdata.load()
-    pretuned = perfdata.pretuned_index()
-    body = ["# Scoreboard", "", INTRO, ""]
-    if not data:
-        body.append("No measurements have been recorded yet.")
-    body += [f"- [{m}](#{m})" for m in perfdata.models(data)] + [""]
-    body += [model_section(m, data[m], pretuned) for m in perfdata.models(data)]
-    head = header("Scoreboard", "Trackers", 3,
-                  "Our own measured throughput, TTFT and TPOT per model and run configuration, and how they moved milestone by milestone.",
-                  script=SCRIPT)
-    write("scoreboard.md", head + "\n".join(body) + "\n")
-
-
-if __name__ == "__main__":
-    main()
+    return "\n".join(out) if out else "Throughput, TTFT and TPOT: not measured yet."

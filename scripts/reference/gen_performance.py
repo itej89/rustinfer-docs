@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Performance landing page: a headline card, a status tile and the
+"""The headline cards and the Performance tab (library of gen_board.py): a headline card, a status tile and the
 improvement-over-time charts per model, every figure linked to its detail
 page. Reads only the recorded measurements (perfdata.py); a field with no
 record says "not measured yet", never a number. Design: content/perf-board-design.md."""
@@ -12,7 +12,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 
 import perfdata  # noqa: E402
-from common import header, write  # noqa: E402
 from gen_scoreboard import delta, esc, code, get  # noqa: E402
 from sb_charts import chart, fmt, legend  # noqa: E402
 
@@ -90,19 +89,23 @@ def tile(model, records, status, pretuned, latest):
     return f'<table class="pf-tile"><tbody>{body}</tbody></table>'
 
 
-def card(model, records, status, pretuned):
+def headline_block(records, detail):
+    """(html, latest run): the stated-workload line and the headline strip of the best measured point, or the empty state."""
     latest, previous = best_runs(records)
-    out = [f'<section class="pf-card" id="{esc(model)}"><h3>{esc(model)}</h3>']
-    if latest:
-        point = headline_point(latest)
-        detail = f"scoreboard.html#{esc(model)}"
-        out.append(f'<p class="pf-sub">Best measured output throughput, at concurrency {point["concurrency"]}. Workload: {esc(workload(point))}. '
-                   f'Milestone: {esc(latest["milestone"])}.{queued(latest, point)}</p>')
-        out.append(f'<div class="pf-strip">{headline_cells(point, previous, detail)}</div>')
-    else:
-        out.append(f'<p class="pf-sub">Throughput, TTFT and TPOT: {NOT_MEASURED}.</p>')
-    out.append(tile(model, records, status, pretuned, latest))
-    return "".join(out) + "</section>"
+    if not latest:
+        return f'<p class="pf-sub">Throughput, TTFT and TPOT: {NOT_MEASURED}.</p>', None
+    point = headline_point(latest)
+    sub = (f'<p class="pf-sub">Best measured output throughput, at concurrency {point["concurrency"]}. Workload: {esc(workload(point))}. '
+           f'Milestone: {esc(latest["milestone"])}.{queued(latest, point)}</p>')
+    return sub + f'<div class="pf-strip">{headline_cells(point, previous, detail)}</div>', latest
+
+
+def card(model, records, status, pretuned, detail):
+    """The index card of a model: headline block and status tile, linked to the model page."""
+    block, latest = headline_block(records, detail)
+    link = f'<p class="pf-sub"><a href="{esc(detail)}">All views of {esc(model)}</a></p>'
+    return (f'<section class="pf-card" id="{esc(model)}"><h3>{esc(model)}</h3>{block}'
+            f'{tile(model, records, status, pretuned, latest)}{link}</section>')
 
 
 def trend_charts(data):
@@ -129,31 +132,3 @@ def trend_charts(data):
         names = [(s["name"], s["cls"], False, False) for s in series[key]]
         figs.append(f'<figure class="sb-fig">{chart(f"{label} ({unit}) by milestone", unit, xs, xl, series[key], yunit=" " + unit)}{legend(names)}</figure>')
     return '<div class="sb-grid-charts">' + "".join(figs) + "</div>"
-
-
-DETAIL_PAGES = [("scoreboard", "Scoreboard: concurrency curves, TTFT, TPOT, provenance"),
-                ("kernel-times", "Kernel times: time per kernel per decode step"),
-                ("per-op", "Per-op: catalog entries timed alone"),
-                ("host-performance", "Host performance: weight streaming, KV manager, scheduler, router")]
-
-INTRO = """Our own measured performance, one card per model: the best measured output throughput at a stated
-concurrency and workload, the latency of the first and of each later token, the throughput per GPU, how each moved since
-the previous milestone, and what is known about accuracy and tuning. Every figure is a recorded measurement with its
-provenance on the page it links to; a field without a record says *not measured yet*. Only our own runs are compared."""
-
-
-def main():
-    data, status, pretuned = perfdata.load(), perfdata.status(), perfdata.pretuned_index()
-    models = sorted(set(data) | set(status))
-    body = ["# Performance", "", INTRO, "", "## Models", ""]
-    body += [card(m, data.get(m, []), status, pretuned) for m in models] or [f"No model has been measured yet."]
-    body += ["", "## Improvement over time", "", trend_charts(data), "", "## Details", ""]
-    existing = {p.stem for p in (HERE.parent.parent / "content").glob("*.md")}
-    body += [f"- [{title}]({slug}.html)" for slug, title in DETAIL_PAGES if slug in existing or slug in ("scoreboard", "kernel-times")]
-    head = header("Performance", "Trackers", 2, "Headline throughput, latency, accuracy status and the trend over milestones per model, linked to the evidence.",
-                  script="gen_performance.py")
-    write("performance.md", head + "\n".join(body) + "\n")
-
-
-if __name__ == "__main__":
-    main()

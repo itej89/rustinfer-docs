@@ -98,13 +98,19 @@ def first_heading(text):
     return m.group(1).strip() if m else None
 
 
+def content_files():
+    """The top-level pages and the nested model pages under content/scoreboard/."""
+    return sorted(CONTENT.glob("*.md")) + sorted(CONTENT.glob("scoreboard/**/*.md"))
+
+
 def collect():
     pages = []
-    for p in sorted(CONTENT.glob("*.md")):
+    for p in content_files():
         meta, text = parse(p)
+        slug = p.relative_to(CONTENT).with_suffix("").as_posix()
         pages.append(dict(
-            slug=p.stem,
-            url=("index.html" if p.stem == "index" else f"{p.stem}.html"),
+            slug=slug,
+            url=("index.html" if slug == "index" else f"{slug}.html"),
             title=meta.get("title") or first_heading(text) or p.stem,
             section=meta.get("section", "Overview"),
             order=int(meta.get("order", 100)),
@@ -158,7 +164,7 @@ def nav_html(pages, current):
 
     out = []
     for section in SECTIONS:
-        items = [p for p in pages if p["section"] == section]
+        items = [p for p in pages if p["section"] == section and not p["meta"].get("redirect")]
         if not items:
             continue
         out.append(f'<details class="nav-group" open>'
@@ -209,6 +215,14 @@ def render(pages, page, template):
             .replace("{{up}}", up))
 
 
+def redirect_page(target):
+    """A page that only forwards to `target` (a meta refresh and a visible link), so an old URL keeps working."""
+    t = html.escape(target)
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+            f'<meta http-equiv="refresh" content="0; url={t}"><link rel="canonical" href="{t}"></head>'
+            f'<body><p>This page moved to <a href="{t}">{t}</a>.</p></body></html>\n')
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -226,6 +240,9 @@ def build():
     for page in pages:
         dest = OUT / page["url"]
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if page["meta"].get("redirect"):
+            dest.write_text(redirect_page(page["meta"]["redirect"]), encoding="utf-8")
+            continue
         dest.write_text(render(pages, page, template), encoding="utf-8")
     shutil.copy(THEME / "style.css", OUT / "style.css")
     if (CONTENT / "images").is_dir():
