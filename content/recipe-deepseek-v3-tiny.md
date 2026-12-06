@@ -9,7 +9,7 @@ summary: The synthetic DeepSeek-V3-form FP8 checkpoints (with and without ue8m0 
 
 # DeepSeek-V3 tiny (synthetic FP8 test checkpoints)
 
-Generated from the verify confs of the rustinfer repository (`deepseek-v3-tiny-fp8.conf`, `deepseek-v3-tiny-fp8-ue8m0.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/deepseek-v3-tiny.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`deepseek-v3-tiny-fp8.conf`, `deepseek-v3-tiny-fp8-ue8m0.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/deepseek-v3-tiny.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

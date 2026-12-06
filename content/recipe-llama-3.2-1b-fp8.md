@@ -9,7 +9,7 @@ summary: Build, tune, serve and verify the FP8 Llama-3.2-1B-Instruct from the or
 
 # Llama-3.2-1B-Instruct-FP8
 
-Generated from the verify confs of the rustinfer repository (`llama-3.2-1b-fp8.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/llama-3.2-1b-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`llama-3.2-1b-fp8.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/llama-3.2-1b-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

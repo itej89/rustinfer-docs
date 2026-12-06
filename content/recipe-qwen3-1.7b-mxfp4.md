@@ -9,7 +9,7 @@ summary: Qwen3-1.7B in its Quark MXFP4 checkpoint with three activation recipes,
 
 # Qwen3-1.7B MXFP4 (W4A16, W4A8, W4A4)
 
-Generated from the verify confs of the rustinfer repository (`qwen3-1.7b-mxfp4-w4a16.conf`, `qwen3-1.7b-mxfp4-w4a8.conf`, `qwen3-1.7b-mxfp4-w4a4.conf`, `qwen3-1.7b-mxfp4-bf16base.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen3-1.7b-mxfp4.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen3-1.7b-mxfp4-w4a16.conf`, `qwen3-1.7b-mxfp4-w4a8.conf`, `qwen3-1.7b-mxfp4-w4a4.conf`, `qwen3-1.7b-mxfp4-bf16base.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen3-1.7b-mxfp4.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

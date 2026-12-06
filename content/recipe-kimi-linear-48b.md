@@ -9,7 +9,7 @@ summary: Kimi-Linear-48B-A3B: hybrid linear attention, not supported by the fron
 
 # Kimi-Linear-48B-A3B-Instruct (hybrid linear attention)
 
-Generated from the verify confs of the rustinfer repository (`kimi-linear-48b-a3b.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/kimi-linear-48b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`kimi-linear-48b-a3b.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/kimi-linear-48b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

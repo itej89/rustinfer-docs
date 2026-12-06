@@ -9,7 +9,7 @@ summary: Build, tune, serve and verify Qwen3-VL-2B-Instruct, text and images, on
 
 # Qwen3-VL-2B-Instruct (image + text)
 
-Generated from the verify confs of the rustinfer repository (`qwen3-vl-2b.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen3-vl-2b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen3-vl-2b.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen3-vl-2b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

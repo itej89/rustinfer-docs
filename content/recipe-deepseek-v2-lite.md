@@ -9,7 +9,7 @@ summary: Build, tune, serve and verify DeepSeek-V2-Lite on one gfx950 GPU, the s
 
 # DeepSeek-V2-Lite (15.7B, MLA + MoE)
 
-Generated from the verify confs of the rustinfer repository (`deepseek-v2-lite.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/deepseek-v2-lite.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`deepseek-v2-lite.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/deepseek-v2-lite.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

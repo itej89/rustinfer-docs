@@ -9,7 +9,7 @@ summary: gpt-oss-20b from its published MXFP4 checkpoint with three activation r
 
 # gpt-oss-20b (MXFP4 mixture of experts)
 
-Generated from the verify confs of the rustinfer repository (`gpt-oss-20b-w4a16.conf`, `gpt-oss-20b-w4a8.conf`, `gpt-oss-20b-w4a4.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/gpt-oss-20b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`gpt-oss-20b-w4a16.conf`, `gpt-oss-20b-w4a8.conf`, `gpt-oss-20b-w4a4.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/gpt-oss-20b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

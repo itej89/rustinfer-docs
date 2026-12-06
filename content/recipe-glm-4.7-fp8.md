@@ -9,7 +9,7 @@ summary: The GLM-4.7-FP8 four-layer cut row: a bring-up catalog, not acceptance.
 
 # GLM-4.7-FP8 (first 4 layers)
 
-Generated from the verify confs of the rustinfer repository (`glm-4.7-fp8-l4.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/glm-4.7-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`glm-4.7-fp8-l4.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/glm-4.7-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

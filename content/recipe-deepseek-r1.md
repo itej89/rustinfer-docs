@@ -9,7 +9,7 @@ summary: Build, tune, serve and verify the full 61-layer DeepSeek-R1 on eight gf
 
 # DeepSeek-R1 (671B, FP8)
 
-Generated from the verify confs of the rustinfer repository (`deepseek-r1-l3.conf`, `deepseek-r1-l4.conf`, `deepseek-r1-l8-ep8.conf`, `deepseek-r1-l16-ep8.conf`, `deepseek-r1-l32-ep8.conf`, `deepseek-r1-ep8.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/deepseek-r1.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`deepseek-r1-l3.conf`, `deepseek-r1-l4.conf`, `deepseek-r1-l8-ep8.conf`, `deepseek-r1-l16-ep8.conf`, `deepseek-r1-l32-ep8.conf`, `deepseek-r1-ep8.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/deepseek-r1.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 
@@ -62,7 +62,39 @@ KV pool holds a 5-shot prompt plus 4096 generated tokens; pass it with `--profil
 
 ## 3. The recipe
 
-Pre-tuned: no pre-tuned catalog yet: run the tune above.
+Pre-tuned catalogs (from `pretuned/INDEX.md`):
+
+- config `ep8-static-fp8-b8`: current iteration `r1-accept-b9-tp_barrier-v2` of 2026-12-06, **validated**, fresh; the catalog is in the rustinfer repository at `pretuned/gfx950/deepseek-ai/DeepSeek-R1/ep8-static-fp8-b8/2026-12-06_r1-accept-b9-tp_barrier-v2`; `build --pretuned` is not available yet: decompress `catalog.json.xz` there (`xz -dc catalog.json.xz > catalog-gfx950.json`) and pass the file with `--catalog`.
+- config `ep8-static-fp8-keysets`: no accepted iteration yet (**validated**, latest 2026-12-04): run the tune above.
+- config `l3-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-05): run the tune above.
+- config `l3-mla-kv-fp8-tensor`: no accepted iteration yet (**bring-up**, latest 2026-12-05): run the tune above.
+- config `l3-mla-kv-mxfp4`: no accepted iteration yet (**bring-up**, latest 2026-12-05): run the tune above.
+- config `l3-verify-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-03): run the tune above.
+- config `l4-ep2-compact-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l4-ep2-static-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-03): run the tune above.
+- config `l4-ep4-compact-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l4-ep4-static-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-04): run the tune above.
+- config `l4-ep8-compact-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l4-ep8-static-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l4-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l4-tp2-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-04): run the tune above.
+- config `l4-tp4-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-04): run the tune above.
+- config `l4-tp8-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-05): run the tune above.
+- config `l4-verify-fp8`: no accepted iteration yet (**bring-up**, latest 2026-12-03): run the tune above.
+- config `l5-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l6-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l7-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `l8-mla-kv-bf16`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `legacy-unclassified`: no accepted iteration yet (**bring-up**, latest 2026-12-06): run the tune above.
+- config `micro-lose-exhaustive-gemm-moe`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-micro-905-907-combined`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-micro-905-9907e42c`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-micro-base-main`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-mla-baseline-nonblock`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-mla-block-reduction`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-moe-baseline-nonpipelined`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-moe-pipelined-v7-halving`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
+- config `micro-quant-exhaustive`: no accepted iteration yet (**validated**, latest 2026-12-06): run the tune above.
 
 Checkpoint: `deepseek-ai/DeepSeek-R1` (the conf does not pin a revision). The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

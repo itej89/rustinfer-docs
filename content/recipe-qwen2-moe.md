@@ -9,7 +9,7 @@ summary: Two text mixture-of-experts checkpoints whose model types the frontend 
 
 # Qwen1.5-MoE-A2.7B and OLMoE-1B-7B (refused)
 
-Generated from the verify confs of the rustinfer repository (`qwen1.5-moe-a2.7b.conf`, `olmoe-1b-7b.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen2-moe.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen1.5-moe-a2.7b.conf`, `olmoe-1b-7b.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen2-moe.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

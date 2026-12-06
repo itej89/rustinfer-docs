@@ -9,7 +9,7 @@ summary: Qwen2.5-0.5B-Instruct and the Quark per-tensor-per-channel FP8 Qwen2.5-
 
 # Qwen2.5 (0.5B bf16, 1.5B Quark FP8 per-channel)
 
-Generated from the verify confs of the rustinfer repository (`qwen2.5-0.5b.conf`, `qwen2.5-1.5b-ptpc-quark.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen2.5.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen2.5-0.5b.conf`, `qwen2.5-1.5b-ptpc-quark.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen2.5.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

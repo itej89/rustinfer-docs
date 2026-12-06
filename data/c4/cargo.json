@@ -1,5 +1,5 @@
 {
- "commit": "6bc97f210",
+ "commit": "60057192a",
  "crates": {
   "rustinfer-artifact": {
    "deps": [
@@ -1166,6 +1166,7 @@
     "image_report",
     "moe_ratio",
     "par_tests",
+    "pretuned",
     "py",
     "pyjson",
     "repo",

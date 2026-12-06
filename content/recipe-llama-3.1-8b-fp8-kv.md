@@ -9,7 +9,7 @@ summary: The Llama-3.1-8B FP8 checkpoint with an fp8 KV cache.
 
 # Llama-3.1-8B-Instruct-FP8-KV
 
-Generated from the verify confs of the rustinfer repository (`llama-3.1-8b-fp8-kv.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/llama-3.1-8b-fp8-kv.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`llama-3.1-8b-fp8-kv.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/llama-3.1-8b-fp8-kv.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

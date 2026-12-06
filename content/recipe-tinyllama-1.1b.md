@@ -9,7 +9,7 @@ summary: TinyLlama-1.1B as the small acceptance model: bf16, fp8 and MXFP4 KV st
 
 # TinyLlama-1.1B-Chat (the acceptance model: bf16, KV storage, MXFP4)
 
-Generated from the verify confs of the rustinfer repository (`tinyllama-1.1b.conf`, `tinyllama-1.1b-kv-fp8-tensor.conf`, `tinyllama-1.1b-kv-fp8-group.conf`, `tinyllama-1.1b-kv-fp8-tensor-lowprec.conf`, `tinyllama-1.1b-kv-mxfp4.conf`, `tinyllama-1.1b-kv-mxfp4-lowprec.conf`, `tinyllama-1.1b-mxfp4-bf16base.conf`, `tinyllama-1.1b-mxfp4-w4a16.conf`, `tinyllama-1.1b-mxfp4-w4a8.conf`, `tinyllama-1.1b-mxfp4-w4a4.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/tinyllama-1.1b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`tinyllama-1.1b.conf`, `tinyllama-1.1b-kv-fp8-tensor.conf`, `tinyllama-1.1b-kv-fp8-group.conf`, `tinyllama-1.1b-kv-fp8-tensor-lowprec.conf`, `tinyllama-1.1b-kv-mxfp4.conf`, `tinyllama-1.1b-kv-mxfp4-lowprec.conf`, `tinyllama-1.1b-mxfp4-bf16base.conf`, `tinyllama-1.1b-mxfp4-w4a16.conf`, `tinyllama-1.1b-mxfp4-w4a8.conf`, `tinyllama-1.1b-mxfp4-w4a4.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/tinyllama-1.1b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

@@ -278,8 +278,9 @@ def pretuned_line(confs, entries):
                    + (f"use it with `rustinfer build --model {CKPT} --target gfx950 "
                       f"--pretuned {e['config']} ...`" if pretuned_flag_exists() else
                       f"the catalog is in the rustinfer repository at `{e['current']}`; "
-                      "`build --pretuned` is not available yet, so pass the catalog file "
-                      "with `--catalog`"))
+                      "`build --pretuned` is not available yet: decompress `catalog.json.xz` there "
+                      "(`xz -dc catalog.json.xz > catalog-gfx950.json`) and pass the file with "
+                      "`--catalog`"))
         else:
             cur = (f"no accepted iteration yet (**{e['status']}**, latest {e.get('date', '')}): "
                    "run the tune above")

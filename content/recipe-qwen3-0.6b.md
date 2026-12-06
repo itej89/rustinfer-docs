@@ -9,7 +9,7 @@ summary: Build, tune, serve and verify Qwen3-0.6B in bf16 and in its two FP8 che
 
 # Qwen3-0.6B (bf16, FP8, FP8 dynamic)
 
-Generated from the verify confs of the rustinfer repository (`qwen3-0.6b.conf`, `qwen3-0.6b-fp8.conf`, `qwen3-0.6b-fp8-dynamic.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen3-0.6b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen3-0.6b.conf`, `qwen3-0.6b-fp8.conf`, `qwen3-0.6b-fp8-dynamic.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen3-0.6b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

@@ -9,7 +9,7 @@ summary: GLM-5.1-FP8: the four-layer cut on one GPU and the full 78-layer smoke 
 
 # GLM-5.1-FP8 (744B, MLA + DSA + MoE)
 
-Generated from the verify confs of the rustinfer repository (`glm-5.1-fp8-l4.conf`, `glm-5.1-fp8-ep8.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/glm-5.1-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`glm-5.1-fp8-l4.conf`, `glm-5.1-fp8-ep8.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/glm-5.1-fp8.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 

@@ -9,7 +9,7 @@ summary: Qwen3-30B-A3B, a mixture-of-experts model, in bf16 and in its FP8 check
 
 # Qwen3-30B-A3B (MoE, bf16 and FP8)
 
-Generated from the verify confs of the rustinfer repository (`qwen3-30b-a3b.conf`, `qwen3-30b-a3b-fp8.conf`) at commit `6bc97f210`, with the hand-written overlay `content/recipes/qwen3-30b-a3b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
+Generated from the verify confs of the rustinfer repository (`qwen3-30b-a3b.conf`, `qwen3-30b-a3b-fp8.conf`) at commit `60057192a`, with the hand-written overlay `content/recipes/qwen3-30b-a3b.md`. Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.
 
 ## 1. What it is and its status
 
