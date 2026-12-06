@@ -110,6 +110,31 @@ class Board(unittest.TestCase):
         self.assertIn("Not a performance profile", page)
         self.assertNotIn("Iteration overlay", page)
 
+    def test_the_concurrency_axis_is_logarithmic_and_the_zone_marks_points_above_the_max_batch(self):
+        import re
+        from sb_charts import chart
+        series = [{"name": "s", "pts": [(1, 1.0), (4, 2.0), (16, 3.0)], "cls": "sb-s1", "xtext": {1: "a", 4: "b", 16: "c"}}]
+        svg = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True)
+        cx = [float(v) for v in re.findall(r'<circle class="sb-dot sb-s1" cx="([0-9.]+)"', svg)]
+        self.assertAlmostEqual(cx[1], (cx[0] + cx[2]) / 2, places=1)  # log2 positions 0, 2, 4: 4 is the midpoint
+        self.assertNotIn("sb-zone", svg)
+        zoned = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True, zone=(8, "above max batch 8"))
+        zx = float(re.search(r'<rect class="sb-zone" x="([0-9.]+)"', zoned).group(1))
+        self.assertTrue(cx[1] < zx < cx[2])  # the limit 8 lies between 4 and 16 on the log axis
+        self.assertIn("above max batch 8", zoned)
+
+    def test_a_sweep_to_1024_renders_the_zone_labels_per_point_flags_and_the_per_gpu_toggle(self):
+        concs = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
+        page = generate(store([sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in concs]), ("scoreboard",))["scoreboard"]
+        self.assertIn(">1024</text>", page)
+        self.assertIn("above max batch 8: queue wait in TTFT", page)
+        self.assertIn("max batch 8, EP8, DP attention on, static, graphs", page)
+        self.assertIn("(queued)", page)
+        self.assertIn('class="t-per"', page)
+        low = generate(store([sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in (1, 2, 4)]), ("scoreboard",))["scoreboard"]
+        self.assertNotIn('class="sb-zone"', low)
+        self.assertNotIn("(queued)", low)
+
     def test_delta_words(self):
         from gen_scoreboard import delta
         self.assertIn("+10.0% better", delta(110.0, 100.0, True))
