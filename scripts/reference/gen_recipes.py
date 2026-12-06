@@ -394,7 +394,7 @@ def index(pages):
         by_family.setdefault(ov["family"], []).append((ov, confs))
     for fam in sorted(by_family, key=lambda f: min(int(o["order"]) for o, _ in by_family[f])):
         out += [f"## {fam}", "", "| model | status | precision | parallelism | rows |", "|---|---|---|---|---:|"]
-        for ov, confs in sorted(by_family[fam], key=lambda x: (x[0]["precision"], int(x[0]["order"]))):
+        for ov, confs in sorted(by_family[fam], key=lambda x: int(x[0]["order"])):
             out.append(f"| [{ov['title']}](recipe-{ov['slug']}.html) | {STATUS_WORDS[ov['status']]} "
                        f"| {ov['precision']} | {ov['parallelism']} | {len(confs)} |")
         out.append("")

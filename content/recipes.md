@@ -16,22 +16,22 @@ Status: **Supported** (a verified row on gfx950), **Partly supported** (some row
 
 | model | status | precision | parallelism | rows |
 |---|---|---|---|---:|
-| [DeepSeek-V3 tiny (synthetic FP8 test checkpoints)](recipe-deepseek-v3-tiny.html) | Recipe not verified | FP8 128x128 block | single GPU | 2 |
 | [DeepSeek-R1 (671B, FP8)](recipe-deepseek-r1.html) | Supported | FP8 128x128 block weights, bf16 latent KV | TP1 + EP8 + DP attention | 6 |
 | [DeepSeek-V2-Lite (15.7B, MLA + MoE)](recipe-deepseek-v2-lite.html) | Supported | bf16 (fp8 latent KV verified) | single GPU | 1 |
+| [DeepSeek-V3 tiny (synthetic FP8 test checkpoints)](recipe-deepseek-v3-tiny.html) | Recipe not verified | FP8 128x128 block | single GPU | 2 |
 
 ## Qwen
 
 | model | status | precision | parallelism | rows |
 |---|---|---|---|---:|
+| [Qwen3-0.6B (bf16, FP8, FP8 dynamic)](recipe-qwen3-0.6b.html) | Supported | bf16; FP8 block; FP8 per-channel dynamic | single GPU (TP2 verified for bf16) | 3 |
+| [Qwen3-30B-A3B (MoE, bf16 and FP8)](recipe-qwen3-30b-a3b.html) | Partly supported | bf16; FP8 block | single GPU | 2 |
 | [Qwen3-8B-FP8](recipe-qwen3-8b-fp8.html) | Recipe not verified | FP8 block weights | single GPU | 1 |
 | [Qwen3-1.7B MXFP4 (W4A16, W4A8, W4A4)](recipe-qwen3-1.7b-mxfp4.html) | Recipe not verified | MXFP4 weights; bf16, MXFP8 or MXFP4 activations | single GPU | 4 |
 | [Qwen3-Next-80B-A3B-Instruct (hybrid linear attention + MoE)](recipe-qwen3-next-80b-a3b.html) | Recipe not verified | bf16 | not yet | 1 |
 | [Qwen3-VL-2B-Instruct (image + text)](recipe-qwen3-vl-2b.html) | Supported | bf16 | single GPU | 1 |
-| [Qwen1.5-MoE-A2.7B and OLMoE-1B-7B (refused)](recipe-qwen2-moe.html) | Recipe not verified | bf16 | single GPU | 2 |
-| [Qwen3-30B-A3B (MoE, bf16 and FP8)](recipe-qwen3-30b-a3b.html) | Partly supported | bf16; FP8 block | single GPU | 2 |
-| [Qwen3-0.6B (bf16, FP8, FP8 dynamic)](recipe-qwen3-0.6b.html) | Supported | bf16; FP8 block; FP8 per-channel dynamic | single GPU (TP2 verified for bf16) | 3 |
 | [Qwen2.5 (0.5B bf16, 1.5B Quark FP8 per-channel)](recipe-qwen2.5.html) | Recipe not verified | bf16; FP8 per-channel (Quark) | single GPU | 2 |
+| [Qwen1.5-MoE-A2.7B and OLMoE-1B-7B (refused)](recipe-qwen2-moe.html) | Recipe not verified | bf16 | single GPU | 2 |
 
 ## Llama
 
