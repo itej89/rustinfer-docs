@@ -9,9 +9,8 @@ summary: Purpose, audience, data flow, record kinds, page map, empty states and 
 ## Purpose and audience
 
 The board answers, for each model, *how fast is it, has it improved, and what do we know about it*. The first
-audience is a reader who wants the answer in one screen (the **Performance** page: headline per model, trend per
-metric, a status tile); the second is an engineer who wants the evidence one click down (the **Scoreboard**,
-**Kernel times**, **Per-op** and **Host performance** pages). It records our own measurements only: no other
+audience is a reader who wants the answer in one screen (the **Scoreboard** index: a headline card per model, and the model's **Performance** tab: trend per metric, status tiles); the second is an engineer who wants the evidence one tab away on the same model page (the Model, Operator, Kernel and
+Host tabs). It records our own measurements only: no other
 system is measured, named or compared, and no figure is estimated.
 
 ## Data flow
@@ -21,7 +20,7 @@ window outputs on the build machine          (bench-C<N>.json, RUN.txt, profile 
         |   xtask perfboard ingest-sweep | ingest-profile | ingest-op | ingest-accuracy   (Rust, refuses by name)
         v
 docs/perf/history/<model>.jsonl              (one canonical line per measured point, with provenance)
-docs/perf/status/<model>.json                (the owner's acceptance: date, evidence link)
+docs/perf/status/<model>.json                (hf_id, vendor, the owner's acceptance: date, evidence link)
         |   xtask perfboard check (gate S0)
         v
 perfdata.py                                  (the one loader: strict, refuses anything that is not a measurement)
@@ -37,11 +36,11 @@ build machine, and a number appears on a page only if a record holds it.
 
 | kind | one record is | read by |
 |---|---|---|
-| `serve_sweep` | one concurrency point of a serve sweep: tokens/s (total, per GPU), TTFT and TPOT p50/p90/p99, workload, failures, wall time | Performance, Scoreboard |
-| `step_profile` | one phase at one decode batch: per-kernel ms per step, share of the step, roofline percent where recorded | Kernel times |
-| `op` | one catalog entry timed alone: median, min, max microseconds, TFLOP/s, GB/s | Per-op |
-| `accuracy` | one lm-eval score with its standard error, samples and shots | Performance status tile |
-| host kinds (`host_load`, `host_step`, `host_kv`, `host_router`) | defined as their runtime counters exist | Host performance |
+| `serve_sweep` | one concurrency point of a serve sweep: tokens/s (total, per GPU), TTFT and TPOT p50/p90/p99, workload, failures, wall time | Scoreboard index, Model and Performance tabs |
+| `step_profile` | one phase at one decode batch: per-kernel ms per step, share of the step, roofline percent where recorded | Kernel Scoreboard tab |
+| `op` | one catalog entry timed alone: median, min, max microseconds, TFLOP/s, GB/s | Operator Scoreboard tab |
+| `accuracy` | one lm-eval score with its standard error, samples and shots | Performance tab, status tile |
+| host kinds (`host_load`, `host_step`, `host_kv`, `host_router`) | defined as their runtime counters exist | Host tab |
 
 Every record carries the run configuration (target, parallelism, dispatch, profile, quantization, launches) and
 provenance (git sha, binary, catalogue, artifact, LLVM identity, box class, driver and ROCm). A record without
@@ -49,13 +48,37 @@ provenance is refused. The decision is ADR-025 of the repository; the field list
 
 ## Page map
 
-- **Performance** (landing): one card per model with the best measured output throughput at a stated concurrency and
-  workload, TTFT p50, TPOT p50, throughput per GPU, the change since the previous milestone as an arrow and a plain
-  percentage; a status tile (serves and measured, accuracy, tuned, pretuned catalogue stored, last measured date and
-  git sha); one trend chart per headline metric over milestones. Every headline links to its detail page.
-- **Scoreboard**: per model and configuration, the concurrency curves, the fixed-concurrency time series, the delta
-  tables against the previous milestone and the baseline, and the provenance table with the catalogue iteration.
-- **Kernel times**, **Per-op**, **Host performance**: one click down, same axes and units.
+- **Scoreboard** (`scoreboard.html`, the index): the executive headline cards of every model (best measured output
+  throughput at a stated concurrency and workload, TTFT p50, TPOT p50, throughput per GPU, the change since the previous
+  milestone as an arrow and a plain percentage) and one status line each; every card links to its model page.
+- **Model page** (`scoreboard/<vendor>/<model>.html`, vendor and model from the Hugging Face id in the model's status
+  file, lower-cased; sidebar: Scoreboard, then vendor, then model): everything about one model on one page, with a
+  switch between tabs.
+  - **Model Scoreboard**: concurrency against throughput (all GPUs or per GPU), TTFT and TPOT (p50 and p99), a log
+    concurrency axis with a shaded zone above the profile's max batch, the iteration overlay and the fixed-concurrency
+    time series, the delta tables and the provenance.
+  - **Operator Scoreboard**: the `op` records (catalog entries timed alone). With none recorded the panel says *not
+    measured yet* and names what feeds it (`rustinfer bench ops`, `xtask perfboard ingest-op`) and what it will show; with
+    records it shows the per-op table with deltas against the previous milestone and the baseline.
+  - **Kernel Scoreboard**: time per kernel per decode step by batch, share of the step, roofline where recorded, the
+    overlay by generator family.
+  - **Performance**: the model's executive view: headline strip, one trend chart per metric over milestones, status
+    tiles (serves and measured, accuracy, tuned, pretuned catalogue stored).
+  - **Host** (Sluice, KV manager, scheduler, router) joins when `host_*` records exist: the tab list is data driven.
+- **Model selector** on every model page, beside the tabs: a menu of links, vendor then model, every model that has
+  history, the current one marked; with a script it keeps the current tab when you switch.
+- **Old pages**: `kernel-times.html` and `performance.html` are redirects (meta refresh and a visible link) to the new
+  locations, so published links keep working.
+
+## The tab switch
+
+No JavaScript is needed. The tabs are radio inputs and their labels (a segmented control); arrow keys move between
+radios natively, so the control is keyboard operable; roles are `tablist`, `tab` and `tabpanel` with `aria-controls`
+and `aria-labelledby`. A link with a hash (`#model`, `#operator`, `#kernel`, `#performance`) opens that tab through a
+`:target` anchor and `:has()`. Where `:has()` is not supported the default tab (Model Scoreboard) opens and the radio
+switch still works. Printing shows every panel with its heading. The selected tab's name is repeated in the title area by
+the same CSS. The only script on the page is a small enhancement of the model selector (it appends the current hash to
+the links), and the page works with it removed.
 
 ## Rules the generators follow
 
@@ -73,7 +96,7 @@ provenance is refused. The decision is ADR-025 of the repository; the field list
 
 At the end of a window the owner of the sweep runs `ingest-sweep` (and `ingest-profile`, `ingest-accuracy`,
 `ingest-op` for the other artefacts) and opens a small data PR in the repository; `xtask perfboard check` gates it.
-The site owner regenerates the pages (`gen_performance.py`, `gen_scoreboard.py`, `gen_kernel_times.py`) from the
+The site owner regenerates the pages (`gen_board.py`) from the
 checkout and publishes.
 
 ## Out of scope

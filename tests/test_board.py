@@ -1,7 +1,7 @@
 """Controls of the performance board: an empty store gives empty states and no
 figure, a record that is not a measurement is refused, the generators are
 deterministic, the scan catches another system's name, and the delta words
-are right. Run: python -m unittest discover -s tests (from the repository root)."""
+are right. Run with the site's venv (the generators import `markdown`): .venv/bin/python -m unittest discover -s tests."""
 import importlib
 import json
 import os
@@ -32,45 +32,74 @@ def sweep(milestone, date, conc, tps):
             "tokens_per_s_per_gpu": tps / 8, "ttft_ms": pct, "tpot_ms": pct, "failed_requests": 0, "wall_s": 10.0}
 
 
-def store(records):
+def store(records, models=("m",), status=True):
+    """A rustinfer checkout stand-in: history of model `m` (records None: no file) and status files."""
     src = pathlib.Path(tempfile.mkdtemp())
-    hist = src / "docs" / "perf" / "history"
+    hist, stat = src / "docs" / "perf" / "history", src / "docs" / "perf" / "status"
     hist.mkdir(parents=True)
+    stat.mkdir(parents=True)
     if records is not None:
         (hist / "m.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    if status:
+        for name in models:
+            doc = {"schema": "rustinfer-perf-status-v1", "model": name, "vendor": "org", "hf_id": f"org/{name.upper()}",
+                   "accepted_by_owner": {"date": "2026-12-06", "evidence": "https://example.org/e", "scope": "s"}}
+            (stat / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
     return src
 
 
-def generate(src, names=("performance", "scoreboard", "kernel-times")):
-    """The text of the named generators' pages for the store `src`."""
+def generate(src):
+    """{relative page path: text} of every page gen_board.py writes for the store `src`."""
     out = pathlib.Path(tempfile.mkdtemp())
     os.environ["RUSTINFER_SRC"] = str(src)
     common.CONTENT = out
-    pages = {}
-    for name in names:
-        module = importlib.import_module({"performance": "gen_performance", "scoreboard": "gen_scoreboard", "kernel-times": "gen_kernel_times"}[name])
-        module.main()
-        pages[name] = (out / f"{name}.md").read_text(encoding="utf-8")
-    return pages
+    importlib.import_module("gen_board").main()
+    return {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.md")}
+
+
+MODEL_PAGE = "scoreboard/org/m.md"
+TABS = ("model", "operator", "kernel", "performance")
 
 
 class Board(unittest.TestCase):
+    def recs(self, *concs, milestone="m1", date="2026-12-01T00:00:00Z"):
+        return [sweep(milestone, date, c, 10.0 * c) for c in concs]
+
     def test_an_empty_store_gives_empty_states_and_no_figure(self):
-        pages = generate(store(None))
-        self.assertIn("No model has been measured yet", pages["performance"])
-        self.assertNotIn("pf-value", pages["performance"])
-        self.assertIn("No measurements have been recorded yet", pages["scoreboard"])
-        self.assertIn("No per-kernel profiles", pages["kernel-times"])
-        card = generate(store([]))["performance"]
-        self.assertIn("not measured yet", card)
-        self.assertNotIn("pf-value", card)
+        pages = generate(store(None, models=()))
+        self.assertIn("No model has been measured yet", pages["scoreboard.md"])
+        self.assertNotIn("pf-value", pages["scoreboard.md"])
+        page = generate(store([]))[MODEL_PAGE]
+        self.assertIn("not measured yet", page)
+        self.assertNotIn("pf-value", page)
+        self.assertIn("Operator Scoreboard: not measured yet", page)
+        self.assertIn("Per-kernel time per decode step: not measured yet", page)
+
+    def test_the_operator_tab_with_no_data_names_what_feeds_it_and_shows_no_table_or_number(self):
+        import re
+        panel = re.search(r'id="panel-operator".*?</section>', generate(store([]))[MODEL_PAGE], re.S).group(0)
+        self.assertIn("rustinfer bench ops", panel)
+        self.assertIn("ingest-op", panel)
+        self.assertNotIn("<table", panel)
+        self.assertEqual(re.findall(r"\d", re.sub(r"<[^>]+>", "", panel.split("</h2>")[1])), [])
+
+    def test_the_operator_tab_renders_the_per_op_table_once_op_records_exist(self):
+        def op(milestone, date, median):
+            rec = dict(sweep(milestone, date, 1, 1.0), kind="op", op={"id": "gemm/m=1", "kernel": "k", "median_us": median, "min_us": median, "max_us": median})
+            for key in ("concurrency", "dataset", "tokens_per_s_total", "tokens_per_s_per_gpu", "ttft_ms", "tpot_ms", "failed_requests", "wall_s"):
+                del rec[key]
+            return rec
+        page = generate(store([op("a", "2026-12-01T00:00:00Z", 10.0), op("b", "2026-12-02T00:00:00Z", 8.0)]))[MODEL_PAGE]
+        self.assertIn("gemm/m=1", page)
+        self.assertIn("-20.0% better", page)
 
     def test_the_headline_is_the_recorded_number_and_the_change_is_computed(self):
         recs = [sweep("first", "2026-12-01T00:00:00Z", 4, 40.0), sweep("second", "2026-12-02T00:00:00Z", 4, 44.0)]
-        page = generate(store(recs))["performance"]
-        self.assertIn('<span class="pf-value">44.0</span>', page)
-        self.assertIn("+10.0% better", page)
-        self.assertIn("concurrency 4", page)
+        pages = generate(store(recs))
+        for page in (pages["scoreboard.md"], pages[MODEL_PAGE]):
+            self.assertIn('<span class="pf-value">44.0</span>', page)
+            self.assertIn("+10.0% better", page)
+            self.assertIn("concurrency 4", page)
 
     def test_a_record_that_is_not_a_measurement_is_refused(self):
         rec = sweep("x", "2026-12-01T00:00:00Z", 1, 10.0)
@@ -80,16 +109,121 @@ class Board(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 perfdata.load()
 
+    def test_a_status_file_without_vendor_or_hf_id_stops_the_build_by_name(self):
+        src = store(self.recs(1))
+        path = src / "docs" / "perf" / "status" / "m.json"
+        doc = json.loads(path.read_text())
+        for field in ("vendor", "hf_id"):
+            broken = {k: v for k, v in doc.items() if k != field}
+            path.write_text(json.dumps(broken))
+            os.environ["RUSTINFER_SRC"] = str(src)
+            with self.assertRaises(SystemExit) as caught:
+                perfdata.status()
+            self.assertIn("m.json", str(caught.exception))
+        path.write_text(json.dumps(dict(doc, vendor="other")))
+        with self.assertRaises(SystemExit):
+            perfdata.status()
+        with self.assertRaises(SystemExit) as caught:
+            os.environ["RUSTINFER_SRC"] = str(store(self.recs(1), status=False))
+            generate(store(self.recs(1), status=False))
+        self.assertIn("model m has history but no", str(caught.exception))
+
     def test_the_generators_are_deterministic(self):
-        src = store([sweep("first", "2026-12-01T00:00:00Z", 1, 10.0), sweep("first", "2026-12-01T00:00:00Z", 2, 19.0)])
+        src = store(self.recs(1, 2))
         self.assertEqual(generate(src), generate(src))
 
-    def test_the_scan_catches_other_systems_hosts_paths_and_credentials_and_passes_the_pages(self):
-        for text in ("ratio against AITER", "vs vLLM", "host cv350-rck", "/home/someone/x", "token ghp_abcdefghij"):
-            self.assertTrue(scan_board.scan(text), text)
-        pages = generate(store([sweep("first", "2026-12-01T00:00:00Z", 1, 10.0)]))
-        for name, text in pages.items():
-            self.assertEqual(scan_board.scan(text), [], name)
+    def test_every_tab_has_a_radio_a_label_a_panel_and_a_hash_anchor(self):
+        import re
+        page = generate(store(self.recs(1, 2)))[MODEL_PAGE]
+        self.assertEqual(re.findall(r'<div class="mt-tabs" role="tablist"', page).__len__(), 1)
+        for key in TABS:
+            self.assertIn(f'<input type="radio" class="mt-radio" name="mt" id="mt-{key}"', page)
+            self.assertIn(f'<label for="mt-{key}" role="tab" id="tab-{key}" aria-controls="panel-{key}">', page)
+            self.assertIn(f'role="tabpanel" id="panel-{key}" aria-labelledby="tab-{key}"', page)
+            self.assertIn(f'<span class="mt-anchor" id="{key}"></span>', page)
+            self.assertIn(f'<span class="mt-now mt-now-{key}">', page)
+        self.assertEqual(page.count('id="mt-model" checked>'), 1)  # the default tab
+        self.assertEqual(page.count('class="mt-radio" name="mt" id="mt-') - page.count('id="mt-model" checked>'), 3)
+        self.assertNotIn("mt-host", page)  # the Host tab only exists with host records
+
+    def test_the_host_tab_is_added_when_host_records_exist(self):
+        host = dict(sweep("h", "2026-12-01T00:00:00Z", 1, 1.0), kind="host_load")
+        page = generate(store(self.recs(1) + [host]))[MODEL_PAGE]
+        self.assertIn('id="panel-host"', page)
+        self.assertIn('id="mt-host"', page)
+
+    def test_the_model_page_path_nav_group_and_index_links(self):
+        pages = generate(store(self.recs(1)))
+        self.assertEqual(sorted(pages), sorted(["kernel-times.md", "performance.md", MODEL_PAGE, "scoreboard.md"]))
+        page = pages[MODEL_PAGE]
+        self.assertIn("group: Scoreboard / org\n", page)
+        self.assertIn("navtitle: m\n", page)
+        self.assertIn('href="scoreboard/org/m.html#model"', pages["scoreboard.md"])
+        self.assertIn('<a href="../../scoreboard.html">Scoreboard</a> / org / m', page)
+
+    def test_the_old_pages_are_redirects_with_a_visible_link(self):
+        pages = generate(store(self.recs(1)))
+        self.assertIn("redirect: scoreboard/org/m.html#kernel\n", pages["kernel-times.md"])
+        self.assertIn("(scoreboard/org/m.html#kernel)", pages["kernel-times.md"])
+        self.assertIn("redirect: scoreboard.html\n", pages["performance.md"])
+        self.assertIn("(scoreboard.html)", pages["performance.md"])
+        import build
+        html = build.redirect_page("scoreboard/org/m.html#kernel")
+        self.assertIn('<meta http-equiv="refresh" content="0; url=scoreboard/org/m.html#kernel">', html)
+        self.assertIn('<a href="scoreboard/org/m.html#kernel">', html)
+
+    def test_the_model_selector_lists_every_model_marks_the_current_one_and_its_links_resolve(self):
+        import re
+        src = store(self.recs(1), models=("m", "n"))
+        pages = generate(src)
+        page = pages[MODEL_PAGE]
+        sel = re.search(r'<details class="mt-select">.*?</details>', page, re.S).group(0)
+        self.assertIn('aria-current="page"><strong>m</strong> (current)', sel)
+        self.assertEqual(sel.count("<a "), 2)
+        base = pathlib.PurePosixPath(MODEL_PAGE).parent
+        for href in re.findall(r'href="([^"]+)"', sel):
+            target = os.path.normpath(str(base / href)).replace(".html", ".md")
+            self.assertIn(target, pages, href)
+        single = re.search(r'<details class="mt-select">.*?</details>', generate(store(self.recs(1)))[MODEL_PAGE], re.S).group(0)
+        self.assertEqual(single.count("<a "), 1)
+        self.assertIn("(current)", single)
+
+    def test_the_only_script_is_the_small_hash_keeper_and_the_page_works_without_it(self):
+        import re
+        page = generate(store(self.recs(1)))[MODEL_PAGE]
+        scripts = re.findall(r"<script>.*?</script>", page, re.S)
+        self.assertEqual(len(scripts), 1)
+        self.assertLess(len(scripts[0]), 250)
+        bare = page.replace(scripts[0], "")
+        self.assertNotIn("<script", bare)
+        for key in TABS:  # every panel and its selector are plain markup: nothing needs the script
+            self.assertIn(f'id="panel-{key}"', bare)
+        self.assertIn('<details class="mt-select">', bare)
+
+    def test_the_concurrency_axis_is_logarithmic_and_the_zone_marks_points_above_the_max_batch(self):
+        import re
+        from sb_charts import chart
+        series = [{"name": "s", "pts": [(1, 1.0), (4, 2.0), (16, 3.0)], "cls": "sb-s1", "xtext": {1: "a", 4: "b", 16: "c"}}]
+        svg = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True)
+        cx = [float(v) for v in re.findall(r'<circle class="sb-dot sb-s1" cx="([0-9.]+)"', svg)]
+        self.assertAlmostEqual(cx[1], (cx[0] + cx[2]) / 2, places=1)  # log2 positions 0, 2, 4: 4 is the midpoint
+        self.assertNotIn("sb-zone", svg)
+        zoned = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True, zone=(8, "above max batch 8"))
+        zx = float(re.search(r'<rect class="sb-zone" x="([0-9.]+)"', zoned).group(1))
+        self.assertTrue(cx[1] < zx < cx[2])
+        self.assertIn("above max batch 8", zoned)
+
+    def test_a_sweep_to_1024_renders_the_zone_labels_per_point_flags_and_the_per_gpu_toggle(self):
+        concs = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
+        page = generate(store(self.recs(*concs)))[MODEL_PAGE]
+        self.assertIn(">1024</text>", page)
+        self.assertIn("above max batch 8: queue wait in TTFT", page)
+        self.assertIn("max batch 8, EP8, DP attention on, static, graphs", page)
+        self.assertIn("(queued)", page)
+        self.assertIn('class="t-per"', page)
+        low = generate(store(self.recs(1, 2, 4)))[MODEL_PAGE]
+        self.assertNotIn('class="sb-zone"', low)
+        self.assertNotIn("(queued)", low)
 
     def test_an_untuned_profile_is_marked_and_kept_out_of_the_tuned_view(self):
         def step(state, step_ms):
@@ -106,34 +240,25 @@ class Board(unittest.TestCase):
         recs = perfdata.load()["m"]
         self.assertEqual(perfdata.profile_runs(recs), [])
         self.assertEqual(len(perfdata.profile_runs(recs, untuned=True)), 1)
-        page = generate(store([step("untuned-correctness", 99.0)]), ("kernel-times",))["kernel-times"]
+        page = generate(store([step("untuned-correctness", 99.0)]))[MODEL_PAGE]
         self.assertIn("Not a performance profile", page)
         self.assertNotIn("Iteration overlay", page)
 
-    def test_the_concurrency_axis_is_logarithmic_and_the_zone_marks_points_above_the_max_batch(self):
-        import re
-        from sb_charts import chart
-        series = [{"name": "s", "pts": [(1, 1.0), (4, 2.0), (16, 3.0)], "cls": "sb-s1", "xtext": {1: "a", 4: "b", 16: "c"}}]
-        svg = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True)
-        cx = [float(v) for v in re.findall(r'<circle class="sb-dot sb-s1" cx="([0-9.]+)"', svg)]
-        self.assertAlmostEqual(cx[1], (cx[0] + cx[2]) / 2, places=1)  # log2 positions 0, 2, 4: 4 is the midpoint
-        self.assertNotIn("sb-zone", svg)
-        zoned = chart("t", "u", [1, 4, 16], {1: "1", 4: "4", 16: "16"}, series, log=True, zone=(8, "above max batch 8"))
-        zx = float(re.search(r'<rect class="sb-zone" x="([0-9.]+)"', zoned).group(1))
-        self.assertTrue(cx[1] < zx < cx[2])  # the limit 8 lies between 4 and 16 on the log axis
-        self.assertIn("above max batch 8", zoned)
+    def test_the_scan_catches_other_systems_hosts_paths_and_credentials_and_passes_the_pages(self):
+        for text in ("ratio against AITER", "vs vLLM", "host cv350-rck", "/home/someone/x", "token ghp_abcdefghij"):
+            self.assertTrue(scan_board.scan(text), text)
+        for name, text in generate(store(self.recs(1, 2, 4))).items():
+            self.assertEqual(scan_board.scan(text), [], name)
 
-    def test_a_sweep_to_1024_renders_the_zone_labels_per_point_flags_and_the_per_gpu_toggle(self):
-        concs = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
-        page = generate(store([sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in concs]), ("scoreboard",))["scoreboard"]
-        self.assertIn(">1024</text>", page)
-        self.assertIn("above max batch 8: queue wait in TTFT", page)
-        self.assertIn("max batch 8, EP8, DP attention on, static, graphs", page)
-        self.assertIn("(queued)", page)
-        self.assertIn('class="t-per"', page)
-        low = generate(store([sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in (1, 2, 4)]), ("scoreboard",))["scoreboard"]
-        self.assertNotIn('class="sb-zone"', low)
-        self.assertNotIn("(queued)", low)
+    def test_the_scan_covers_the_nested_model_pages(self):
+        out = pathlib.Path(tempfile.mkdtemp())
+        (out / "scoreboard" / "org").mkdir(parents=True)
+        (out / "scoreboard" / "org" / "m.md").write_text("x\n", encoding="utf-8")
+        scan_board.CONTENT = out
+        try:
+            self.assertEqual([p.name for p in scan_board.board_files()], ["m.md"])
+        finally:
+            scan_board.CONTENT = ROOT / "content"
 
     def test_delta_words(self):
         from gen_scoreboard import delta
@@ -141,6 +266,7 @@ class Board(unittest.TestCase):
         self.assertIn("-10.0% better", delta(90.0, 100.0, False))
         self.assertIn("-10.0% worse", delta(90.0, 100.0, True))
         self.assertEqual(delta(5.0, None, True), "-")
+        self.assertIn("same", delta(100.5, 100.0, False, within=1.0))
 
 
 if __name__ == "__main__":
