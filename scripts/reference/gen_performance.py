@@ -47,7 +47,7 @@ def workload(point):
 
 def queued(run, point):
     limit = run["config"]["profile"]["max_batch"]
-    return (f" This point is above the profile's max batch ({limit}): requests queue, which is why its time to first token is long."
+    return (f" This point is above the profile's max batch ({limit} per rank): queue wait is part of its time to first token; the shape above the limit is not yet explained."
             if point["concurrency"] > limit else "")
 
 

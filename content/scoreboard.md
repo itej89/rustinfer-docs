@@ -58,7 +58,7 @@ The latest run's points:
 | 16 | 32 | 86.6 | 10.8 | 21640 / 21896 / 21903 | 82.6 / 83.8 / 84.5 | 84.6 | 0 |
 | 32 | 64 | 158 | 19.7 | 23660 / 25507 / 25790 | 92.3 / 96.6 / 99.4 | 94.2 | 0 |
 
-Concurrency 16, 32 exceeds the profile's max batch (8): the extra requests wait in the queue, so their time to first token includes the wait, and throughput there does not rise with concurrency the way it does below the limit.
+Concurrency 16, 32 exceeds the profile's max batch (8 per rank, DP attention on 8 ranks): a request that waits in the queue has the wait in its time to first token, which is what these runs measure. Why throughput and latency take the shape they do above the limit is unexplained until a run isolates it.
 
 #### Improvement over time
 

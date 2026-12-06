@@ -148,8 +148,9 @@ def queue_note(run):
     over = [p["concurrency"] for p in run["points"] if p["concurrency"] > limit]
     if not over:
         return ""
-    return (f"Concurrency {', '.join(map(str, over))} exceeds the profile's max batch ({limit}): the extra requests wait in the queue, "
-            "so their time to first token includes the wait, and throughput there does not rise with concurrency the way it does below the limit.")
+    return (f"Concurrency {', '.join(map(str, over))} exceeds the profile's max batch ({limit} per rank, DP attention on {run['config']['gpus']} ranks): "
+            "a request that waits in the queue has the wait in its time to first token, which is what these runs measure. "
+            "Why throughput and latency take the shape they do above the limit is unexplained until a run isolates it.")
 
 
 def config_table(cfg, run):
