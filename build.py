@@ -64,7 +64,7 @@ def source_branch():
     except Exception:  # noqa: BLE001
         return "unknown"
 
-SECTIONS = ["Introduction", "Standards", "Overview", "Design", "Compiler", "Runtime", "Hardware",
+SECTIONS = ["Introduction", "Standards", "Overview", "Recipes", "Design", "Compiler", "Runtime", "Hardware",
             "Development", "Trackers", "Reference"]
 
 MD = dict(
