@@ -99,13 +99,15 @@ def pretuned_index(src=None):
     return index
 
 
-def profile_runs(records, phase="decode"):
-    """The step profiles of one phase grouped by (config_id, milestone), oldest first:
+def profile_runs(records, phase="decode", untuned=False):
+    """The step profiles of one phase (tuned catalogs, or with untuned=True only the untuned-correctness runs) grouped by (config_id, milestone), oldest first:
     {"config_id", "milestone", "date_utc", "config", "provenance", "batches": {batch: record}}."""
     by = {}
     for r in records:
         if r["kind"] != "step_profile" or r["phase"] != phase:
             continue
+        if (r.get("catalog_state", "tuned") != "tuned") != untuned:
+            continue  # an untuned-correctness run is never a performance profile
         run = by.setdefault((r["config_id"], r["milestone"]), {
             "config_id": r["config_id"], "milestone": r["milestone"], "date_utc": r["date_utc"],
             "config": r["config"], "provenance": r["provenance"], "batches": {}})

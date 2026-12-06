@@ -91,6 +91,25 @@ class Board(unittest.TestCase):
         for name, text in pages.items():
             self.assertEqual(scan_board.scan(text), [], name)
 
+    def test_an_untuned_profile_is_marked_and_kept_out_of_the_tuned_view(self):
+        def step(state, step_ms):
+            rec = dict(sweep("x", "2026-12-01T00:00:00Z", 1, 1.0), kind="step_profile", batch=1, phase="decode", iterations=5,
+                       step_ms=step_ms, device_busy_ms=step_ms, profile_method="event_pairs",
+                       kernels=[{"name": "k", "launches_per_step": 1.0, "mean_us": 1.0, "ms_per_step": step_ms, "share_pct": 100.0}])
+            for key in ("concurrency", "dataset", "tokens_per_s_total", "tokens_per_s_per_gpu", "ttft_ms", "tpot_ms",
+                        "failed_requests", "wall_s"):
+                del rec[key]
+            if state:
+                rec["catalog_state"] = state
+            return rec
+        os.environ["RUSTINFER_SRC"] = str(store([step("untuned-correctness", 99.0)]))
+        recs = perfdata.load()["m"]
+        self.assertEqual(perfdata.profile_runs(recs), [])
+        self.assertEqual(len(perfdata.profile_runs(recs, untuned=True)), 1)
+        page = generate(store([step("untuned-correctness", 99.0)]), ("kernel-times",))["kernel-times"]
+        self.assertIn("Not a performance profile", page)
+        self.assertNotIn("Iteration overlay", page)
+
     def test_delta_words(self):
         from gen_scoreboard import delta
         self.assertIn("+10.0% better", delta(110.0, 100.0, True))

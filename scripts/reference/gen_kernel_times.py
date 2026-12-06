@@ -107,11 +107,25 @@ def provenance(run_list, pretuned):
     return "\n".join(rows)
 
 
+UNTUNED_NOTE = ("**Not a performance profile.** These traces ran an untuned correctness catalog: their kernel times show "
+                "correctness-path kernels, not tuned ones. They are kept out of the headline numbers and of the overlay baselines above.")
+
+
+def untuned_section(runs):
+    out = ["### Untuned correctness traces", "", UNTUNED_NOTE, ""]
+    for run in runs:
+        out += [f"Milestone: {esc(run['milestone'])} ({run['date_utc'][:10]}), catalog state: untuned-correctness.", "", kernel_table(run), ""]
+    return "\n".join(out)
+
+
 def section(model, records, pretuned):
     runs = perfdata.profile_runs(records, PHASE)
-    if not runs:
+    untuned = perfdata.profile_runs(records, PHASE, untuned=True)
+    if not runs and not untuned:
         return ""
     out = [f"## {model} {{#{model}}}", ""]
+    if untuned:
+        out += [untuned_section(untuned), ""]
     by_config = {}
     for r in runs:
         by_config.setdefault(r["config_id"], []).append(r)
