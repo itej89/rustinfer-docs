@@ -27,7 +27,7 @@
   --body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --measure: 68ch;
+  --measure: 110ch;
   --nav: 268px;
   --gap: clamp(1rem, 2.5vw, 2rem);
 }
@@ -149,8 +149,8 @@ body {
   grid-template-columns: var(--nav) minmax(0, 1fr);
   gap: calc(var(--gap) * 1.4);
   align-items: start;
-  max-width: 1440px;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   padding-inline: var(--gap);
   padding-block: 2rem 3rem;
 }
@@ -426,8 +426,8 @@ body {
   padding-inline: var(--gap);
 }
 .footpad p {
-  margin: 0 auto;
-  max-width: 1440px;
+  margin: 0;
+  max-width: none;
   color: var(--ink-3);
   font-size: .84rem;
 }
