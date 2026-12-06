@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen1.5-moe-a2.7b.
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: bf16. Parallelism: single GPU.
+**Status: Recipe not verified**. Status from the 2026-12-04 audit, not re-checked against current main. Precision: bf16. Parallelism: single GPU.
 
 Frontend: model type `qwen2_moe` is **not registered in the frontend**: `build` refuses it by name (`model_type qwen2_moe is not supported`).
 
@@ -31,6 +31,8 @@ Tracking: #486.
 Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen1.5-moe-a2.7b`): 1. Parallelism: single GPU.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen1.5-MoE-A2.7B` at revision `1a758c50ecb6350748b9ce0a99d2352fd9fc11c9`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

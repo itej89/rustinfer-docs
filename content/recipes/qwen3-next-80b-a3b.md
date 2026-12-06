@@ -8,6 +8,7 @@ order: 14
 model_type: qwen3_next
 confs: qwen3-next-80b-a3b
 issues: 500, 504, 780, 782, 800
+audit_only: yes
 summary: Qwen3-Next-80B-A3B: hybrid linear attention with a mixture of experts; frontend registered, no verified row.
 ---
 

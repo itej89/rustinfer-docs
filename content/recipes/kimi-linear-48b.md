@@ -8,6 +8,7 @@ order: 60
 model_type: kimi_linear
 confs: kimi-linear-48b-a3b
 issues: 500, 504
+audit_only: yes
 summary: Kimi-Linear-48B-A3B: hybrid linear attention, not supported by the frontend today.
 ---
 

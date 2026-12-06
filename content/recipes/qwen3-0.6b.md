@@ -9,6 +9,7 @@ model_type: qwen3
 primary: qwen3-0.6b
 confs: qwen3-0.6b, qwen3-0.6b-fp8, qwen3-0.6b-fp8-dynamic
 issues: 515, 533, 585, 738, 522
+evidence: bf16 lm-eval: saved in docs/verification/qwen3-0.6b-lm-eval.md; the FP8 and TP2 rows reported on #533, #738 and #522, no saved report in the repository
 summary: Build, tune, serve and verify Qwen3-0.6B in bf16 and in its two FP8 checkpoints on gfx950.
 ---
 

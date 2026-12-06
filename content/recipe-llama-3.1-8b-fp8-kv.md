@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`llama-3.1-8b-fp8-k
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: FP8 weights, fp8 KV cache. Parallelism: single GPU.
+**Status: Recipe not verified**. Precision: FP8 weights, fp8 KV cache. Parallelism: single GPU.
 
 Frontend: model type `llama` is registered in the frontend.
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`llama-3.1
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `amd/Llama-3.1-8B-Instruct-FP8-KV` at revision `e7d3fe2d518920b13c9d192cd5bc355f9beb093f`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

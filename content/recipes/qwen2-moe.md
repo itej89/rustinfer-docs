@@ -9,6 +9,7 @@ model_type: qwen2_moe
 primary: qwen1.5-moe-a2.7b
 confs: qwen1.5-moe-a2.7b, olmoe-1b-7b
 issues: 486
+audit_only: yes
 summary: Two text mixture-of-experts checkpoints whose model types the frontend does not register.
 ---
 

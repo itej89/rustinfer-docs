@@ -9,6 +9,7 @@ model_type: qwen3_moe
 primary: qwen3-30b-a3b-fp8
 confs: qwen3-30b-a3b, qwen3-30b-a3b-fp8
 issues: 308, 315, 522, 783
+evidence: reported on #308, no saved report in the repository
 summary: Qwen3-30B-A3B, a mixture-of-experts model, in bf16 and in its FP8 checkpoint on gfx950.
 ---
 

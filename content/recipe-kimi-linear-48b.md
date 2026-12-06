@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`kimi-linear-48b-a3
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: bf16. Parallelism: single GPU.
+**Status: Recipe not verified**. Status from the 2026-12-04 audit, not re-checked against current main. Precision: bf16. Parallelism: single GPU.
 
 Frontend: model type `kimi_linear` is **not registered in the frontend**: `build` refuses it by name (`model_type kimi_linear is not supported`).
 
@@ -30,6 +30,8 @@ Tracking: #500, #504.
 Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`kimi-linear-48b-a3b`): 1. Parallelism: single GPU.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `moonshotai/Kimi-Linear-48B-A3B-Instruct` at revision `e1df551a447157d4658b573f9a695d57658590e9`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

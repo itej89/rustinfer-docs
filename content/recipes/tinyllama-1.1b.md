@@ -9,6 +9,7 @@ model_type: llama
 primary: tinyllama-1.1b
 confs: tinyllama-1.1b, tinyllama-1.1b-kv-fp8-tensor, tinyllama-1.1b-kv-fp8-group, tinyllama-1.1b-kv-fp8-tensor-lowprec, tinyllama-1.1b-kv-mxfp4, tinyllama-1.1b-kv-mxfp4-lowprec, tinyllama-1.1b-mxfp4-bf16base, tinyllama-1.1b-mxfp4-w4a16, tinyllama-1.1b-mxfp4-w4a8, tinyllama-1.1b-mxfp4-w4a4
 issues: 120, 14, 176, 178, 601, 585
+evidence: the four acceptance sets: docs/feature-matrix.md and docs/gpu-testing.md (#120); the MXFP4 weight rows reported on #601, no saved report in the repository
 summary: TinyLlama-1.1B as the small acceptance model: bf16, fp8 and MXFP4 KV storage, the low-precision attention and MXFP4 weights with three activation recipes.
 ---
 

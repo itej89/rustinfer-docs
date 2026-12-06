@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-30b-a3b.conf
 
 ## 1. What it is and its status
 
-**Status: Partly supported.** Precision: bf16; FP8 block. Parallelism: single GPU.
+**Status: Partly supported** (reported on #308, no saved report in the repository). Precision: bf16; FP8 block. Parallelism: single GPU.
 
 Frontend: model type `qwen3_moe` is registered in the frontend.
 
@@ -33,6 +33,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-30b
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen3-30B-A3B-FP8` (the conf does not pin a revision). The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

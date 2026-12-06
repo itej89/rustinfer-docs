@@ -130,6 +130,72 @@
    "page": "runtime.html"
   },
   {
+   "id": "rustinfer-net",
+   "view": "library",
+   "layer": "runtime",
+   "desc": "The transport-agnostic communication layer under the collectives and expert-parallel dispatch: the host contract, the simulated backends and the backend conformance suite.",
+   "types": [
+    "Transport",
+    "CommDevice",
+    "RdmaNic"
+   ],
+   "issues": [
+    609
+   ]
+  },
+  {
+   "id": "rustinfer-nic-ainic",
+   "view": "library",
+   "layer": "runtime",
+   "desc": "A NIC provider's pure parts: send work-queue entries, completion entries, doorbell values and status tables. Unverified until a device run.",
+   "types": [
+    "Limits",
+    "Completion",
+    "WqeError"
+   ],
+   "issues": [
+    627
+   ]
+  },
+  {
+   "id": "rustinfer-nic-mlx5",
+   "view": "library",
+   "layer": "runtime",
+   "desc": "A second NIC provider's pure parts: send work-queue entries, completion entries, doorbell values and status tables. Unverified until a device run.",
+   "types": [
+    "Limits",
+    "WqeError",
+    "Sge"
+   ],
+   "issues": [
+    628
+   ]
+  },
+  {
+   "id": "rustinfer-ringmap",
+   "view": "library",
+   "layer": "runtime",
+   "desc": "A file-backed shared memory region of atomic words: the ring file of the host logger and flight recorder.",
+   "types": [
+    "RingMap"
+   ],
+   "issues": [
+
+   ]
+  },
+  {
+   "id": "rustinfer-xtask",
+   "view": "library",
+   "layer": "interfaces",
+   "desc": "The repository's own tools: the gate's checks and selections, the parallel test runner, the verification reports and the fixture generators. No product crate depends on it.",
+   "types": [
+    "xtask"
+   ],
+   "issues": [
+    538
+   ]
+  },
+  {
    "id": "rustinfer-sluice",
    "view": "library",
    "layer": "runtime",

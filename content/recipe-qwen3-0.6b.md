@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-0.6b.conf`, 
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: bf16; FP8 block; FP8 per-channel dynamic. Parallelism: single GPU (TP2 verified for bf16).
+**Status: Supported** (bf16 lm-eval: saved in docs/verification/qwen3-0.6b-lm-eval.md; the FP8 and TP2 rows reported on #533, #738 and #522, no saved report in the repository). Precision: bf16; FP8 block; FP8 per-channel dynamic. Parallelism: single GPU (TP2 verified for bf16).
 
 Frontend: model type `qwen3` is registered in the frontend.
 
@@ -34,6 +34,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-0.6
 One GPU of the node; the row does not use tensor or expert parallelism. The bf16 row has also been run at TP2 (`--tp 2`).
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen3-0.6B` at revision `c1899de289a04d12100db370d81485cdf75e47ca`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

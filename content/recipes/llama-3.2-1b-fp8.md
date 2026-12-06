@@ -8,6 +8,7 @@ order: 20
 model_type: llama
 confs: llama-3.2-1b-fp8
 issues: 608, 617, 533
+evidence: reported on #608, #617 and #533, no saved report in the repository
 summary: Build, tune, serve and verify the FP8 Llama-3.2-1B-Instruct from the original checkpoint on one gfx950 GPU.
 ---
 

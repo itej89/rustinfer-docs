@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-next-80b-a3b
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: bf16. Parallelism: not yet.
+**Status: Recipe not verified**. Status from the 2026-12-04 audit, not re-checked against current main. Precision: bf16. Parallelism: not yet.
 
 Frontend: model type `qwen3_next` is registered in the frontend.
 
@@ -30,6 +30,8 @@ Tracking: #500, #504, #780, #782, #800.
 Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-next-80b-a3b`): 1. Parallelism: single GPU.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen3-Next-80B-A3B-Instruct` at revision `9c7f2fbe84465e40164a94cc16cd30b6999b0cc7`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

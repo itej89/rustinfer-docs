@@ -9,6 +9,7 @@ model_type: gpt_oss
 primary: gpt-oss-20b-w4a8
 confs: gpt-oss-20b-w4a16, gpt-oss-20b-w4a8, gpt-oss-20b-w4a4
 issues: 605, 533, 565, 687, 749
+evidence: reported on #605 and #533, no saved report in the repository
 summary: gpt-oss-20b from its published MXFP4 checkpoint with three activation recipes on one gfx950 GPU.
 ---
 

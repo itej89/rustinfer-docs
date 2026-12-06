@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`tinyllama-1.1b.con
 
 ## 1. What it is and its status
 
-**Status: Partly supported.** Precision: bf16; fp8 and MXFP4 KV; MXFP4 weights. Parallelism: single GPU.
+**Status: Partly supported** (the four acceptance sets: docs/feature-matrix.md and docs/gpu-testing.md (#120); the MXFP4 weight rows reported on #601, no saved report in the repository). Precision: bf16; fp8 and MXFP4 KV; MXFP4 weights. Parallelism: single GPU.
 
 Frontend: model type `llama` is registered in the frontend.
 
@@ -41,6 +41,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`tinyllama
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `TinyLlama/TinyLlama-1.1B-Chat-v1.0` at revision `fe8a4ea1ffedaf415f4da2f062534de366a451e6`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

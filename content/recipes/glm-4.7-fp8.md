@@ -8,6 +8,7 @@ order: 51
 model_type: glm4_moe
 confs: glm-4.7-fp8-l4
 issues: 835
+audit_only: yes
 summary: The GLM-4.7-FP8 four-layer cut row: a bring-up catalog, not acceptance.
 ---
 

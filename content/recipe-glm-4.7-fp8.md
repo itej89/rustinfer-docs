@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`glm-4.7-fp8-l4.con
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: FP8 per-channel weights. Parallelism: single GPU.
+**Status: Recipe not verified**. Status from the 2026-12-04 audit, not re-checked against current main. Precision: FP8 per-channel weights. Parallelism: single GPU.
 
 Frontend: model type `glm4_moe` is registered in the frontend.
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`glm-4.7-f
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `zai-org/GLM-4.7-FP8` at revision `7b3b5f81eee81be12a6f8da2710eac4bafb0166a`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

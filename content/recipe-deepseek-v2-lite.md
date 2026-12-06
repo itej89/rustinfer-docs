@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`deepseek-v2-lite.c
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: bf16 (fp8 latent KV verified). Parallelism: single GPU.
+**Status: Supported** (reported on #487, #399 and #309, no saved report in the repository). Status from the 2026-12-04 audit, not re-checked against current main. Precision: bf16 (fp8 latent KV verified). Parallelism: single GPU.
 
 Frontend: model type `deepseek_v2` is registered in the frontend.
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`deepseek-
 One GPU of the node; the row does not use tensor or expert parallelism. Tensor-parallel and expert-parallel rows of this model have not been run; it is the cheapest MLA + MoE model to run them on.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `deepseek-ai/DeepSeek-V2-Lite` at revision `604d5664dddd88a0433dbae533b7fe9472482de0`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

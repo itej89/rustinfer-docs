@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`deepseek-r1-l3.con
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: FP8 128x128 block weights, bf16 latent KV. Parallelism: TP1 + EP8 + DP attention.
+**Status: Supported** (accepted 2026-12-06; results reported on #747 and #748, no saved report in the repository; the confs and the reference loader are in the repository). Precision: FP8 128x128 block weights, bf16 latent KV. Parallelism: TP1 + EP8 + DP attention.
 
 Frontend: model type `deepseek_v3` is registered in the frontend.
 
@@ -61,6 +61,8 @@ KV pool holds a 5-shot prompt plus 4096 generated tokens; pass it with `--profil
 `tune` and `build` when you need long sequences.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `deepseek-ai/DeepSeek-R1` (the conf does not pin a revision). The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 
@@ -162,6 +164,7 @@ the acceptance on 2026-12-06):
 | HIP graphs | captured at load | 136 captures, 0 eager buckets |
 | text | smoke prompts through chat, greedy | correct answers read by hand (for example the capital of France) |
 | decode speed | one request, 256 tokens, includes prefill | 13 tokens/s |
+| clean-main rerun (window B9) | main binary with the artifacts rebuilt from main and the barrier key re-tuned; GSM8K as above | flexible-extract 0.96 +/- 0.0139, strict-match 0.87 +/- 0.0238: the same as the run above within the intervals; 136 captures, 0 eager buckets, 12 tokens/s for one request |
 
 Why strict-match is lower: the strict filter reads the answer after `#### N`. A reasoning model often
 writes `\boxed{N}` or `#### **N**`; reading the logged samples by hand, 18 of the 25 strict misses
@@ -182,7 +185,23 @@ above are the acceptance.
 
 ## 5. Performance
 
-Not measured yet. The scoreboard holds no serve sweep for this recipe; when one is recorded this block shows its concurrency, throughput, time to first token and time per output token.
+Measured on the clean-main rerun (window B9, issue #747), eight GPUs, closed loop, streaming, synthetic
+dataset with 128 input and 256 requested output tokens and 2C requests per row. The artifact was built
+with the acceptance profile, whose decode batch maximum is 8, so rows above C=8 would only queue; C=8, 16
+and 32 are not measured yet. Output tokens per run are below the requested number because the synthetic
+prompts end the stream early on an end-of-sequence token: tokens/s counts the tokens actually produced.
+No request failed.
+
+| concurrency | tokens/s | tokens/s per GPU | TTFT p50 / p99 (ms) | TPOT p50 / p99 (ms) |
+|---:|---:|---:|---:|---:|
+| 1 | 12.96 | 1.62 | 323 / 325 | 75.6 / 75.9 |
+| 2 | 20.01 | 2.50 | 436 / 558 | 77.0 / 79.0 |
+| 4 | 42.16 | 5.27 | 432 / 563 | 78.9 / 80.8 |
+
+Reading: the time per output token stays at 76 to 79 ms for concurrency up to 4 while the aggregate
+throughput scales almost linearly, so at these batch sizes the engine is bound by the cost of one decode
+step, not by throughput. Source: the issue comment of the B9 window; the per-run files are kept with the
+window's results, not in the repository.
 
 ## 6. Known limits and refusals
 

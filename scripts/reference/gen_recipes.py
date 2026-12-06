@@ -232,6 +232,51 @@ def perf_block(ov):
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- pre-tuned catalogs
+
+def pretuned_entries():
+    """pretuned/INDEX.md of the rustinfer checkout: a table with the header
+    `model | target | config | CURRENT | status | identity | date | iterations | ... | freshness`,
+    one row per config; absent until the first catalog is committed."""
+    path = RUSTINFER / "pretuned/INDEX.md"
+    if not path.exists():
+        return []
+    rows, head = [], None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and cells[0].lower() == "model":
+            head = [c.lower() for c in cells]
+            continue
+        if head is None or set("".join(cells)) <= set("-: "):
+            continue
+        r = dict(zip(head, cells))
+        cur = r.get("current", "none")
+        m = re.search(r"/(\d{4}-\d{2}-\d{2})_([^/\s]+)/?$", cur)
+        r["iter_date"], r["label"] = (m.group(1), m.group(2)) if m else ("", "")
+        rows.append(r)
+    return rows
+
+
+def pretuned_line(confs, entries):
+    repos = {c["REPO"] for c in confs}
+    mine = [e for e in entries if e.get("model") in repos and e.get("target") == "gfx950"]
+    if not mine:
+        return "Pre-tuned: no pre-tuned catalog yet: run the tune above."
+    out = []
+    for e in sorted(mine, key=lambda e: e["config"]):
+        if e["label"]:
+            cur = (f"current iteration `{e['label']}` of {e['iter_date']}, **{e['status']}**"
+                   f", {e.get('freshness', '')}; use it with `rustinfer build --model {CKPT} "
+                   f"--target gfx950 --pretuned {e['config']} ...`")
+        else:
+            cur = (f"no accepted iteration yet (**{e['status']}**, latest {e.get('date', '')}): "
+                   "run the tune above")
+        out.append(f"- config `{e['config']}`: {cur}.")
+    return "Pre-tuned catalogs (from `pretuned/INDEX.md`):\n\n" + "\n".join(out)
+
+
 # ---------------------------------------------------------------- one page
 
 def conf_table(confs):
@@ -258,7 +303,7 @@ REF_TEXT = {
 }
 
 
-def page(ov, confs, types):
+def page(ov, confs, types, pretuned=()):
     primary = next(c for c in confs if c["file"] == ov.get("primary", ov["confs"][-1]))
     sec = ov["sections"]
     status = ov["status"]
@@ -271,8 +316,11 @@ def page(ov, confs, types):
             "Commands are placeholders: `<checkpoint-dir>` is the directory of the downloaded checkpoint.", ""]
 
     out += ["## 1. What it is and its status", "",
-            f"**Status: {STATUS_WORDS[status]}.** Precision: {ov['precision']}. "
-            f"Parallelism: {ov['parallelism']}.", ""]
+            f"**Status: {STATUS_WORDS[status]}**"
+            + (f" ({ov['evidence']})" if ov.get("evidence") else "") + ". "
+            + ("Status from the 2026-12-04 audit, not re-checked against current main. "
+               if ov.get("audit_only") == "yes" else "")
+            + f"Precision: {ov['precision']}. Parallelism: {ov['parallelism']}.", ""]
     if mt:
         ok = mt in types
         out += [f"Frontend: model type `{mt}` is "
@@ -291,7 +339,7 @@ def page(ov, confs, types):
     if sec.get("hardware"):
         out += [sec["hardware"], ""]
 
-    out += ["## 3. The recipe", "",
+    out += ["## 3. The recipe", "", pretuned_line(confs, pretuned), "",
             f"Checkpoint: `{primary['REPO']}`"
             + (f" at revision `{primary['REVISION']}`" if primary["REVISION"] not in ("main", "local")
                else " (the conf does not pin a revision)" if primary["REVISION"] == "main" else "")
@@ -342,7 +390,12 @@ def page(ov, confs, types):
     if sec.get("verification"):
         out += [sec["verification"], ""]
 
-    out += ["## 5. Performance", "", perf_block(ov), ""]
+    live = perf_block(ov)
+    if sec.get("performance"):
+        live = "" if live.startswith("Not measured yet") else live
+        out += ["## 5. Performance", "", sec["performance"], ""] + ([live, ""] if live else [])
+    else:
+        out += ["## 5. Performance", "", live, ""]
 
     out += ["## 6. Known limits and refusals", ""]
     if sec.get("limits"):
@@ -413,15 +466,18 @@ def main():
             if name in covered:
                 fail(f"{name} is covered by {covered[name]} and {ov['slug']}")
             covered[name] = ov["slug"]
+        if ov["status"] in ("supported", "partly") and not ov.get("evidence"):
+            fail(f"{ov['slug']}: a verified status needs an evidence line")
         if ov["status"] not in STATUS_WORDS:
             fail(f"{ov['slug']}: status {ov['status']}")
     missing = sorted(set(confs) - set(covered))
     if missing:
         fail("confs without an overlay: " + ", ".join(missing))
     pages = []
+    pretuned = pretuned_entries()
     for ov in overlays:
         cs = [confs[n] for n in ov["confs"]]
-        write(f"recipe-{ov['slug']}.md", page(ov, cs, types))
+        write(f"recipe-{ov['slug']}.md", page(ov, cs, types, pretuned))
         pages.append((ov, cs))
     write("recipes.md", index(pages))
 

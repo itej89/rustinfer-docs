@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-1.7b-mxfp4-w
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: MXFP4 weights; bf16, MXFP8 or MXFP4 activations. Parallelism: single GPU.
+**Status: Recipe not verified**. Precision: MXFP4 weights; bf16, MXFP8 or MXFP4 activations. Parallelism: single GPU.
 
 Frontend: model type `qwen3` is registered in the frontend.
 
@@ -35,6 +35,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-1.7
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `amd-quark/Qwen3-1.7B-MXFP4` at revision `b42827720a40ac4849e8b1a219992ea61512e63f`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

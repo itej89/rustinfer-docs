@@ -9,6 +9,7 @@ model_type: deepseek_v3
 primary: deepseek-r1-ep8
 confs: deepseek-r1-l3, deepseek-r1-l4, deepseek-r1-l8-ep8, deepseek-r1-l16-ep8, deepseek-r1-l32-ep8, deepseek-r1-ep8
 issues: 747, 748, 604, 664
+evidence: accepted 2026-12-06; results reported on #747 and #748, no saved report in the repository; the confs and the reference loader are in the repository
 scoreboard_model: deepseek-r1
 serve_extra: --dp-attention --weights <checkpoint-dir>
 matrix: mla
@@ -93,6 +94,7 @@ the acceptance on 2026-12-06):
 | HIP graphs | captured at load | 136 captures, 0 eager buckets |
 | text | smoke prompts through chat, greedy | correct answers read by hand (for example the capital of France) |
 | decode speed | one request, 256 tokens, includes prefill | 13 tokens/s |
+| clean-main rerun (window B9) | main binary with the artifacts rebuilt from main and the barrier key re-tuned; GSM8K as above | flexible-extract 0.96 +/- 0.0139, strict-match 0.87 +/- 0.0238: the same as the run above within the intervals; 136 captures, 0 eager buckets, 12 tokens/s for one request |
 
 Why strict-match is lower: the strict filter reads the answer after `#### N`. A reasoning model often
 writes `\boxed{N}` or `#### **N**`; reading the logged samples by hand, 18 of the 25 strict misses
@@ -123,3 +125,23 @@ above are the acceptance.
 - Decode speed is not yet an optimized figure; do not quote 13 tokens/s as a performance result.
 - Speculative decoding, guided decoding and beam search are not implemented for any model (the
   feature matrix marks them `-`).
+
+## performance
+
+Measured on the clean-main rerun (window B9, issue #747), eight GPUs, closed loop, streaming, synthetic
+dataset with 128 input and 256 requested output tokens and 2C requests per row. The artifact was built
+with the acceptance profile, whose decode batch maximum is 8, so rows above C=8 would only queue; C=8, 16
+and 32 are not measured yet. Output tokens per run are below the requested number because the synthetic
+prompts end the stream early on an end-of-sequence token: tokens/s counts the tokens actually produced.
+No request failed.
+
+| concurrency | tokens/s | tokens/s per GPU | TTFT p50 / p99 (ms) | TPOT p50 / p99 (ms) |
+|---:|---:|---:|---:|---:|
+| 1 | 12.96 | 1.62 | 323 / 325 | 75.6 / 75.9 |
+| 2 | 20.01 | 2.50 | 436 / 558 | 77.0 / 79.0 |
+| 4 | 42.16 | 5.27 | 432 / 563 | 78.9 / 80.8 |
+
+Reading: the time per output token stays at 76 to 79 ms for concurrency up to 4 while the aggregate
+throughput scales almost linearly, so at these batch sizes the engine is bound by the cost of one decode
+step, not by throughput. Source: the issue comment of the B9 window; the per-run files are kept with the
+window's results, not in the repository.

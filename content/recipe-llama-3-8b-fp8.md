@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`llama-3-8b-fp8.con
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: FP8 weights. Parallelism: single GPU.
+**Status: Supported** (reported on #550 and #604, no saved report in the repository). Precision: FP8 weights. Parallelism: single GPU.
 
 Frontend: model type `llama` is registered in the frontend.
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`llama-3-8
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `RedHatAI/Meta-Llama-3-8B-Instruct-FP8` at revision `c5c6b5700a4178ef1fdae2ae37827382b90eb400`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

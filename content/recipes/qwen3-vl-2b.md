@@ -8,6 +8,7 @@ order: 15
 model_type: qwen3_vl
 confs: qwen3-vl-2b
 issues: 488, 677, 699, 750
+evidence: reported on #488, #677 and #699, no saved report in the repository; the image gate is scripts/verify/verify_image.sh
 summary: Build, tune, serve and verify Qwen3-VL-2B-Instruct, text and images, on one gfx950 GPU.
 ---
 

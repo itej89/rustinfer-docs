@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`gpt-oss-20b-w4a16.
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: MXFP4 experts; bf16, MXFP8 or MXFP4 activations. Parallelism: single GPU.
+**Status: Supported** (reported on #605 and #533, no saved report in the repository). Precision: MXFP4 experts; bf16, MXFP8 or MXFP4 activations. Parallelism: single GPU.
 
 Frontend: model type `gpt_oss` is registered in the frontend.
 
@@ -34,6 +34,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`gpt-oss-2
 One GPU of the node; the row does not use tensor or expert parallelism. Tensor- and expert-parallel rows of gpt-oss and the 120b model are not run (issue #749).
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `openai/gpt-oss-20b` at revision `6cee5e81ee83917806bbde320786a8fb61efebee`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

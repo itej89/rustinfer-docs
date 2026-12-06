@@ -11,6 +11,7 @@ confs: glm-5.1-fp8-l4, glm-5.1-fp8-ep8
 issues: 829, 604
 matrix: mla
 serve_extra: --dp-attention --weights <checkpoint-dir>
+audit_only: yes
 summary: GLM-5.1-FP8: the four-layer cut on one GPU and the full 78-layer smoke on eight; bring-up catalogs, not acceptance.
 ---
 

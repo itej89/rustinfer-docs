@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-vl-2b.conf`)
 
 ## 1. What it is and its status
 
-**Status: Supported.** Precision: bf16. Parallelism: single GPU.
+**Status: Supported** (reported on #488, #677 and #699, no saved report in the repository; the image gate is scripts/verify/verify_image.sh). Precision: bf16. Parallelism: single GPU.
 
 Frontend: model type `qwen3_vl` is **not registered in the frontend**: `build` refuses it by name (`model_type qwen3_vl is not supported`).
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-vl-
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen3-VL-2B-Instruct` at revision `89644892e4d85e24eaac8bacfd4f463576704203`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

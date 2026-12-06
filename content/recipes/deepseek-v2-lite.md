@@ -9,6 +9,8 @@ model_type: deepseek_v2
 confs: deepseek-v2-lite
 issues: 487, 309, 399, 663, 691
 matrix: mla
+evidence: reported on #487, #399 and #309, no saved report in the repository
+audit_only: yes
 summary: Build, tune, serve and verify DeepSeek-V2-Lite on one gfx950 GPU, the smallest real MLA + MoE model.
 ---
 

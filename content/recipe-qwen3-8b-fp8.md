@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen3-8b-fp8.conf`
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: FP8 block weights. Parallelism: single GPU.
+**Status: Recipe not verified**. Precision: FP8 block weights. Parallelism: single GPU.
 
 Frontend: model type `qwen3` is registered in the frontend.
 
@@ -32,6 +32,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen3-8b-
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen3-8B-FP8` at revision `220b46e3b2180893580a4454f21f22d3ebb187d3`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

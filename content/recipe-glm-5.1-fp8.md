@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`glm-5.1-fp8-l4.con
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: FP8 128x128 block. Parallelism: TP1 + EP8 + DP attention.
+**Status: Recipe not verified**. Status from the 2026-12-04 audit, not re-checked against current main. Precision: FP8 128x128 block. Parallelism: TP1 + EP8 + DP attention.
 
 Frontend: model type `glm_moe_dsa` is registered in the frontend.
 
@@ -33,6 +33,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`glm-5.1-f
 The full row needs eight GPUs and runs with all eight visible; the checkpoint is about 750 GB of FP8 weights and scales, and the load reads each rank's share at the storage's rate.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `zai-org/GLM-5.1-FP8` (the conf does not pin a revision). The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 

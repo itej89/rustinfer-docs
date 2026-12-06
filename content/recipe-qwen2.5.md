@@ -13,7 +13,7 @@ Generated from the verify confs of the rustinfer repository (`qwen2.5-0.5b.conf`
 
 ## 1. What it is and its status
 
-**Status: Recipe not verified.** Precision: bf16; FP8 per-channel (Quark). Parallelism: single GPU.
+**Status: Recipe not verified**. Precision: bf16; FP8 per-channel (Quark). Parallelism: single GPU.
 
 Frontend: model type `qwen2` is registered in the frontend.
 
@@ -33,6 +33,8 @@ Target: gfx950 (AMD Instinct MI350 series). GPUs for the primary row (`qwen2.5-0
 One GPU of the node; the row does not use tensor or expert parallelism.
 
 ## 3. The recipe
+
+Pre-tuned: no pre-tuned catalog yet: run the tune above.
 
 Checkpoint: `Qwen/Qwen2.5-0.5B-Instruct` at revision `7ae557604adf67be50417f59c2c2f167def9a775`. The original checkpoint is read as published: no conversion, no dequantized or cast copy.
 
