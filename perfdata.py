@@ -17,6 +17,8 @@ import pathlib
 
 SCHEMA = "rustinfer-perf-history-v1"
 SITE = pathlib.Path(__file__).resolve().parent
+KINDS = {"serve_sweep", "op", "step_profile", "accuracy"}
+UNMEASURED = {"estimated", "model_derived", "predicted", "projected"}  # never a field of a measured record
 
 
 def source(src=None):
@@ -33,6 +35,8 @@ def load(src=None):
             rec = json.loads(line)
             if rec.get("schema") != SCHEMA or "provenance" not in rec:
                 raise SystemExit(f"perfdata: {path.name}:{n}: not a {SCHEMA} record with provenance")
+            if rec.get("kind") not in KINDS or UNMEASURED & set(rec):
+                raise SystemExit(f"perfdata: {path.name}:{n}: kind {rec.get('kind')!r} or an estimate field is not a measurement")
             recs.append(rec)
         recs.sort(key=lambda r: (r["date_utc"], r.get("concurrency", 0)))
         out[path.stem] = recs
@@ -95,16 +99,37 @@ def pretuned_index(src=None):
     return index
 
 
-def profile_runs(records, phase="decode"):
-    """The step profiles of one phase grouped by (config_id, milestone), oldest first:
+def profile_runs(records, phase="decode", untuned=False):
+    """The step profiles of one phase (tuned catalogs, or with untuned=True only the untuned-correctness runs) grouped by (config_id, milestone), oldest first:
     {"config_id", "milestone", "date_utc", "config", "provenance", "batches": {batch: record}}."""
     by = {}
     for r in records:
         if r["kind"] != "step_profile" or r["phase"] != phase:
             continue
+        if (r.get("catalog_state", "tuned") != "tuned") != untuned:
+            continue  # an untuned-correctness run is never a performance profile
         run = by.setdefault((r["config_id"], r["milestone"]), {
             "config_id": r["config_id"], "milestone": r["milestone"], "date_utc": r["date_utc"],
             "config": r["config"], "provenance": r["provenance"], "batches": {}})
         run["date_utc"] = min(run["date_utc"], r["date_utc"])
         run["batches"][r["batch"]] = r
     return sorted(by.values(), key=lambda x: x["date_utc"])
+
+
+def accuracy(records):
+    """The accuracy records, latest first per (task, metric)."""
+    latest = {}
+    for r in sorted((r for r in records if r["kind"] == "accuracy"), key=lambda r: r["date_utc"]):
+        latest[(r["task"], r["metric"])] = r
+    return list(latest.values())
+
+
+def status(src=None):
+    """{model: status document} of docs/perf/status/<model>.json (the owner's acceptance with date and evidence)."""
+    out = {}
+    for path in sorted((source(src) / "docs" / "perf" / "status").glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") != "rustinfer-perf-status-v1":
+            raise SystemExit(f"perfdata: {path.name}: not a rustinfer-perf-status-v1 document")
+        out[path.stem] = doc
+    return out

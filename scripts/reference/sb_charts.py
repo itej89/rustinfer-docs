@@ -28,28 +28,31 @@ def nice_max(top):
     return top, top / 4
 
 
-def _x_positions(xs, log):
+def _x_positions(xs, log, extra=()):
+    """x pixel of each value of xs (and of `extra`, mapped on the same scale, clamped to the plot)."""
     lo, hi = min(xs), max(xs)
     span = (math.log2(hi) - math.log2(lo)) if log and hi > lo else (hi - lo)
     out = {}
-    for x in xs:
+    for x in list(xs) + list(extra):
         if span == 0:
             frac = 0.5
         else:
             frac = ((math.log2(x) - math.log2(lo)) if log else (x - lo)) / span
-        out[x] = ML + frac * (W - ML - MR)
+        out[x] = ML + min(max(frac, 0.0), 1.0) * (W - ML - MR)
     return out
 
 
-def chart(title, ylabel, xs, xlabels, series, log=False, yunit=""):
+def chart(title, ylabel, xs, xlabels, series, log=False, yunit="", zone=None, xtitle=""):
     """series: [{name, pts: [(x, y)], cls, dash(bool), faint(bool), label(str|None)}] drawn in order,
     xs: the x values (concurrency or run index), xlabels: {x: text}."""
     ys = [y for s in series for _, y in s["pts"]]
     top, step = nice_max(max(ys) if ys else 1)
-    px = _x_positions(xs, log)
+    px = _x_positions(xs, log, [zone[0]] if zone else ())
     py = lambda y: MT + (1 - y / top) * (H - MT - MB)  # noqa: E731
     out = [f'<svg class="sb-svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
            f'aria-label="{html.escape(title)}"><title>{html.escape(title)}</title>']
+    if zone and zone[0] < max(xs):
+        out.append(_zone(px[zone[0]], zone[1]))
     for i in range(5):
         v = i * step
         out.append(f'<line class="sb-grid" x1="{ML}" x2="{W - MR}" y1="{py(v):.1f}" y2="{py(v):.1f}"/>'
@@ -59,10 +62,18 @@ def chart(title, ylabel, xs, xlabels, series, log=False, yunit=""):
         out.append(f'<text class="sb-tick" x="{px[x]:.1f}" y="{H - MB + 16}" text-anchor="middle">'
                    f'{html.escape(xlabels[x])}</text>')
     out.append(f'<text class="sb-tick" x="{ML}" y="{MT - 2}" text-anchor="start">{html.escape(ylabel)}</text>')
+    if xtitle:
+        out.append(f'<text class="sb-tick" x="{W - MR}" y="{H - 4}" text-anchor="end">{html.escape(xtitle)}</text>')
     for s in series:
         out.append(_series(s, px, py, yunit))
     out.append("</svg>")
     return "".join(out)
+
+
+def _zone(x_from, label):
+    """The shaded zone right of x_from (concurrency above the profile's decode rows) with its label."""
+    return (f'<rect class="sb-zone" x="{x_from:.1f}" y="{MT}" width="{W - MR - x_from:.1f}" height="{H - MT - MB}"><title>{html.escape(label)}</title></rect>'
+            f'<text class="sb-zone-label" x="{W - MR - 4}" y="{MT + 12}" text-anchor="end">{html.escape(label)}</text>')
 
 
 def _series(s, px, py, yunit):

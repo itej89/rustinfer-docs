@@ -42,12 +42,12 @@ def code(sha, n=12):
     return f'<code title="{esc(sha)}">{esc(sha[:n])}</code>'
 
 
-def delta(new, old, higher):
+def delta(new, old, higher, within=0.05):
     """'+12.3% better' / '-4.0% worse' / 'same' with an arrow; text, not colour alone."""
     if old in (None, 0) or new is None:
         return "-"
     pct = (new - old) / old * 100
-    if abs(pct) < 0.05:
+    if abs(pct) < within:
         return "= same"
     better = (pct > 0) == higher
     arrow = "&#9650;" if pct > 0 else "&#9660;"
@@ -67,31 +67,53 @@ def run_labels(run_list):
     return {i: f"M{i + 1}" for i in range(len(run_list))}
 
 
+def zone_of(run):
+    """(limit, label) of the shaded zone: concurrency above the profile's max batch includes queue wait in TTFT."""
+    limit = run["config"]["profile"]["max_batch"]
+    return (limit, f"above max batch {limit}: queue wait in TTFT")
+
+
+def point_label(point_run):
+    """The profile and flags of a run, for a marker's tooltip."""
+    c = point_run["config"]
+    return (f"max batch {c['profile']['max_batch']}, EP{c['parallelism']['ep']}, "
+            f"DP attention {'on' if c['parallelism']['dp_attention'] else 'off'}, {c['dispatch']}, {c['launches']}")
+
+
+def toggle(uid, total, per_gpu):
+    """A CSS-only switch between the all-GPU and the per-GPU throughput chart (no script)."""
+    return (f'<div class="sb-tog"><input type="radio" class="t-all" name="tg-{uid}" id="tg-{uid}-all" checked>'
+            f'<label for="tg-{uid}-all">All GPUs</label><input type="radio" class="t-per" name="tg-{uid}" id="tg-{uid}-per">'
+            f'<label for="tg-{uid}-per">Per GPU</label><figure class="sb-fig sb-tog-all">{total}</figure>'
+            f'<figure class="sb-fig sb-tog-per">{per_gpu}</figure></div>')
+
+
 def curves(run_list):
-    """Four concurrency-curve panels of the latest run, earlier runs faint."""
+    """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint."""
     latest, earlier = run_list[-1], run_list[:-1]
     xs = sorted({p["concurrency"] for r in run_list for p in r["points"]})
-    xl = {x: f"C={x}" for x in xs}
-    panels = []
+    xl = {x: str(x) for x in xs}
+    zone = zone_of(latest)
+    kw = dict(log=True, zone=zone, xtitle="concurrency")
+    leg = lambda rows: legend(rows + ([("earlier runs", "sb-prev", False, True)] if earlier else []))  # noqa: E731
+    charts = []
     for key, title, unit, _ in METRICS[:2]:
         series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, key, "sb-s1", name=f"M{len(run_list)} (latest)"))
-        panels.append(chart(title, unit.strip(), xs, xl, series, log=True, yunit=unit)
-                      + (legend([(f"M{len(run_list)} latest", "sb-s1", False, False)] +
-                                ([("earlier runs", "sb-prev", False, True)] if earlier else []))))
+        charts.append(chart(title, unit.strip(), xs, xl, series, yunit=unit, **kw) + leg([(f"M{len(run_list)} latest", "sb-s1", False, False)]))
+    panels = [toggle(latest["config_id"], charts[0], charts[1])]
     for row, title in (("ttft_ms", "Time to first token (ms)"), ("tpot_ms", "Time per output token (ms)")):
         series = [_curve(r, row + ".p50", "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, row + ".p99", "sb-s1", dash=True, name="p99"))
         series.append(_curve(latest, row + ".p50", "sb-s1", name="p50"))
-        panels.append(chart(title, "ms", xs, xl, series, log=True, yunit=" ms")
-                      + legend([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)] +
-                               ([("earlier runs p50", "sb-prev", False, True)] if earlier else [])))
-    return '<div class="sb-grid-charts">' + "".join(f'<figure class="sb-fig">{p}</figure>' for p in panels) + "</div>"
+        panels.append(f'<figure class="sb-fig">{chart(title, "ms", xs, xl, series, yunit=" ms", **kw)}'
+                      f'{leg([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)])}</figure>')
+    return '<div class="sb-grid-charts">' + "".join(p if p.startswith("<div") else p for p in panels) + "</div>"
 
 
 def _curve(run, key, cls, faint=False, dash=False, name=""):
     pts = [(p["concurrency"], get(p, key)) for p in run["points"]]
-    xt = {c: f"C={c}" for c, _ in pts}
+    xt = {c: f"C={c}, {point_label(run)}" for c, _ in pts}
     return {"name": name, "pts": pts, "cls": cls, "faint": faint, "dash": dash, "xtext": xt,
             "label": name if faint else None}
 
@@ -132,14 +154,25 @@ def delta_table(run_list):
 
 
 def latest_table(run):
-    rows = ["| C | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
-            "|---:|---:|---:|---:|---|---|---:|---:|"]
+    rows = ["| C | Profile and flags | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
+            "|---:|---|---:|---:|---:|---|---|---:|---:|"]
     for p in run["points"]:
         t, o = p["ttft_ms"], p["tpot_ms"]
-        rows.append(f"| {p['concurrency']} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
+        rows.append(f"| {p['concurrency']} | {esc(point_label(run))}{' (queued)' if p['concurrency'] > run['config']['profile']['max_batch'] else ''} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
                     f"{fmt(p['tokens_per_s_per_gpu'])} | {fmt(t['p50'])} / {fmt(t['p90'])} / {fmt(t['p99'])} | "
                     f"{fmt(o['p50'])} / {fmt(o['p90'])} / {fmt(o['p99'])} | {fmt(p['wall_s'])} | {p['failed_requests']} |")
     return "\n".join(rows)
+
+
+def queue_note(run):
+    """A sentence when some points run above the profile's max batch: those requests queue, so TTFT includes the wait."""
+    limit = run["config"]["profile"]["max_batch"]
+    over = [p["concurrency"] for p in run["points"] if p["concurrency"] > limit]
+    if not over:
+        return ""
+    return (f"Concurrency {', '.join(map(str, over))} exceeds the profile's max batch ({limit} per rank, DP attention on {run['config']['gpus']} ranks): "
+            "a request that waits in the queue has the wait in its time to first token, which is what these runs measure. "
+            "Why throughput and latency take the shape they do above the limit is unexplained until a run isolates it.")
 
 
 def config_table(cfg, run):
@@ -206,7 +239,7 @@ def model_section(model, records, pretuned):
                 "#### Milestones", "", milestone_key(run_list), "",
                 "#### Concurrency curves", "",
                 "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
-                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "",
+                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
                 "#### Improvement over time", "", over_time(run_list), "",
                 delta_table(run_list), "",
                 "#### Provenance", "", provenance_table(run_list, pretuned), ""]

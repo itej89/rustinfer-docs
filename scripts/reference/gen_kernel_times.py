@@ -20,6 +20,17 @@ from gen_scoreboard import delta, esc, code  # noqa: E402
 from sb_charts import fmt  # noqa: E402
 
 PHASE = "decode"
+PROFILE_NOISE_PCT = 1.0  # one profile per milestone: a change under 1 percent is shown as same, not as better or worse
+
+
+# Kernels whose launch reports the nominal bytes of the whole expert table, not what the routing reads:
+# their achieved bandwidth and roofline percent are not meaningful.
+NOMINAL_BYTES = ("moe_gemm",)
+
+
+def short(name):
+    """The kernel name without the target prefix (the hash stays: it names the compiled variant)."""
+    return name.split(".", 1)[1] if name.startswith("gfx950.") else name
 
 
 def kernel_table(run):
@@ -40,7 +51,13 @@ def kernel_table(run):
             cells.append(fmt(k["ms_per_step"]) if k else "-")
         t = by_top.get(n)
         roof = f"{fmt(t['roofline_pct'])}%" if t and "roofline_pct" in t else "no floor"
-        rows.append(f"| `{esc(n)}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {esc(t.get('bound', '-')) if t else '-'} |")
+        if t and short(n).startswith(NOMINAL_BYTES):
+            roof = "n/a (nominal bytes)"
+        rows.append(f"| `{esc(short(n))}` | " + " | ".join(cells) + f" | {fmt(t['share_pct']) + '%' if t else '-'} | {roof} | {'-' if not t or short(n).startswith(NOMINAL_BYTES) else esc(t.get('bound', '-'))} |")
+    listed = top.get("listed_share_pct")
+    if listed is not None and listed < 99.9:
+        rows.append(f"| device idle and kernels not in the report's lists | " + " | ".join("-" for _ in batches)
+                    + f" | {fmt(100 - listed)}% | | |")
     rows.append("| **Step (wall)** | " + " | ".join(f"**{fmt(run['batches'][b]['step_ms'])}**" for b in batches)
                 + " | | | |")
     rows.append("| device busy | " + " | ".join(fmt(run["batches"][b]["device_busy_ms"]) for b in batches) + " | | | |")
@@ -79,19 +96,36 @@ def share_chart(run):
     return "".join(out) + f'<div class="sb-legend">{legend}<span class="sb-key"><span class="sb-sw sb-fo"></span> other kernels and idle</span></div>'
 
 
+def family(name):
+    """The generator family of a kernel (`quantize`, `gemm`, `moe_gemm`): a re-tuned variant has a new hash, so a delta by
+    full name would miss it."""
+    return short(name).split(".")[0]
+
+
+def family_ms(record):
+    totals = {}
+    for k in record["kernels"]:
+        totals[family(k["name"])] = totals.get(family(k["name"]), 0.0) + k["ms_per_step"]
+    return totals
+
+
 def overlay(run_list):
-    """Step time and the top kernels across milestones at the largest common batch."""
+    """Step time, device busy time and each kernel family's time per step across milestones, at the largest common batch."""
     common = set.intersection(*[set(r["batches"]) for r in run_list])
     if len(run_list) < 2 or not common:
         return "One milestone recorded so far: the overlay starts with the second."
     b = max(common)
-    names = [k["name"] for k in sorted(run_list[-1]["batches"][b]["kernels"], key=lambda k: -k["ms_per_step"])[:8]]
-    rows = [f"Decode batch {b}, ms per step:", "", "| Kernel | Latest | vs previous milestone | vs baseline |", "|---|---:|---|---|"]
-    def at(run, n):
-        return next((k["ms_per_step"] for k in run["batches"][b]["kernels"] if k["name"] == n), None)
-    series = [("Step (wall)", [r["batches"][b]["step_ms"] for r in run_list])] + [(f"`{esc(n)}`", [at(r, n) for r in run_list]) for n in names]
+    recs = [r["batches"][b] for r in run_list]
+    fams = [family_ms(r) for r in recs]
+    names = sorted(fams[-1], key=lambda n: -fams[-1][n])[:8]
+    rows = [f"Decode batch {b}, ms per step (a change under 1 percent shows as same); kernels are summed by generator family because a re-tuned variant has a new name.", "",
+            "| | Latest | Previous milestone | vs previous | Baseline | vs baseline |", "|---|---:|---:|---|---:|---:|"]
+    series = [("Step (wall)", [r["step_ms"] for r in recs]), ("Device busy", [r["device_busy_ms"] for r in recs])]
+    series += [(f"`{esc(n)}`", [f.get(n) for f in fams]) for n in names]
     for label, vals in series:
-        rows.append(f"| {label} | {fmt(vals[-1])} | {delta(vals[-1], vals[-2], False)} | {delta(vals[-1], vals[0], False)} |")
+        prev, base = vals[-2], vals[0]
+        rows.append(f"| {label} | {fmt(vals[-1])} | {'-' if prev is None else fmt(prev)} | {delta(vals[-1], prev, False, within=PROFILE_NOISE_PCT)} | "
+                    f"{'-' if base is None else fmt(base)} | {delta(vals[-1], base, False, within=PROFILE_NOISE_PCT)} |")
     return "\n".join(rows)
 
 
@@ -107,11 +141,25 @@ def provenance(run_list, pretuned):
     return "\n".join(rows)
 
 
+UNTUNED_NOTE = ("**Not a performance profile.** These traces ran an untuned correctness catalog: their kernel times show "
+                "correctness-path kernels, not tuned ones. They are kept out of the headline numbers and of the overlay baselines above.")
+
+
+def untuned_section(runs):
+    out = ["### Untuned correctness traces", "", UNTUNED_NOTE, ""]
+    for run in runs:
+        out += [f"Milestone: {esc(run['milestone'])} ({run['date_utc'][:10]}), catalog state: untuned-correctness.", "", kernel_table(run), ""]
+    return "\n".join(out)
+
+
 def section(model, records, pretuned):
     runs = perfdata.profile_runs(records, PHASE)
-    if not runs:
+    untuned = perfdata.profile_runs(records, PHASE, untuned=True)
+    if not runs and not untuned:
         return ""
     out = [f"## {model} {{#{model}}}", ""]
+    if untuned:
+        out += [untuned_section(untuned), ""]
     by_config = {}
     for r in runs:
         by_config.setdefault(r["config_id"], []).append(r)
@@ -122,6 +170,7 @@ def section(model, records, pretuned):
                 f"dispatch {esc(cfg['dispatch'])}, launches {esc(cfg['launches'])}, weights {esc(cfg['quantization']['weights'])}, "
                 f"KV cache {esc(cfg['quantization']['kv_cache'])}. Latest milestone: {esc(last['milestone'])} ({last['date_utc'][:10]}).", "",
                 "#### Time per kernel per decode step", "", kernel_table(last), "",
+                "Roofline is shown where the launch's byte and FLOP counts describe the work; *n/a (nominal bytes)* marks the MoE GEMMs, which report the bytes of the whole local expert table rather than the experts the routing reads.", "",
                 "#### Share of the step", "", share_chart(last), "",
                 "#### Iteration overlay", "", overlay(run_list), "",
                 "#### Provenance", "", provenance(run_list, pretuned), ""]
