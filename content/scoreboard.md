@@ -74,7 +74,7 @@ The latest run's points:
 
 | | Git | Binary | Catalog | Which catalogue | Artifact | LLVM | Box | Driver / ROCm |
 |---|---|---|---|---|---|---|---|---|
-| M1 | <code title="64ac6f8547">64ac6f8547</code> | <code title="2cbd4ecd9f1fd357e0ea224fbee316e51bf5672a62daf65fab7de11536a05f3c">2cbd4ecd9f1f</code> | <code title="bdc16559ed10cb923d80fc9db2b57613c817fd0e23b8700ee96394dff0298d9a">bdc16559ed10</code> | not in the pretuned store yet | <code title="1f295e766f27df4301b5e20fdd7ad1a2a9aee3e02cd49fecc720853012e97e07">1f295e766f27</code> | llvm_identity 23.1.6 fork f8d591a9c2f4 | 8xMI350X | amdgpu 6.16.13, ROCm 10.1.0 (amd-smi 27.1.0) |
+| M1 | <code title="64ac6f8547">64ac6f8547</code> | <code title="2cbd4ecd9f1fd357e0ea224fbee316e51bf5672a62daf65fab7de11536a05f3c">2cbd4ecd9f1f</code> | <code title="bdc16559ed10cb923d80fc9db2b57613c817fd0e23b8700ee96394dff0298d9a">bdc16559ed10</code> | `pretuned/gfx950/deepseek-ai/DeepSeek-R1/ep8-static-fp8-b8/2026-12-06_r1-accept-b9-tp_barrier-v2`<br>ep8-static-fp8-b8 / r1-accept-b9-tp_barrier-v2 | <code title="1f295e766f27df4301b5e20fdd7ad1a2a9aee3e02cd49fecc720853012e97e07">1f295e766f27</code> | llvm_identity 23.1.6 fork f8d591a9c2f4 | 8xMI350X | amdgpu 6.16.13, ROCm 10.1.0 (amd-smi 27.1.0) |
 
 ### Per-op rows
 

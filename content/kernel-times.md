@@ -88,5 +88,5 @@ One milestone recorded so far: the overlay starts with the second.
 
 | | Date | Milestone | Git | Binary | Catalog | Which catalogue | Method |
 |---|---|---|---|---|---|---|---|
-| M1 | 2026-12-06 | baseline: clean main, eager event-timed profile (eager step 105 ms; the graph-replayed TPOT at C=1 is 75.6 ms) | <code title="64ac6f8547">64ac6f8547</code> | <code title="2cbd4ecd9f1fd357e0ea224fbee316e51bf5672a62daf65fab7de11536a05f3c">2cbd4ecd9f1f</code> | <code title="bdc16559ed10cb923d80fc9db2b57613c817fd0e23b8700ee96394dff0298d9a">bdc16559ed10</code> | not in the pretuned store yet | events |
+| M1 | 2026-12-06 | baseline: clean main, eager event-timed profile (eager step 105 ms; the graph-replayed TPOT at C=1 is 75.6 ms) | <code title="64ac6f8547">64ac6f8547</code> | <code title="2cbd4ecd9f1fd357e0ea224fbee316e51bf5672a62daf65fab7de11536a05f3c">2cbd4ecd9f1f</code> | <code title="bdc16559ed10cb923d80fc9db2b57613c817fd0e23b8700ee96394dff0298d9a">bdc16559ed10</code> | `pretuned/gfx950/deepseek-ai/DeepSeek-R1/ep8-static-fp8-b8/2026-12-06_r1-accept-b9-tp_barrier-v2` | events |
 
