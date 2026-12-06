@@ -254,9 +254,15 @@ def pretuned_entries():
         r = dict(zip(head, cells))
         cur = r.get("current", "none")
         m = re.search(r"/(\d{4}-\d{2}-\d{2})_([^/\s]+)/?$", cur)
+        r["current"] = cur
         r["iter_date"], r["label"] = (m.group(1), m.group(2)) if m else ("", "")
         rows.append(r)
     return rows
+
+
+def pretuned_flag_exists():
+    """`build --pretuned` is offered only once the CLI source has it."""
+    return "pretuned" in (RUSTINFER / "crates/rustinfer-cli/src/cli.rs").read_text(encoding="utf-8")
 
 
 def pretuned_line(confs, entries):
@@ -268,8 +274,12 @@ def pretuned_line(confs, entries):
     for e in sorted(mine, key=lambda e: e["config"]):
         if e["label"]:
             cur = (f"current iteration `{e['label']}` of {e['iter_date']}, **{e['status']}**"
-                   f", {e.get('freshness', '')}; use it with `rustinfer build --model {CKPT} "
-                   f"--target gfx950 --pretuned {e['config']} ...`")
+                   f", {e.get('freshness', '')}; "
+                   + (f"use it with `rustinfer build --model {CKPT} --target gfx950 "
+                      f"--pretuned {e['config']} ...`" if pretuned_flag_exists() else
+                      f"the catalog is in the rustinfer repository at `{e['current']}`; "
+                      "`build --pretuned` is not available yet, so pass the catalog file "
+                      "with `--catalog`"))
         else:
             cur = (f"no accepted iteration yet (**{e['status']}**, latest {e.get('date', '')}): "
                    "run the tune above")
