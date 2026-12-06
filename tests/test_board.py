@@ -324,6 +324,58 @@ class Board(unittest.TestCase):
         for run in perfdata.runs(perfdata.load()["m"]):
             self.assertEqual({workload for workload in [perfdata.workload(p) for p in run["points"]]}, {run["workload"]})
 
+    def pareto_records(self, isl=128, osl=256):
+        out = []
+        for conc, tpot, per_gpu in ((1, 50.0, 2.0), (8, 100.0, 10.0), (16, 100.0, 12.0)):
+            rec = sweep("m1", "2026-12-01T00:00:00Z", conc, per_gpu * 8, isl, osl)
+            rec["tpot_ms"] = {"p50": tpot, "p90": tpot + 1, "p99": tpot + 2}
+            out.append(rec)
+        return out
+
+    def test_the_pareto_chart_plots_per_gpu_throughput_against_interactivity_with_labels_and_a_queued_marker(self):
+        import re
+        from gen_scoreboard import pareto_view
+        os.environ["RUSTINFER_SRC"] = str(store(self.pareto_records()))
+        svg = pareto_view(perfdata.load()["m"], (128, 256))
+        cs = re.findall(r'<circle class="([^"]+)" cx="([0-9.]+)" cy="([0-9.]+)" r="4.5"><title>([^<]*)</title></circle>', svg)
+        self.assertEqual(len(cs), 3)
+        (_, x1, y1, tip1), (_, x8, y8, tip8), (c16, x16, _, tip16) = cs
+        self.assertIn("20.0 tok/s per user", tip1)  # 1000 / 50 ms, by hand
+        self.assertIn("10.0 tok/s per user", tip8)  # 1000 / 100 ms
+        self.assertGreater(float(x1), float(x8))  # more interactive is further right
+        self.assertGreater(float(y1), float(y8))  # less throughput per GPU is lower: smaller y value is higher on screen
+        self.assertEqual(x8, x16)  # same TPOT, same x
+        self.assertIn("2.00 tok/s per GPU", tip1)
+        self.assertEqual([label for label in re.findall(r'class="sb-plabel"[^>]*>([^<]*)<', svg)], ["1", "8", "16"])
+        self.assertIn("sb-dot-q", c16)  # 16 is above the max batch of 8
+        self.assertEqual([("sb-dot-q" in c) for c, *_ in cs], [False, False, True])
+        self.assertIn("queued (above max batch", tip16)
+        self.assertIn("1000 / TPOT p50", svg)
+        self.assertIn("output tokens/s per GPU", svg)
+
+    def test_the_pareto_chart_applies_the_workload_filter_and_sits_in_the_model_and_performance_tabs(self):
+        import re
+        from gen_scoreboard import pareto_view
+        recs = self.pareto_records(64, 64) + self.pareto_records(8192, 1024)
+        os.environ["RUSTINFER_SRC"] = str(store(recs))
+        loaded = perfdata.load()["m"]
+        only_64 = pareto_view(loaded, (64, 64))
+        self.assertIn("ISL/OSL 64/64", only_64)
+        self.assertNotIn("8192", only_64)
+        page = generate(store(recs))[MODEL_PAGE]
+        model_tab = re.search(r'id="panel-model".*?</section>\s*<section[^>]*id="panel-operator"', page, re.S).group(0)
+        perf_tab = re.search(r'id="panel-performance".*?</section>', page, re.S).group(0)
+        self.assertEqual(model_tab.count("Throughput per GPU against interactivity, ISL/OSL"), 4)  # a title, aria-label and svg title per workload
+        self.assertIn("ISL/OSL 8192/1024", re.search(r'<svg[^>]*aria-label="Throughput per GPU against interactivity[^"]*"', perf_tab).group(0))
+        self.assertNotIn("ISL/OSL 64/64", perf_tab)  # the headline chart uses the default (customer) workload only
+
+    def test_the_pareto_chart_has_no_series_without_data_and_names_only_our_own_configurations(self):
+        from sb_charts import pareto
+        empty = pareto("t", [], "x", "y")
+        self.assertNotIn("<circle", empty)
+        for name, text in generate(store(self.pareto_records())).items():
+            self.assertEqual(scan_board.scan(text), [], name)
+
     def test_delta_words(self):
         from gen_scoreboard import delta
         self.assertIn("+10.0% better", delta(110.0, 100.0, True))

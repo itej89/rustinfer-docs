@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 
 import perfdata  # noqa: E402
-from sb_charts import chart, fmt, legend  # noqa: E402
+from sb_charts import chart, fmt, legend, pareto  # noqa: E402
 
 METRICS = [  # (key in a point, title, unit, higher is better)
     ("tokens_per_s_total", "Output tokens/s, all GPUs", " tok/s", True),
@@ -221,9 +221,36 @@ def workload_label(w):
     return f"{w[0]}/{w[1]}" + (" (customer workload)" if w == perfdata.CUSTOMER_WORKLOAD else "")
 
 
+PARETO_X = "interactivity: tokens/s per user = 1000 / TPOT p50"
+PARETO_Y = "output tokens/s per GPU"
+
+
+def pareto_view(records, w):
+    """The Pareto chart of one workload: one curve per configuration (its latest milestone), points labelled by concurrency,
+    a hollow marker for a queued point (above the profile's max batch). Our own measurements only."""
+    latest = {}
+    for r in perfdata.runs(records, only=w):
+        latest[r["config_id"]] = r
+    series, legends = [], []
+    for slot, run in enumerate(latest.values()):
+        limit = run["config"]["profile"]["max_batch"]
+        c = run["config"]
+        name = f"{c['dispatch']}, max batch {limit}, EP{c['parallelism']['ep']}"
+        pts = [(1000.0 / p["tpot_ms"]["p50"], p["tokens_per_s_per_gpu"], str(p["concurrency"]), p["concurrency"] > limit,
+                f"C={p['concurrency']}, ISL/OSL {w[0]}/{w[1]}, {name}: {fmt(1000.0 / p['tpot_ms']['p50'])} tok/s per user, "
+                f"{fmt(p['tokens_per_s_per_gpu'])} tok/s per GPU" + (", queued (above max batch: wait in TTFT)" if p["concurrency"] > limit else ""))
+               for p in run["points"]]
+        cls = f"sb-s{slot + 1}" if slot < 3 else "sb-prev"
+        series.append({"name": name, "cls": cls, "pts": pts})
+        legends.append((name, cls, False, False))
+    chart_svg = pareto(f"Throughput per GPU against interactivity, ISL/OSL {w[0]}/{w[1]}", series, PARETO_X, PARETO_Y)
+    note = '<div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile\'s max batch).</span></div>'
+    return f'<figure class="sb-fig">{chart_svg}{legend(legends)}{note}</figure>'
+
+
 def configs_body(records, w, pretuned):
     """The per-configuration sections of one workload; the overlay and deltas compare this workload only."""
-    out = []
+    out = ["### Throughput per GPU against interactivity", "", pareto_view(records, w), ""]
     by_config = {}
     for r in perfdata.runs(records, only=w):
         by_config.setdefault(r["config_id"], []).append(r)

@@ -105,3 +105,35 @@ def legend(entries):
         items.append(f'<span class="sb-key"><svg width="26" height="10" aria-hidden="true">'
                      f'<line class="sb-line {cls}{style}{faint_cls}" x1="1" x2="25" y1="5" y2="5"/></svg> {html.escape(name)}</span>')
     return f'<div class="sb-legend">{"".join(items)}</div>'
+
+
+PW, PH = 560, 330
+
+
+def pareto(title, series, xtitle, ytitle):
+    """Throughput per GPU (y) against interactivity (x): one polyline per series in point order, a marker per point labelled
+    with its concurrency; a queued point (above the profile's max batch) has a hollow marker.
+    series: [{name, cls, pts: [(x, y, label, queued, tip)]}]."""
+    pts = [p for s in series for p in s["pts"]]
+    xmax, xstep = nice_max(max((p[0] for p in pts), default=1))
+    ymax, ystep = nice_max(max((p[1] for p in pts), default=1))
+    px = lambda x: ML + x / xmax * (PW - ML - MR)  # noqa: E731
+    py = lambda y: MT + (1 - y / ymax) * (PH - MT - MB)  # noqa: E731
+    out = [f'<svg class="sb-svg" viewBox="0 0 {PW} {PH}" width="{PW}" height="{PH}" role="img" aria-label="{html.escape(title)}">'
+           f'<title>{html.escape(title)}</title>']
+    for i in range(5):
+        out.append(f'<line class="sb-grid" x1="{ML}" x2="{PW - MR}" y1="{py(i * ystep):.1f}" y2="{py(i * ystep):.1f}"/>'
+                   f'<text class="sb-tick" x="{ML - 6}" y="{py(i * ystep) + 4:.1f}" text-anchor="end">{fmt(i * ystep)}</text>'
+                   f'<text class="sb-tick" x="{px(i * xstep):.1f}" y="{PH - MB + 16}" text-anchor="middle">{fmt(i * xstep)}</text>')
+    out.append(f'<line class="sb-axis" x1="{ML}" x2="{PW - MR}" y1="{py(0):.1f}" y2="{py(0):.1f}"/>'
+               f'<text class="sb-tick" x="{ML}" y="{MT - 2}">{html.escape(ytitle)}</text>'
+               f'<text class="sb-tick" x="{PW - MR}" y="{PH - 4}" text-anchor="end">{html.escape(xtitle)}</text>')
+    for s in series:
+        path = " ".join(f"{px(x):.1f},{py(y):.1f}" for x, y, *_ in s["pts"])
+        out.append(f'<polyline class="sb-line {s["cls"]}" fill="none" points="{path}"/>')
+        for x, y, label, queued, tip in s["pts"]:
+            cls = f'sb-dot {s["cls"]}' + (" sb-dot-q" if queued else "")
+            out.append(f'<circle class="{cls}" cx="{px(x):.1f}" cy="{py(y):.1f}" r="4.5"><title>{html.escape(tip)}</title></circle>'
+                       f'<text class="sb-plabel" x="{px(x) + 6:.1f}" y="{py(y) - 7:.1f}">{html.escape(label)}</text>')
+    out.append("</svg>")
+    return "".join(out)

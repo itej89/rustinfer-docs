@@ -20,7 +20,7 @@ import common  # noqa: E402
 import perfdata  # noqa: E402
 from gen_kernel_times import kernel_body  # noqa: E402
 from gen_performance import NOT_MEASURED, card, headline_block, tile, trend_charts  # noqa: E402
-from gen_scoreboard import delta, esc, fmt, model_body  # noqa: E402
+from gen_scoreboard import delta, esc, fmt, model_body, pareto_view  # noqa: E402
 
 TAB_MODEL, TAB_OPERATOR, TAB_KERNEL, TAB_PERFORMANCE, TAB_HOST = "model", "operator", "kernel", "performance", "host"
 TAB_TITLES = {TAB_MODEL: "Model Scoreboard", TAB_OPERATOR: "Operator Scoreboard", TAB_KERNEL: "Kernel Scoreboard",
@@ -78,7 +78,8 @@ def host_body(records):
 def performance_body(model, records, stat, pretuned, detail):
     """The Performance tab: headline strip, one trend chart per metric over milestones, status tiles."""
     block, latest = headline_block(records, detail)
-    return "\n\n".join([block, "### Improvement over time", trend_charts({model["key"]: records}),
+    headline_chart = pareto_view(records, perfdata.default_workload(records)) if latest else ""
+    return "\n\n".join([block, headline_chart, "### Improvement over time", trend_charts({model["key"]: records}),
                         "### Status", tile(model["key"], records, stat, pretuned, latest)])
 
 
