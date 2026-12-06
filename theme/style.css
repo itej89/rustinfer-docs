@@ -27,7 +27,7 @@
   --body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --measure: 110ch;
+  --measure: none;
   --nav: 268px;
   --gap: clamp(1rem, 2.5vw, 2rem);
 }
