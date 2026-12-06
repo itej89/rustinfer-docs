@@ -17,7 +17,7 @@ import pathlib
 
 SCHEMA = "rustinfer-perf-history-v1"
 SITE = pathlib.Path(__file__).resolve().parent
-KINDS = {"serve_sweep", "op", "step_profile", "accuracy"}
+KINDS = {"serve_sweep", "op", "step_profile", "accuracy", "host_load", "host_step", "host_kv", "host_router"}
 UNMEASURED = {"estimated", "model_derived", "predicted", "projected"}  # never a field of a measured record
 
 
@@ -125,11 +125,33 @@ def accuracy(records):
 
 
 def status(src=None):
-    """{model: status document} of docs/perf/status/<model>.json (the owner's acceptance with date and evidence)."""
+    """{model: status document} of docs/perf/status/<model>.json: the Hugging Face id and vendor (the model's page path),
+    the owner's acceptance with date and evidence. A document without vendor and hf_id stops the build, by file name."""
     out = {}
     for path in sorted((source(src) / "docs" / "perf" / "status").glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         if doc.get("schema") != "rustinfer-perf-status-v1":
             raise SystemExit(f"perfdata: {path.name}: not a rustinfer-perf-status-v1 document")
+        org, _, name = str(doc.get("hf_id", "")).partition("/")
+        if not doc.get("vendor") or not name or org != doc["vendor"]:
+            raise SystemExit(f"perfdata: {path.name}: vendor and hf_id are required, and hf_id must be <vendor>/<model>")
         out[path.stem] = doc
     return out
+
+
+def models_info(data, stat):
+    """[{key, vendor, name, hf_id, path}] of every model with history or a status file, vendor then name order.
+    A model with history and no status file stops the build, by name (its page path comes from the status file)."""
+    out = []
+    for key in sorted(set(data) | set(stat)):
+        if key not in stat:
+            raise SystemExit(f"perfdata: model {key} has history but no docs/perf/status/{key}.json with vendor and hf_id")
+        vendor, name = stat[key]["hf_id"].lower().split("/", 1)
+        out.append({"key": key, "vendor": vendor, "name": name, "hf_id": stat[key]["hf_id"],
+                    "path": f"scoreboard/{vendor}/{name}.html"})
+    return sorted(out, key=lambda m: (m["vendor"], m["name"]))
+
+
+def host_kinds(records):
+    """The host record kinds present (host_load, host_step, host_kv, host_router): they add the Host tab."""
+    return sorted({r["kind"] for r in records if r["kind"].startswith("host_")})
