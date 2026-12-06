@@ -93,3 +93,18 @@ def pretuned_index(src=None):
             index[sha] = {"path": rel, "config": doc.get("config") or manifest.parent.parent.name,
                           "iteration": doc.get("iteration") or manifest.parent.name}
     return index
+
+
+def profile_runs(records, phase="decode"):
+    """The step profiles of one phase grouped by (config_id, milestone), oldest first:
+    {"config_id", "milestone", "date_utc", "config", "provenance", "batches": {batch: record}}."""
+    by = {}
+    for r in records:
+        if r["kind"] != "step_profile" or r["phase"] != phase:
+            continue
+        run = by.setdefault((r["config_id"], r["milestone"]), {
+            "config_id": r["config_id"], "milestone": r["milestone"], "date_utc": r["date_utc"],
+            "config": r["config"], "provenance": r["provenance"], "batches": {}})
+        run["date_utc"] = min(run["date_utc"], r["date_utc"])
+        run["batches"][r["batch"]] = r
+    return sorted(by.values(), key=lambda x: x["date_utc"])
