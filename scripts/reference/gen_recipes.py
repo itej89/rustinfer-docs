@@ -225,7 +225,7 @@ def perf_block(ov):
                    f"`{pts[-1]['provenance']['git_sha'][:9]}`. "
                    f"Command shape: `rustinfer bench throughput --url http://127.0.0.1:8000 "
                    f"--dataset synthetic:in={ds.get('input_tokens')},out={ds.get('output_tokens')},"
-                   f"n={ds.get('requests')} --concurrency <C> --json-out sweep-<C>.json`.")
+                   f"n={ds.get('requests') if len({p['dataset'].get('requests') for p in pts}) == 1 else '<requests>'} --concurrency <C> --json-out sweep-<C>.json`.")
         out.append("")
     if (CONTENT / "scoreboard.md").exists():
         out.append(f"All records: [Scoreboard](scoreboard.html#{model}).")
@@ -393,7 +393,7 @@ def page(ov, confs, types, pretuned=()):
     live = perf_block(ov)
     if sec.get("performance"):
         live = "" if live.startswith("Not measured yet") else live
-        out += ["## 5. Performance", "", sec["performance"], ""] + ([live, ""] if live else [])
+        out += ["## 5. Performance", "", live if live else sec["performance"], ""]
     else:
         out += ["## 5. Performance", "", live, ""]
 
