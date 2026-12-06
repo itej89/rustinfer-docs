@@ -191,6 +191,21 @@ def hardware_facts(c):
     return gpus, " + ".join(par) or "single GPU"
 
 
+def scoreboard_path(model):
+    """The scoreboard's per-model page (site-root relative), from perfdata.models_info once the
+    restructured scoreboard is on the branch; None before."""
+    try:
+        import perfdata
+        if not hasattr(perfdata, "models_info"):
+            return None
+        for e in perfdata.models_info(perfdata.load(), perfdata.status()):
+            if e["key"] == model:
+                return e["path"]
+    except ImportError:
+        return None
+    return None
+
+
 def perf_block(ov):
     model = ov.get("scoreboard_model")
     try:
@@ -227,7 +242,12 @@ def perf_block(ov):
                    f"--dataset synthetic:in={ds.get('input_tokens')},out={ds.get('output_tokens')},"
                    f"n={ds.get('requests') if len({p['dataset'].get('requests') for p in pts}) == 1 else '<requests>'} --concurrency <C> --json-out sweep-<C>.json`.")
         out.append("")
-    if (CONTENT / "scoreboard.md").exists():
+    path = scoreboard_path(model)
+    if path:
+        out.append(f"All records: [Scoreboard]({path}#model), per operator "
+                   f"([#operator]({path}#operator)), per kernel ([#kernel]({path}#kernel)), "
+                   f"executive view ([#performance]({path}#performance)).")
+    elif (CONTENT / "scoreboard.md").exists():
         out.append(f"All records: [Scoreboard](scoreboard.html#{model}).")
     return "\n".join(out)
 
