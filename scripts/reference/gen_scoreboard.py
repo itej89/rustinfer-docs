@@ -155,12 +155,18 @@ def delta_table(run_list):
     return "\n".join(rows)
 
 
+def dtype_label(run):
+    """The numeric formats the run's config records: weights, and the KV cache."""
+    q = run["config"].get("quantization", {})
+    return f"weights {q.get('weights', 'unrecorded')}; KV {q.get('kv_cache', 'unrecorded')}"
+
+
 def latest_table(run):
-    rows = ["| ISL/OSL | C | Profile and flags | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
-            "|---|---:|---|---:|---:|---:|---|---|---:|---:|"]
+    rows = ["| ISL/OSL | C | Profile and flags | Dtype | Requests | Output tok/s | tok/s per GPU | TTFT p50 / p90 / p99 (ms) | TPOT p50 / p90 / p99 (ms) | Wall (s) | Failed |",
+            "|---|---:|---|---|---:|---:|---:|---|---|---:|---:|"]
     for p in run["points"]:
         t, o = p["ttft_ms"], p["tpot_ms"]
-        rows.append(f"| {run['workload'][0]}/{run['workload'][1]} | {p['concurrency']} | {esc(point_label(run))}{' (queued)' if p['concurrency'] > run['config']['profile']['max_batch'] else ''} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
+        rows.append(f"| {run['workload'][0]}/{run['workload'][1]} | {p['concurrency']} | {esc(point_label(run))}{' (queued)' if p['concurrency'] > run['config']['profile']['max_batch'] else ''} | {esc(dtype_label(run))} | {p['dataset']['requests']} | {fmt(p['tokens_per_s_total'])} | "
                     f"{fmt(p['tokens_per_s_per_gpu'])} | {fmt(t['p50'])} / {fmt(t['p90'])} / {fmt(t['p99'])} | "
                     f"{fmt(o['p50'])} / {fmt(o['p90'])} / {fmt(o['p99'])} | {fmt(p['wall_s'])} | {p['failed_requests']} |")
     return "\n".join(rows)
