@@ -1518,7 +1518,7 @@
   },
   {
    "number": 150,
-   "title": "RI-NFR-006 defect: decode GEMM (m=1) at 0.28–0.74 of AITER",
+   "title": "RI-NFR-006 defect: decode GEMM (m=1): performance defect against the reference kernel",
    "state": "closed",
    "closed_at": "2026-11-21",
    "labels": [
@@ -1532,7 +1532,7 @@
   },
   {
    "number": 151,
-   "title": "RI-NFR-006 defect: GEMM m=32 large shapes at 0.68–0.97 of AITER",
+   "title": "RI-NFR-006 defect: GEMM m=32 large shapes: performance defect against the reference kernel",
    "state": "closed",
    "closed_at": "2026-11-21",
    "labels": [
@@ -1560,7 +1560,7 @@
   },
   {
    "number": 153,
-   "title": "RI-NFR-006 defect: rmsnorm at 0.41–0.64 of AITER",
+   "title": "RI-NFR-006 defect: rmsnorm: performance defect against the reference kernel",
    "state": "closed",
    "closed_at": "2026-11-19",
    "labels": [
@@ -2110,7 +2110,7 @@
   },
   {
    "number": 246,
-   "title": "Acceptance: Llama-3-8B FP8 at batch 64, 1k/1k, at least 100% of vLLM with AITER (RI-NFR-003)",
+   "title": "Acceptance: Llama-3-8B FP8 at batch 64, 1k/1k, a throughput target against the reference serving stack (RI-NFR-003)",
    "state": "open",
    "closed_at": "",
    "labels": [
