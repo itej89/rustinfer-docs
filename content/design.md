@@ -71,10 +71,10 @@ of the runtime. Every attention and KV-write node names its group in
 
 **Operators.** The operators are one static registry in `registry.rs`, an
 `OperatorSpec` of release, arity and dtype rules per operator, 62 of them,
-kept in `OpKind::ALL` order by a unit test: the dense and attention operators
-of the first release, the collective and the speculative-decoding operators
-of the second, and the MoE, MLA, linear-attention, vision, audio, diffusion
-and adapter operators of the third. One `operators!` list generates `Op`,
+kept in `OpKind::ALL` order by a unit test: the 17 dense and attention operators
+of the first release, mixed attention, speculative `verify` and `advance_spec` and the
+`collective` of the second (4), and the MoE, MLA, linear-attention, vision, audio, diffusion
+and adapter operators of the third (41). One `operators!` list generates `Op`,
 `OpKind`, `COUNT` and `ALL`, the two enums are not `#[non_exhaustive]` so a
 new operator fails to compile until every match handles it, and the registry
 has an `implicit_operands` column naming the operands a launcher adds beyond
