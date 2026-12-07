@@ -10,122 +10,41 @@
    "id": "cli",
    "container": "c-cli",
    "title": "Component diagram for rustinfer: the CLI binary",
-   "intro": "The binary is the crate rustinfer-cli: four modules over the library. It is the only crate that names every backend, so a target is selected only through its registry (RI-TGT-004)."
+   "intro": "The binary is the crate rustinfer-cli: its modules over the library, including the HTTP server (serve). It is the only crate that names every backend, so a target is selected only through its registry (RI-TGT-004)."
+  },
+  {
+   "id": "tooling",
+   "container": "c-xtask",
+   "title": "Component diagram for rustinfer: the repository tooling",
+   "intro": "One crate, rustinfer-xtask, outside the product: no product crate depends on it, and it holds the gate, the performance board and the catalog and fixture tools."
   }
  ],
  "components": [
   {
-   "id": "cli-main",
-   "view": "cli",
-   "module": "main.rs",
-   "layer": "interfaces",
-   "name": "main",
-   "desc": "Startup: settings from the environment, logging, the version manifest line, then dispatch.",
-   "types": [
-    "main",
-    "COMPONENT"
-   ],
-   "issues": [
-    2
-   ],
-   "uses": [
-    "rustinfer-core"
-   ]
-  },
-  {
-   "id": "cli-commands",
-   "view": "cli",
-   "module": "commands.rs",
-   "layer": "interfaces",
-   "name": "commands",
-   "desc": "Dispatch: build, inspect, run, tune, bench, serve. Those whose issues are open answer NotImplemented.",
-   "types": [
-    "dispatch",
-    "LoadOptions"
-   ],
-   "issues": [
-    11,
-    14
-   ],
-   "uses": [
-    "rustinfer-compiler",
-    "rustinfer-runtime",
-    "rustinfer-artifact",
-    "rustinfer-kc",
-    "rustinfer-frontend"
-   ],
-   "page": "getting-started.html"
-  },
-  {
-   "id": "cli-targets",
-   "view": "cli",
-   "module": "targets.rs",
-   "layer": "interfaces",
-   "name": "targets",
-   "desc": "The architecture registry: every backend's entry, and target selection by architecture string.",
-   "types": [
-    "registry",
-    "resolve"
-   ],
-   "issues": [
-    5
-   ],
-   "uses": [
-    "rustinfer-target",
-    "rustinfer-target-rocm",
-    "rustinfer-target-riscv-vector",
-    "rustinfer-target-riscv-mesh",
-    "rustinfer-target-spirv-vulkan"
-   ]
-  },
-  {
-   "id": "cli-cli",
-   "view": "cli",
-   "module": "cli.rs",
-   "layer": "interfaces",
-   "name": "cli",
-   "desc": "Arguments, exit codes, --format json|text; results on stdout, diagnostics on stderr.",
-   "types": [
-    "Cli",
-    "Command",
-    "BuildArgs",
-    "RunArgs",
-    "ServeArgs"
-   ],
-   "issues": [
-    2
-   ],
-   "uses": [
-    "rustinfer-core"
-   ]
-  },
-  {
-   "id": "cli-error",
-   "view": "cli",
-   "module": "error.rs",
-   "layer": "interfaces",
-   "name": "error",
-   "desc": "One structured error per command, each carrying its component and code.",
-   "types": [
-    "Error"
-   ],
-   "issues": [
-    2
-   ],
-   "uses": [
-    "rustinfer-core"
-   ]
-  },
-  {
    "id": "rustinfer-runtime",
    "view": "library",
    "layer": "runtime",
-   "desc": "Executor, scheduler, KV cache and sampler. Today the kernel record read from an artifact.",
+   "desc": "The unified runtime: the Engine loads an artifact on a target and runs its Plan; the in-flight scheduler (chunked prefill, decode-priority prefill cap, pause by recompute or swap), the KV block pool with prefix cache, the KV tier manager's CPU side, HIP graph capture and replay, tensor- and data-parallel lockstep, the sampler, guided decoding, beam search, LoRA adapters and the profiler. The speculative-decoding controller is a library in it, not yet driven by the engine.",
    "types": [
-    "kernel_from_artifact"
+    "Engine",
+    "Executor",
+    "EngineConfig",
+    "BlockPool",
+    "StreamResponse",
+    "scheduler",
+    "tier",
+    "spec"
    ],
    "issues": [
-    13
+    13,
+    663,
+    666,
+    679,
+    1067,
+    1068,
+    1001,
+    1003,
+    1063
    ],
    "page": "runtime.html"
   },
@@ -133,7 +52,7 @@
    "id": "rustinfer-sluice",
    "view": "library",
    "layer": "runtime",
-   "desc": "The weight streamer: checkpoint byte ranges to device memory, with the layout transform on the way.",
+   "desc": "The weight streamer: checkpoint byte ranges to device memory through a bounded staging pool and copy streams, with the layout transform on the way; reads can bypass the page cache through rustinfer-storage.",
    "types": [
     "Sluice",
     "SluiceConfig",
@@ -142,7 +61,9 @@
    ],
    "issues": [
     18,
-    39
+    39,
+    657,
+    1086
    ],
    "page": "sluice.html"
   },
@@ -150,15 +71,18 @@
    "id": "rustinfer-planner",
    "view": "library",
    "layer": "runtime",
-   "desc": "Topology, discovery and placement of a Model IR document on devices.",
+   "desc": "Topology, discovery and placement of a Model IR document on devices, with a cost-model planner beside the single-device one.",
    "types": [
     "Topology",
     "Planner",
     "SingleDevicePlanner",
+    "CostModelPlanner",
     "Placement"
    ],
    "issues": [
-    15
+    15,
+    249,
+    250
    ],
    "page": "planner.html"
   },
@@ -166,16 +90,22 @@
    "id": "rustinfer-frontend",
    "view": "library",
    "layer": "compiler",
-   "desc": "A Hugging Face checkpoint to Model IR, the weight manifest and the checkpoint identity; one Architecture per family (the seam).",
+   "desc": "A Hugging Face checkpoint to Model IR, the weight manifest and the checkpoint identity; one Architecture per family (the seam): the Llama family, MLA with MoE (DeepSeek, Kimi), hybrid linear attention, and the vision encoders of Qwen3-VL and Kimi; the quantization formats of Quark, compressed-tensors, FP8 and MXFP4; the tokenizers; MTP heads.",
    "types": [
     "ModelConfig",
     "LlamaConfig",
+    "DeepseekConfig",
+    "Qwen3VlConfig",
     "lower",
+    "lower_mtp",
     "Lowered"
    ],
    "issues": [
     6,
-    35
+    35,
+    487,
+    488,
+    836
    ],
    "page": "frontend.html"
   },
@@ -183,12 +113,18 @@
    "id": "rustinfer-compiler",
    "view": "library",
    "layer": "compiler",
-   "desc": "The graph compiler: the pass pipeline from Model IR to a Plan under a profile.",
+   "desc": "The graph compiler: the pass pipeline from Model IR to a Plan under a profile, including precision and fusion passes, tensor-parallel and expert-parallel sharding, collective insertion and the generated-kernel keys of every operator.",
    "types": [
-    "kernel_to_artifact"
+    "compile",
+    "BuildOptions",
+    "shard_document",
+    "place_experts",
+    "GeneratedProvider"
    ],
    "issues": [
-    10
+    10,
+    251,
+    315
    ],
    "page": "graph-compiler.html"
   },
@@ -234,12 +170,13 @@
    "id": "rustinfer-kir",
    "view": "library",
    "layer": "kernels",
-   "desc": "Kernel IR: the kir dialect, the typed builder every generator emits through, the program it records, the target capability description and the compiler settings. Names no architecture, instruction or lowering (RI-KC-014, ADR-011).",
+   "desc": "Kernel IR: the kir dialect, the typed builder every generator emits through, the program it records, the communication operations (comm.*), the status-ring word format, the target capability description and the compiler settings. Names no architecture, instruction or lowering (RI-KC-014, ADR-011).",
    "types": [
     "KernelBuilder",
     "TileProgram",
     "Capabilities",
-    "CompilerSettings"
+    "CompilerSettings",
+    "CommAttrs"
    ],
    "issues": [
     7,
@@ -251,13 +188,17 @@
    "id": "rustinfer-generators",
    "view": "library",
    "layer": "kernels",
-   "desc": "The R1 kernel generators: Rust functions that take a parameter struct and emit Kernel IR through the builder, each with a documented parameter space; architecture-agnostic, depending only on rustinfer-kir, rustinfer-core and rustinfer-mir (RI-KC-001, RI-KC-005, ADR-011).",
+   "desc": "The kernel generators: Rust functions that take a parameter struct and emit Kernel IR through the builder, each with a documented parameter space: GEMM, attention, MLA, MoE, collectives, expert exchange, sampling, speculative verify, linear attention, vision, audio and diffusion operators; architecture-agnostic, depending only on rustinfer-kir, rustinfer-core and rustinfer-mir (RI-KC-001, RI-KC-005, ADR-011).",
    "types": [
     "Generator",
     "Parameters"
    ],
    "issues": [
-    9
+    9,
+    300,
+    396,
+    397,
+    398
    ],
    "page": "kernel-compiler.html"
   },
@@ -265,7 +206,7 @@
    "id": "rustinfer-kc",
    "view": "library",
    "layer": "kernels",
-   "desc": "The kernel compiler: the passes, the CPU reference and validation, the in-process lowering through MLIR/LLVM 23 to gfx942 and gfx950 code objects linked by lld, the catalog and the autotuner (`tune`).",
+   "desc": "The kernel compiler: the passes, the CPU interpreter and validation, the in-process lowering through MLIR/LLVM 23 to gfx942 and gfx950 code objects linked by lld, the catalog and the autotuner (tune over several devices, graph-gated timing).",
    "types": [
     "KernelModule",
     "CodeObject",
@@ -276,7 +217,10 @@
    "issues": [
     7,
     8,
-    9
+    9,
+    38,
+    123,
+    863
    ],
    "page": "kernel-compiler.html"
   },
@@ -284,14 +228,15 @@
    "id": "rustinfer-target",
    "view": "library",
    "layer": "targets",
-   "desc": "The Target, Catalog, Device and Launcher traits, the registry entry, and the cpu module: the f32 reference every backend is checked against.",
+   "desc": "The Target, Catalog, Device and Launcher traits, the registry entry, the profiler contract, and the cpu module: the f32 reference every backend is checked against, including MoE, MLA, linear attention, vision, audio and diffusion references and a socket-group CPU collective.",
    "types": [
     "Target",
     "Device",
     "Catalog",
     "Launcher",
     "CpuTarget",
-    "Registry"
+    "Registry",
+    "SocketGroup"
    ],
    "issues": [
     5,
@@ -304,7 +249,7 @@
    "id": "rustinfer-target-rocm",
    "view": "library",
    "layer": "targets",
-   "desc": "The ROCm backend for gfx942 and gfx950: the HIP 7 runtime behind one FFI module, opened with dlopen; architecture from gcnArchName, resource check before loading.",
+   "desc": "The ROCm backend for gfx942 and gfx950: the HIP 7 runtime behind one FFI module, opened with dlopen; architecture from gcnArchName, resource check before loading, prepared launches, graph capture and replay, priority streams, peer mappings and the cross-process collectives (own kernels, no RCCL), the dispatch tracer and the rocprofiler hook.",
    "types": [
     "RocmTarget",
     "RocmDevice",
@@ -312,7 +257,10 @@
     "DeviceLimits"
    ],
    "issues": [
-    12
+    12,
+    59,
+    114,
+    167
    ],
    "page": "hardware.html"
   },
@@ -353,17 +301,334 @@
    "id": "rustinfer-core",
    "view": "library",
    "layer": "foundation",
-   "desc": "Constants, settings, structured errors, key=value logging, the version manifest.",
+   "desc": "Constants, settings, structured errors, the device-status code tree, key=value logging and the multi-threaded logger with its flight recorder, the version manifest.",
    "types": [
     "Settings",
     "ErrorCode",
     "ManifestEntry",
-    "KvDtype"
+    "KvDtype",
+    "status",
+    "logger"
+   ],
+   "issues": [
+    2,
+    918
+   ],
+   "page": "design.html"
+  },
+  {
+   "id": "rustinfer-ringmap",
+   "view": "library",
+   "layer": "foundation",
+   "desc": "A file-backed shared memory region of atomic words with a validated header: the ring file of the logger and flight recorder (ADR-024). Its unsafe code is the mapping, in one ffi module.",
+   "types": [
+    "RingMap",
+    "Header"
+   ],
+   "issues": [
+    918
+   ],
+   "code": [
+    "crates/rustinfer-ringmap/src/header.rs"
+   ]
+  },
+  {
+   "id": "rustinfer-net",
+   "view": "library",
+   "layer": "comm",
+   "desc": "The communication layer under the collectives and expert exchange (ADR-022): one transport interface with one-sided put, get, signal, wait, fence and atomics over a symmetric heap; three simulated backends, an IBGDA-style backend over a software NIC, and the conformance suite every backend must pass. No GPU or network backend is driven yet.",
+   "types": [
+    "Transport",
+    "Endpoint",
+    "CommOp",
+    "SignalWord",
+    "CommError"
+   ],
+   "issues": [
+    609
+   ],
+   "code": [
+    "crates/rustinfer-net/src/transport.rs"
+   ]
+  },
+  {
+   "id": "rustinfer-nic-ainic",
+   "view": "library",
+   "layer": "comm",
+   "desc": "The AMD AI NIC provider's pure parts: encoders and decoders of work-queue and completion entries and doorbell values, tested against hand-assembled vectors. Reports unverified until a device run.",
+   "types": [
+    "wqe",
+    "cqe",
+    "doorbell",
+    "status",
+    "caps"
+   ],
+   "issues": [
+    627
+   ],
+   "code": [
+    "crates/rustinfer-nic-ainic/src/wqe.rs"
+   ]
+  },
+  {
+   "id": "rustinfer-nic-mlx5",
+   "view": "library",
+   "layer": "comm",
+   "desc": "The mlx5 NIC provider's pure parts: send-queue entry encoders, completion decoders and doorbell values from the published layouts, tested against hand-assembled vectors. Reports unverified until a device run.",
+   "types": [
+    "wqe",
+    "cqe",
+    "doorbell",
+    "status",
+    "caps"
+   ],
+   "issues": [
+    628
+   ],
+   "code": [
+    "crates/rustinfer-nic-mlx5/src/wqe.rs"
+   ]
+  },
+  {
+   "id": "rustinfer-storage",
+   "view": "library",
+   "layer": "comm",
+   "desc": "Storage transports behind one backend contract: an O_DIRECT pool, an io_uring backend, the NVMe command layer with a software controller model, the KV cold store and NVMe-oF over TCP with a software target; the weight loader and the cold KV tier use it. No NVMe device is driven directly.",
+   "types": [
+    "StorageBackend",
+    "DirectPool",
+    "ColdStore",
+    "StorageError"
+   ],
+   "issues": [
+    1079,
+    1083,
+    1091
+   ]
+  },
+  {
+   "id": "rustinfer-xtask",
+   "view": "tooling",
+   "layer": "tooling",
+   "desc": "The repository's own tools, in Rust: the staged gate and its static checks, the parallel test runner, the performance board (record, diff, noise, ingest), the pretuned-catalog archive, the model-verification reports and the fixture generators.",
+   "types": [
+    "gate",
+    "perfboard",
+    "pretuned",
+    "verify",
+    "par_tests"
+   ],
+   "issues": [
+    538,
+    966
+   ]
+  },
+  {
+   "id": "cli-main",
+   "view": "cli",
+   "module": "main.rs",
+   "layer": "interfaces",
+   "name": "main",
+   "desc": "Startup: settings from the environment, the logger and flight recorder, the version manifest line, then dispatch.",
+   "types": [
+    "main",
+    "COMPONENT"
    ],
    "issues": [
     2
    ],
-   "page": "design.html"
+   "uses": [
+    "rustinfer-core"
+   ]
+  },
+  {
+   "id": "cli-commands",
+   "view": "cli",
+   "module": "commands.rs",
+   "layer": "interfaces",
+   "name": "commands",
+   "desc": "Dispatch and the small commands: inspect, logs, compare-logits and catalog verify/merge.",
+   "types": [
+    "dispatch",
+    "LoadOptions"
+   ],
+   "issues": [
+    11,
+    14,
+    863,
+    1055
+   ],
+   "uses": [
+    "rustinfer-compiler",
+    "rustinfer-runtime",
+    "rustinfer-artifact",
+    "rustinfer-kc",
+    "rustinfer-frontend"
+   ],
+   "page": "getting-started.html"
+  },
+  {
+   "id": "cli-targets",
+   "view": "cli",
+   "module": "targets.rs",
+   "layer": "interfaces",
+   "name": "targets",
+   "desc": "The architecture registry: every backend's entry, and target selection by architecture string.",
+   "types": [
+    "registry",
+    "resolve"
+   ],
+   "issues": [
+    5
+   ],
+   "uses": [
+    "rustinfer-target",
+    "rustinfer-target-rocm",
+    "rustinfer-target-riscv-vector",
+    "rustinfer-target-riscv-mesh",
+    "rustinfer-target-spirv-vulkan"
+   ]
+  },
+  {
+   "id": "cli-cli",
+   "view": "cli",
+   "module": "cli.rs",
+   "layer": "interfaces",
+   "name": "cli",
+   "desc": "Arguments, exit codes, --format json|text; results on stdout, diagnostics on stderr; one structured error per command carrying its component and code.",
+   "types": [
+    "Cli",
+    "Command",
+    "BuildArgs",
+    "RunArgs",
+    "ServeArgs",
+    "TuneArgs"
+   ],
+   "issues": [
+    2
+   ],
+   "uses": [
+    "rustinfer-core"
+   ]
+  },
+  {
+   "id": "cli-build",
+   "view": "cli",
+   "module": "build.rs",
+   "layer": "interfaces",
+   "name": "build",
+   "desc": "build: lowers the checkpoint, compiles a Plan per rank for --tp, --ep and the resident weight layout, writes the .rie artifacts into the cache.",
+   "types": [
+    "build"
+   ],
+   "issues": [
+    11,
+    251,
+    315
+   ],
+   "uses": [
+    "rustinfer-frontend",
+    "rustinfer-compiler",
+    "rustinfer-artifact",
+    "rustinfer-kc"
+   ]
+  },
+  {
+   "id": "cli-run",
+   "view": "cli",
+   "module": "run.rs",
+   "layer": "interfaces",
+   "name": "run",
+   "desc": "run: loads an artifact on a target, replays captured graphs, prints tokens; --tp and --ep start the rank group (tp.rs) and the data-parallel lockstep.",
+   "types": [
+    "run"
+   ],
+   "issues": [
+    14,
+    252,
+    666
+   ],
+   "uses": [
+    "rustinfer-runtime",
+    "rustinfer-sluice",
+    "rustinfer-target"
+   ]
+  },
+  {
+   "id": "cli-serve",
+   "view": "cli",
+   "module": "serve/mod.rs",
+   "layer": "interfaces",
+   "name": "serve",
+   "desc": "serve: the OpenAI-shaped HTTP server in front of the executor: completions and chat with streaming, logprobs, image inputs, a bounded queue, drain, and /metrics in the Prometheus text format.",
+   "types": [
+    "serve"
+   ],
+   "issues": [
+    302,
+    514,
+    599
+   ],
+   "uses": [
+    "rustinfer-runtime",
+    "rustinfer-frontend"
+   ]
+  },
+  {
+   "id": "cli-tune",
+   "view": "cli",
+   "module": "tune.rs",
+   "layer": "interfaces",
+   "name": "tune",
+   "desc": "tune: the autotuner's command: R1 shapes or --shapes files, a worker per device with --devices, model-driven key sets, catalog output that is never overwritten.",
+   "types": [
+    "tune"
+   ],
+   "issues": [
+    9,
+    123
+   ],
+   "uses": [
+    "rustinfer-kc",
+    "rustinfer-target-rocm"
+   ]
+  },
+  {
+   "id": "cli-bench",
+   "view": "cli",
+   "module": "bench.rs",
+   "layer": "interfaces",
+   "name": "bench",
+   "desc": "bench: throughput and latency over a serve or an engine, kernel and op timing against a tuning catalog, with sampled clocks and a report.",
+   "types": [
+    "bench"
+   ],
+   "issues": [
+    725
+   ],
+   "uses": [
+    "rustinfer-runtime",
+    "rustinfer-kc"
+   ]
+  },
+  {
+   "id": "cli-tp",
+   "view": "cli",
+   "module": "tp.rs",
+   "layer": "interfaces",
+   "name": "tp",
+   "desc": "The rank launcher: one process per rank for --tp and --ep, the rank group over a Unix socket, and the per-rank build and weight slices.",
+   "types": [
+    "TP_RANK_ENV"
+   ],
+   "issues": [
+    251,
+    252
+   ],
+   "uses": [
+    "rustinfer-target",
+    "rustinfer-compiler"
+   ]
   }
  ]
 }

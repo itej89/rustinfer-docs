@@ -1,15 +1,21 @@
 {
  "title": "Container diagram for rustinfer",
- "intro": "The separately runnable or storing units inside rustinfer, and the stores and devices it touches. A container with components opens its component view.",
+ "intro": "The separately runnable or storing units inside rustinfer, and the stores and devices it touches. A container with components opens its component view. Units marked later are designed, not built.",
  "containers": [
-  {"id": "c-cli", "name": "rustinfer CLI", "type": "Container", "tech": "Rust binary", "desc": "The one command: build, inspect, run, tune; bench from R2, serve from R3.", "issues": [2, 11, 14], "link": "#c4-components-cli"},
-  {"id": "c-lib", "name": "rustinfer library", "type": "Container", "tech": "Rust crates", "desc": "The engine as a library: compile a checkpoint, load an artifact, enqueue requests and await responses.", "issues": [3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 18], "link": "#c4-components-library"},
-  {"id": "c-http", "name": "HTTP server", "type": "Container", "tech": "Rust, HTTP/1.1, SSE", "desc": "OpenAI-shaped completions over HTTP, with metrics for Prometheus.", "release": "R3"},
-  {"id": "c-device", "name": "GPU device boundary", "type": "Container", "tech": "HIP runtime, one FFI module", "desc": "Where host memory ends: device buffers, streams, events and the loaded code objects.", "issues": [12]}
+  {"id": "c-cli", "name": "rustinfer CLI", "type": "Container", "tech": "Rust binary", "desc": "The one command: build, inspect, run, tune (over several devices), bench, serve, profile, logs, compare-logits and catalog verify/merge.", "issues": [2, 11, 14, 123], "link": "#c4-components-cli", "group": "entry"},
+  {"id": "c-lib", "name": "rustinfer library", "type": "Container", "tech": "Rust crates", "desc": "The engine as a library: compile a checkpoint, load an artifact, enqueue requests and await responses; the continuous-batching scheduler, the KV block pool with prefix cache and the HIP graph capture and replay live here.", "issues": [3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 18, 255], "link": "#c4-components-library", "group": "entry"},
+  {"id": "c-http", "name": "HTTP server", "type": "Container", "tech": "Rust, HTTP/1.1, SSE; the serve command of the same binary", "desc": "OpenAI-shaped completions and chat over HTTP with streaming, a bounded queue answered 429 or 503 when full, and /metrics for Prometheus.", "issues": [302, 514, 599], "group": "entry"},
+  {"id": "c-ranks", "name": "Rank group", "type": "Container", "tech": "one process and one GPU per rank; Unix-socket group; peer memory", "desc": "A run or serve with --tp N or --ep N starts one process per rank. The ranks step in lockstep, tensor-parallel collectives and expert-parallel all-to-all read peer memory over xGMI, and data-parallel attention gives each rank its own requests and KV.", "issues": [251, 252, 185, 315, 316, 666], "group": "back"},
+  {"id": "c-device", "name": "GPU device boundary", "type": "Container", "tech": "HIP runtime, one FFI module", "desc": "Where host memory ends: device buffers, streams, events, graphs, peer mappings and the loaded code objects.", "issues": [12], "group": "back"},
+  {"id": "c-xtask", "name": "Repository tooling", "type": "Container", "tech": "Rust binary (xtask); no product crate depends on it", "desc": "The staged gate and its static checks, the parallel test runner, the performance board, the pretuned-catalog archive and the fixture generators.", "issues": [538, 966], "group": "tool"}
  ],
  "stores": [
   {"id": "s-artifact", "name": ".rie artifact", "type": "Data store", "tech": "file in RUSTINFER_CACHE_DIR", "desc": "A cache: the Plan, the kernels and the weight manifest, hashed and bound to the checkpoint's identity.", "issues": [4]},
-  {"id": "s-catalog", "name": "Tuning catalog", "type": "Data store", "tech": "file, per target", "desc": "The autotuner's measured choices, a cache independent of any artifact (RI-ART-010).", "issues": [4, 9]},
+  {"id": "s-catalog", "name": "Tuning catalog", "type": "Data store", "tech": "file, per target", "desc": "The autotuner's measured choices, a cache independent of any artifact (RI-ART-010); tune writes it per target, over several devices, and catalog merge combines two.", "issues": [4, 9, 123]},
+  {"id": "s-pretuned", "name": "Pretuned catalogs", "type": "Data store", "tech": "files under pretuned/, archived per iteration with a manifest", "desc": "Measured catalogs kept per model, target and configuration, each iteration archived and never deleted; a build reads one as its tuning catalog.", "issues": [961]},
+  {"id": "s-logs", "name": "Log ring and history", "type": "Data store", "tech": "ring file on a memory file system; GUID-named history file", "desc": "The multi-threaded logger's per-thread rings (the flight recorder, readable after a killed run) and the history file a flusher thread appends; rustinfer logs merges them in timestamp order.", "issues": [918]},
+  {"id": "s-kvtier", "name": "KV tiers", "type": "Data store", "tech": "host DRAM, local NVMe, NVMe-oF", "desc": "Where a KV block goes when it leaves the GPU pool: the tier table and the spill-and-restore state machine run against a fake and a simulated copy engine. Only the CPU target has a copy path; the device and NVMe tiers are designed.", "issues": [1063, 1067, 1068, 1070, 1073]},
+  {"id": "s-perf", "name": "Performance history", "type": "Data store", "tech": "JSON lines, one measured point per line with its provenance", "desc": "Our own per-op and end-to-end measurements, ingested by xtask and read by the performance board; no other system is measured.", "issues": [725, 926], "group": "tool"},
   {"id": "s-checkpoint", "name": "Checkpoint directory", "type": "Data store", "tech": "safetensors, config.json", "desc": "The model as published; read in place.", "external": true}
  ],
  "people": ["p-builder", "p-operator", "p-client"],
@@ -17,12 +23,19 @@
   {"id": "cr-builder", "from": "p-builder", "to": "c-cli", "label": "builds, inspects, tunes", "tech": "shell"},
   {"id": "cr-operator", "from": "p-operator", "to": "c-cli", "label": "runs and serves", "tech": "shell"},
   {"id": "cr-client-lib", "from": "p-client", "to": "c-lib", "label": "enqueues requests, awaits responses", "tech": "Rust API"},
-  {"id": "cr-client-http", "from": "p-client", "to": "c-http", "label": "sends completions requests", "tech": "HTTP, SSE", "release": "R3"},
+  {"id": "cr-client-http", "from": "p-client", "to": "c-http", "label": "sends completions and chat requests", "tech": "HTTP, SSE"},
   {"id": "cr-cli-lib", "from": "c-cli", "to": "c-lib", "label": "calls", "tech": "Rust, in process"},
-  {"id": "cr-http-lib", "from": "c-http", "to": "c-lib", "label": "calls", "tech": "Rust, in process", "release": "R3"},
+  {"id": "cr-http-lib", "from": "c-http", "to": "c-lib", "label": "calls", "tech": "Rust, in process"},
   {"id": "cr-lib-ckpt", "from": "c-lib", "to": "s-checkpoint", "label": "reads headers and used ranges", "tech": "safetensors"},
   {"id": "cr-lib-art", "from": "c-lib", "to": "s-artifact", "label": "writes once, reads and verifies on load", "tech": ".rie, SHA-256, JSON sections"},
   {"id": "cr-lib-cat", "from": "c-lib", "to": "s-catalog", "label": "reads and records tuned kernels", "tech": "JSON"},
-  {"id": "cr-lib-dev", "from": "c-lib", "to": "c-device", "label": "streams weights, launches kernels", "tech": "Sluice, HIP copies"}
+  {"id": "cr-lib-dev", "from": "c-lib", "to": "c-device", "label": "streams weights, launches kernels and replayed graphs", "tech": "Sluice, HIP copies, graph launch"},
+  {"id": "cr-lib-ranks", "from": "c-lib", "to": "c-ranks", "label": "starts one engine per rank and steps them in lockstep", "tech": "processes, Unix-socket group"},
+  {"id": "cr-ranks-dev", "from": "c-ranks", "to": "c-device", "label": "opens peer memory; runs collective and exchange kernels", "tech": "HIP IPC handles, signal words"},
+  {"id": "cr-lib-pre", "from": "c-lib", "to": "s-pretuned", "label": "reads a pretuned catalog as the build's catalog", "tech": "JSON"},
+  {"id": "cr-lib-log", "from": "c-lib", "to": "s-logs", "label": "writes records and counters", "tech": "ring file, history file"},
+  {"id": "cr-lib-kv", "from": "c-lib", "to": "s-kvtier", "label": "spills and restores KV blocks by chain key", "tech": "tier table, copy engine"},
+  {"id": "cr-xtask-pre", "from": "c-xtask", "to": "s-pretuned", "label": "archives each iteration and writes the index", "tech": "files, manifest"},
+  {"id": "cr-xtask-perf", "from": "c-xtask", "to": "s-perf", "label": "records and ingests measured points", "tech": "JSON lines"}
  ]
 }
