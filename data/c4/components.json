@@ -403,7 +403,9 @@
    "issues": [
     1079,
     1083,
-    1091
+    1091,
+    1087,
+    1093
    ]
   },
   {
@@ -609,6 +611,9 @@
    "uses": [
     "rustinfer-runtime",
     "rustinfer-kc"
+   ],
+   "code": [
+    "crates/rustinfer-cli/src/bench.rs"
    ]
   },
   {
@@ -628,6 +633,9 @@
    "uses": [
     "rustinfer-target",
     "rustinfer-compiler"
+   ],
+   "code": [
+    "crates/rustinfer-cli/src/tp.rs"
    ]
   }
  ]

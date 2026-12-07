@@ -113,6 +113,19 @@ line is left out. A page whose header says `cards: headings` gets one card per
 `##` heading (the requirements page, one per SRS component). The footer names the commit the site was built against, read from
 the checkout at build time.
 
+## The architecture diagram's data
+
+`c4.py` draws the Architecture diagram page from `data/c4/*.json`. Its status chips are
+derived, never typed: from `data/c4/tracker.json` (issue states, pull requests and branches
+with no free text; written by `scripts/reference/gen_c4_tracker.py` from the snapshot that
+`gen_progress.py` fetches, or from a snapshot passed as its argument), or from
+`data/progress-snapshot.json` when that file is absent. An element may name `code` paths
+that exist in the checkout; when its issues are still open, the chip then says the code is on
+`main` instead of "not started", and the build fails if a path is missing. `data/c4/cargo.json`
+is rewritten by every build that has the checkout (`RUSTINFER_SRC`). The pages are checked
+by building and running `scripts/check_links.py`; a crate without a card, a card without a
+crate, or a standard placed on a missing element stops the build.
+
 ## When the tree moves
 
 Regenerate the generated pages, rebuild, run the link check, and re-read the

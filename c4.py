@@ -148,7 +148,10 @@ def ranks(crates):
 # ----------------------------------------------------------------- status
 class Tracker:
     def __init__(self):
-        self.state = json.loads((DATA / "progress-snapshot.json").read_text(encoding="utf-8"))
+        # data/c4/tracker.json (no titles; scripts/reference/gen_c4_tracker.py) when present
+        light = C4 / "tracker.json"
+        self.state = json.loads((light if light.exists() else DATA / "progress-snapshot.json")
+                                .read_text(encoding="utf-8"))
         self.issues = {i["number"]: i for i in self.state["issues"]}
         self.date = self.state.get("fetched_at", "")[:10]
 
@@ -159,8 +162,8 @@ class Tracker:
     def gpu_test_for(self, pr):
         """The open gpu-test issue that a pull request waits on, if any."""
         for i in self.state["issues"]:
-            if (i["state"] == "open" and "gpu-test" in i.get("labels", [])
-                    and re.search(rf"\(PR #{pr}\)", i["title"])):
+            if i["state"] == "open" and "gpu-test" in i.get("labels", []) and (
+                    pr in i.get("gpu_test_for", []) or re.search(rf"\(PR #{pr}\)", i.get("title", ""))):
                 return i["number"]
         return None
 

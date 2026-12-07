@@ -119,9 +119,19 @@
      "release": "R2"
     },
     {
-     "name": "sampler, guided decoding, adapters",
+     "name": "sampler",
      "issues": [
       13
+     ]
+    },
+    {
+     "name": "guided decoding, beam search, LoRA (libraries; engine wiring open)",
+     "issues": [
+      854
+     ],
+     "code": [
+      "crates/rustinfer-runtime/src/guided/mod.rs",
+      "crates/rustinfer-runtime/src/beam.rs"
      ]
     },
     {
@@ -250,6 +260,10 @@
      "name": "pretuned catalog archive",
      "issues": [
       961
+     ],
+     "code": [
+      "crates/rustinfer-xtask/src/pretuned",
+      "pretuned/index.json"
      ]
     }
    ],
