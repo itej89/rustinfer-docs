@@ -3,17 +3,18 @@
  "layers": [
   {
    "id": "interfaces",
-   "no": "5",
+   "no": "6",
    "name": "Interfaces",
    "cls": "layer-3",
-   "note": "One binary, one library, later one server, over the same engine. The CLI is the only crate that names every backend; the library API is enqueue and await (RI-RT-003); the HTTP server is Release 3.",
+   "note": "One binary, one library and one server over the same engine. The CLI is the only crate that names every backend; the library API is enqueue and await (RI-RT-003); the HTTP server is the serve command of the same binary, with the executor on its own thread and a thread per connection.",
    "parts": [
     {
-     "name": "CLI: build, inspect, run, tune",
+     "name": "CLI: build, inspect, run, tune, bench, profile, logs",
      "issues": [
       2,
       11,
-      14
+      14,
+      123
      ]
     },
     {
@@ -23,14 +24,20 @@
      ]
     },
     {
-     "name": "HTTP server",
-     "release": "R3"
+     "name": "HTTP server: completions, chat, SSE, /metrics",
+     "issues": [
+      302,
+      514,
+      599
+     ]
     }
    ],
    "issues": [
     2,
     11,
-    14
+    14,
+    302,
+    514
    ]
   },
   {
@@ -38,36 +45,78 @@
   },
   {
    "id": "runtime",
-   "no": "4",
+   "no": "5",
    "name": "Runtime",
    "cls": "layer-2",
-   "note": "Loads an artifact and streams the checkpoint's used byte ranges straight to device memory with Sluice, then runs the Plan: static batches first, a KV block pool, the sampler. The planner places the Model IR on the devices it discovered.",
+   "note": "Loads an artifact and streams the checkpoint's used byte ranges straight to device memory with Sluice, then runs the Plan. One engine runs the Plan's functions over shared weights, KV and graph arena: the in-flight scheduler with chunked prefill and a decode-priority prefill cap, the KV block pool with prefix cache, replay of captured HIP graphs, and lockstep across ranks for tensor and expert parallelism with data-parallel attention. The KV tier manager, the speculative-decoding controller and the switch between a tensor-parallel and a data-parallel decode plan are in different states, marked on each part.",
    "parts": [
     {
      "name": "Sluice weight streamer",
      "issues": [
       18,
-      39
+      39,
+      657,
+      1086
      ]
     },
     {
-     "name": "executor",
-     "issues": [
-      13
-     ]
-    },
-    {
-     "name": "scheduler",
-     "issues": [
-      13
-     ]
-    },
-    {
-     "name": "KV cache",
+     "name": "executor and engine",
      "issues": [
       13,
-      37
+      666
      ]
+    },
+    {
+     "name": "in-flight scheduler: chunked prefill, prefill cap",
+     "issues": [
+      663,
+      666,
+      1075
+     ]
+    },
+    {
+     "name": "KV block pool and prefix cache",
+     "issues": [
+      13,
+      37,
+      1068
+     ]
+    },
+    {
+     "name": "HIP graph capture and replay",
+     "issues": [
+      679,
+      677
+     ]
+    },
+    {
+     "name": "KV tier manager (CPU target only)",
+     "issues": [
+      1065,
+      1066,
+      1067,
+      1070
+     ],
+     "code": [
+      "crates/rustinfer-runtime/src/tier/mod.rs"
+     ]
+    },
+    {
+     "name": "speculative decoding controller (not yet driven by the engine)",
+     "issues": [
+      1003
+     ],
+     "code": [
+      "crates/rustinfer-runtime/src/spec/control.rs"
+     ]
+    },
+    {
+     "name": "decode.tp and decode.dp plan switch (designed)",
+     "issues": [
+      1026,
+      1027
+     ],
+     "release": "R2"
     },
     {
      "name": "sampler",
@@ -76,9 +125,21 @@
      ]
     },
     {
+     "name": "guided decoding, beam search, LoRA (libraries; engine wiring open)",
+     "issues": [
+      854
+     ],
+     "code": [
+      "crates/rustinfer-runtime/src/guided/mod.rs",
+      "crates/rustinfer-runtime/src/beam.rs"
+     ]
+    },
+    {
      "name": "planner",
      "issues": [
-      15
+      15,
+      249,
+      250
      ]
     }
    ],
@@ -86,7 +147,11 @@
     13,
     15,
     18,
-    39
+    39,
+    663,
+    666,
+    679,
+    1067
    ]
   },
   {
@@ -94,16 +159,18 @@
   },
   {
    "id": "compiler",
-   "no": "3",
+   "no": "4",
    "name": "Compiler",
    "cls": "layer-1",
-   "note": "The frontend reads config.json and the shard headers, picks the family through the Architecture seam and emits Model IR, the weight manifest and the checkpoint identity. The graph compiler turns Model IR into a Plan under a profile; the result is written once as a .rie artifact into the cache.",
+   "note": "The frontend reads config.json and the shard headers, picks the family through the Architecture seam and emits Model IR, the weight manifest and the checkpoint identity. The graph compiler turns Model IR into a Plan under a profile, with precision and fusion passes and the tensor- and expert-parallel cuts; the result is written once as a .rie artifact into the cache.",
    "parts": [
     {
      "name": "frontend (Architecture seam)",
      "issues": [
       6,
-      35
+      35,
+      487,
+      488
      ]
     },
     {
@@ -115,9 +182,11 @@
      ]
     },
     {
-     "name": "graph compiler",
+     "name": "graph compiler: passes, sharding, collectives",
      "issues": [
-      10
+      10,
+      251,
+      315
      ]
     },
     {
@@ -146,10 +215,10 @@
   },
   {
    "id": "kernels",
-   "no": "2",
+   "no": "3",
    "name": "Kernels",
    "cls": "layer-1",
-   "note": "Every kernel is generated, none is linked from a vendor library: Rust generators build Kernel IR, a dialect of MLIR, which lowers in process through the pinned LLVM 23 to ROCDL and AMDGPU code objects. The catalog records what each target offers; the autotuner measures the choices.",
+   "note": "Every kernel is generated, none is linked from a vendor library: Rust generators build Kernel IR, a dialect of MLIR, which lowers in process through the pinned LLVM 23 to ROCDL and AMDGPU code objects. The catalog records what each target offers; the autotuner measures the choices on one or several devices, and measured catalogs are archived as pretuned catalogs.",
    "parts": [
     {
      "name": "Kernel IR dialect",
@@ -158,15 +227,20 @@
      ]
     },
     {
-     "name": "generators",
+     "name": "generators (dense, attention, MLA, MoE, collectives, media)",
      "issues": [
-      9
+      9,
+      300,
+      396,
+      397,
+      398
      ]
     },
     {
      "name": "MLIR/LLVM 23 lowering → ROCDL, AMDGPU code objects",
      "issues": [
-      8
+      8,
+      38
      ]
     },
     {
@@ -176,9 +250,20 @@
      ]
     },
     {
-     "name": "autotuner",
+     "name": "autotuner (tune --shapes --devices)",
      "issues": [
-      9
+      9,
+      123
+     ]
+    },
+    {
+     "name": "pretuned catalog archive",
+     "issues": [
+      961
+     ],
+     "code": [
+      "crates/rustinfer-xtask/src/pretuned",
+      "pretuned/index.json"
      ]
     }
    ],
@@ -192,11 +277,104 @@
    "bound": "the Target traits; selection only through the CLI registry (RI-TGT-004)"
   },
   {
+   "id": "comm",
+   "no": "2",
+   "name": "Communication and storage",
+   "cls": "layer-1",
+   "note": "The contracts the collectives, the expert exchange and the cold tiers are written against: a transport with one-sided put, get, signal and wait over a symmetric heap, and a storage backend with batched reads and writes. What is built is the contracts, the software models and the conformance suites; the GPU-initiated and network paths, and the NVMe device paths, are designed and unverified on hardware. Today's collectives run in the ROCm target over peer memory.",
+   "parts": [
+    {
+     "name": "transport contract and simulated backends",
+     "issues": [
+      609
+     ],
+     "code": [
+      "crates/rustinfer-net/src/sim.rs"
+     ]
+    },
+    {
+     "name": "IBGDA-style backend over a software NIC",
+     "issues": [
+      609
+     ],
+     "code": [
+      "crates/rustinfer-net/src/ibgda.rs"
+     ]
+    },
+    {
+     "name": "NIC providers: AI NIC, mlx5 (vectors only)",
+     "issues": [
+      627,
+      628
+     ],
+     "code": [
+      "crates/rustinfer-nic-ainic/src/wqe.rs",
+      "crates/rustinfer-nic-mlx5/src/wqe.rs"
+     ]
+    },
+    {
+     "name": "O_DIRECT pool and io_uring backend",
+     "issues": [
+      1079,
+      1084,
+      1087
+     ],
+     "code": [
+      "crates/rustinfer-storage/src/direct/mod.rs",
+      "crates/rustinfer-storage/src/ffi/uring.rs"
+     ]
+    },
+    {
+     "name": "NVMe command layer and software controller",
+     "issues": [
+      1081,
+      1083
+     ],
+     "code": [
+      "crates/rustinfer-storage/src/nvme/mod.rs",
+      "crates/rustinfer-storage/src/sim/mod.rs"
+     ]
+    },
+    {
+     "name": "KV cold store",
+     "issues": [
+      1091
+     ]
+    },
+    {
+     "name": "NVMe-oF over TCP",
+     "issues": [
+      1093
+     ],
+     "code": [
+      "crates/rustinfer-storage/src/nvmf/mod.rs"
+     ]
+    },
+    {
+     "name": "GPU-initiated RDMA, multi-node exchange (designed)",
+     "issues": [
+      254,
+      1103
+     ],
+     "release": "R6"
+    }
+   ],
+   "issues": [
+    609,
+    1079,
+    1083,
+    1091
+   ]
+  },
+  {
+   "bound": "the Transport and StorageBackend contracts; a backend is accepted when the conformance suite passes on it (ADR-022)"
+  },
+  {
    "id": "targets",
    "no": "1",
    "name": "Targets",
    "cls": "layer-0",
-   "note": "Target, Device, Catalog and Launcher are the whole contract a backend implements. The CPU reference runs every R1 operator in f32 and is the oracle for the rest. ROCm/HIP serves gfx942 and gfx950 through the HIP 7 runtime opened with dlopen (memory, streams, events, modules, launches, graphs), with an empty catalog until the autotuner fills it; riscv-vector, riscv-mesh and spirv-vulkan are registered stubs.",
+   "note": "Target, Device, Catalog and Launcher are the whole contract a backend implements. The CPU reference runs every operator in f32 and is the oracle for the rest. ROCm/HIP serves gfx942 and gfx950 through the HIP 7 runtime opened with dlopen (memory, streams, events, modules, launches, graphs, peer mappings, the cross-process collectives), tuned through the catalog; riscv-vector, riscv-mesh and spirv-vulkan are registered stubs.",
    "parts": [
     {
      "name": "Target · Device · Catalog · Launcher",
@@ -244,18 +422,29 @@
    "no": "—",
    "name": "Hardware",
    "cls": "layer-hw",
-   "note": "AMD Instinct CDNA3 (gfx942: MI300X, MI308X, MI325X) and CDNA4 (gfx950: MI350X, MI355X) behind a HIP runtime of major version 7 (libamdhip64.so.7), tested under ROCm 10.1; the host CPU, which compiles and runs the reference; RISC-V boards from Release 3. gfx950 is verified on an MI350X by the GPU tests #45 and #59 (results in #54); gfx942 has not been run yet (#61).",
+   "note": "AMD Instinct CDNA3 (gfx942) and CDNA4 (gfx950: MI350X, MI355X) behind a HIP runtime of major version 7 (libamdhip64.so.7); up to eight GPUs of a node fully connected by xGMI; the host CPU, which compiles and runs the reference; RISC-V boards from Release 3. gfx950 is verified on an MI350X by the GPU tests #45 and #59; gfx942 has not been run yet (#61).",
    "parts": [
     {
      "name": "AMD Instinct gfx942",
      "hwtest": [
-      {"arch": "gfx942", "issues": [61]}
+      {
+       "arch": "gfx942",
+       "issues": [
+        61
+       ]
+      }
      ]
     },
     {
      "name": "AMD Instinct gfx950",
      "hwtest": [
-      {"arch": "gfx950", "issues": [45, 59]}
+      {
+       "arch": "gfx950",
+       "issues": [
+        45,
+        59
+       ]
+      }
      ]
     },
     {
@@ -270,8 +459,19 @@
     }
    ],
    "hwtest": [
-    {"arch": "gfx950", "issues": [45, 59]},
-    {"arch": "gfx942", "issues": [61]}
+    {
+     "arch": "gfx950",
+     "issues": [
+      45,
+      59
+     ]
+    },
+    {
+     "arch": "gfx942",
+     "issues": [
+      61
+     ]
+    }
    ]
   }
  ]

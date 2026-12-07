@@ -1,13 +1,13 @@
 {
- "title": "Dynamic diagram for rustinfer: build, then the first run",
- "intro": "What happens between `rustinfer build` and the first token, numbered in order across containers and components. Each step's chip is its component's state; the steps whose code is not written yet are the Release 1 issues still open.",
+ "title": "Dynamic diagram for rustinfer: build, tune, then serve",
+ "intro": "What happens between `rustinfer build` and the first streamed token, numbered in order across containers and components, with the tuning step that feeds the build. Each step's chip is its component's state; steps marked later are designed, not built.",
  "steps": [
   {
    "from": "Builder",
    "to": "rustinfer CLI",
-   "what": "rustinfer build <checkpoint> --target gfx950",
+   "what": "rustinfer build <checkpoint> --target gfx950, with --tp N or --ep N for a rank group",
    "tech": "shell",
-   "ref": "cli-commands",
+   "ref": "cli-build",
    "phase": "build"
   },
   {
@@ -29,7 +29,7 @@
   {
    "from": "rustinfer-compiler",
    "to": "rustinfer-planner",
-   "what": "runs the pass pipeline to a Plan under the profile; the planner places it on the discovered devices",
+   "what": "runs the pass pipeline to a Plan under the profile: precision and fusion passes, the tensor- or expert-parallel cut with its collectives, bucketed sub-plans for prefill, decode and mixed iterations; the planner places it on the discovered devices",
    "tech": "in process",
    "ref": "rustinfer-compiler",
    "phase": "build"
@@ -37,7 +37,7 @@
   {
    "from": "rustinfer-compiler",
    "to": "rustinfer-kc",
-   "what": "asks for each kernel by KernelQuery; generators build Kernel IR, tuned entries come from the catalog",
+   "what": "asks for each kernel by KernelQuery; generators build Kernel IR, tuned entries come from the tuning catalog or a pretuned catalog",
    "tech": "in process",
    "ref": "rustinfer-kc",
    "phase": "build"
@@ -60,12 +60,35 @@
    "phase": "build"
   },
   {
+   "from": "Builder",
+   "to": "rustinfer CLI",
+   "what": "rustinfer tune --shapes <file> --devices 0-7 --out <catalog>",
+   "tech": "shell",
+   "ref": "cli-tune",
+   "phase": "tune"
+  },
+  {
+   "from": "rustinfer-kc",
+   "to": "GPU device boundary",
+   "what": "one worker per device compiles each candidate, validates it against the CPU reference and times replays of captured graphs behind a device-side gate",
+   "tech": "HIP, graph replay",
+   "ref": "rustinfer-kc",
+   "phase": "tune"
+  },
+  {
+   "from": "rustinfer-kc",
+   "to": "Tuning catalog",
+   "what": "writes the measured choices once, never over an existing catalog; catalog merge combines two; the next build reads it",
+   "tech": "JSON",
+   "ref": "rustinfer-kc",
+   "phase": "tune"
+  },
+  {
    "from": "Operator",
    "to": "rustinfer CLI",
-   "what": "rustinfer run <dir>",
+   "what": "rustinfer serve <dir> (or run <dir>); --tp N or --ep N starts one process per rank",
    "tech": "shell",
-   "ref": "cli-commands",
-   "issue": 14,
+   "ref": "cli-serve",
    "phase": "run"
   },
   {
@@ -79,26 +102,49 @@
   {
    "from": "rustinfer-sluice",
    "to": "GPU device boundary",
-   "what": "streams the used byte ranges of the checkpoint into device memory, transforming the layout on the way",
-   "tech": "pread, HIP copies",
+   "what": "streams the used byte ranges of the checkpoint into device memory through a bounded staging pool, transforming the layout on the way",
+   "tech": "pread or O_DIRECT, HIP copies",
    "ref": "rustinfer-sluice",
    "phase": "run"
   },
   {
    "from": "rustinfer-runtime",
    "to": "GPU device boundary",
-   "what": "loads the code objects, launches the Plan, samples a token",
+   "what": "loads the code objects, allocates the arena, the KV pool and the slot table once, and captures a HIP graph per bucket of every function",
    "tech": "HIP",
    "ref": "rustinfer-runtime",
    "phase": "run"
   },
   {
-   "from": "rustinfer CLI",
-   "to": "Operator",
-   "what": "prints the tokens; a client of the library awaits the same responses",
-   "tech": "stdout",
-   "ref": "cli-commands",
-   "issue": 14,
+   "from": "Rank group",
+   "to": "GPU device boundary",
+   "what": "with several ranks: each rank exports its exchange buffers and signal words as IPC handles and opens the others' for the collectives",
+   "tech": "HIP IPC handles, Unix socket",
+   "phase": "run",
+   "ref": "rustinfer-target-rocm"
+  },
+  {
+   "from": "Client",
+   "to": "HTTP server",
+   "what": "POST /v1/completions or chat; the request is checked, tokenised and queued, or answered 429 or 503 when the queue is full or draining",
+   "tech": "HTTP, SSE",
+   "ref": "cli-serve",
+   "phase": "run"
+  },
+  {
+   "from": "rustinfer-runtime",
+   "to": "GPU device boundary",
+   "what": "each iteration: the scheduler takes decode rows first and a capped prefill chunk, finds prefix-cache hits when the cache is on, replays the bucket's graph, samples on the device and frees the blocks of finished or cancelled requests",
+   "tech": "HIP graph replay",
+   "ref": "rustinfer-runtime",
+   "phase": "run"
+  },
+  {
+   "from": "HTTP server",
+   "to": "Client",
+   "what": "streams each iteration's tokens as server-sent events; /metrics is scraped by Prometheus",
+   "tech": "SSE, Prometheus text",
+   "ref": "cli-serve",
    "phase": "run"
   }
  ],
@@ -107,9 +153,13 @@
    "title": "Build: rustinfer build",
    "lede": "From the checkpoint to a verified artifact in the cache; nothing here needs a GPU."
   },
+  "tune": {
+   "title": "Tune: rustinfer tune",
+   "lede": "Optional and repeatable: measure the generators' choices on the GPUs and keep them in a catalog the next build reads."
+  },
   "run": {
-   "title": "First run: rustinfer run",
-   "lede": "From the artifact to the first token: verify, stream the weights, launch."
+   "title": "Serve: rustinfer serve",
+   "lede": "From the artifact to streamed tokens: verify, stream the weights, capture graphs, then iterate."
   }
  }
 }

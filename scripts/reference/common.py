@@ -352,6 +352,56 @@ def _live_state():
     }
 
 
+# ------------------------------------------------------------ title sanitizer
+# The public site shows no performance number of another vendor's or project's software
+# (internal issues keep them). Issue and pull request titles come from the private tracker,
+# so every title passes through `sanitize_title` before it is stored or rendered: a ratio
+# against a named competitor is replaced by a neutral phrase and the number is dropped.
+COMPETITORS = r"(?:AITER|vLLM|SGLang|TensorRT(?:-LLM)?|hipBLASLt|RCCL|NCCL|cuBLAS|NVIDIA)"
+_NUM = r"\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?"
+_REDACTIONS = [
+    # "decode GEMM (m=1) at 0.28-0.74 of AITER"
+    (re.compile(rf"\s+at\s+{_NUM}\s*(?:x\s+)?of\s+(?:the\s+best\s+)?{COMPETITORS}(?:[/ ]\w+)*"),
+     ": performance defect against the reference kernel"),
+    # "at least 100% of vLLM with AITER"
+    (re.compile(rf"at least {_NUM}\s*(?:%|percent)?\s+of\s+{COMPETITORS}(?:\s+with\s+{COMPETITORS})?"),
+     "a throughput target against the reference serving stack"),
+    # "is 1.7-3.6x slower than AITER paged_attention_rocm"
+    (re.compile(rf"\bis\s+{_NUM}\s*x\s+(slower|faster)\s+than\s+{COMPETITORS}\S*(?:\s+\w+_\w+)*"),
+     r"is \1 than the reference kernel"),
+    # "below 1.25x the best AITER/hipBLASLt kernel"
+    (re.compile(rf"\b(below|above|under|over)\s+{_NUM}\s*x\s+the\s+best\s+{COMPETITORS}(?:/{COMPETITORS})*\s+kernel"),
+     r"\1 the reference kernel"),
+]
+_LEFT = re.compile(rf"{COMPETITORS}", re.I)
+_RATIO = re.compile(rf"{_NUM}\s*(?:x\b|%|percent)|{_NUM}\s+of\s+(?:the\s+best\s+)?{COMPETITORS}", re.I)
+
+
+def sanitize_title(title):
+    """`title` without a numeric comparison against a named competitor. A title that still pairs
+    a ratio with a competitor name after the rules is cut to what precedes its first colon plus a
+    neutral phrase, so a new wording cannot leak a number."""
+    out = title
+    for pat, new in _REDACTIONS:
+        out = pat.sub(new, out)
+    if _LEFT.search(out) and _RATIO.search(out):
+        head = out.split(":", 1)[0].strip()
+        out = f"{head}: performance item against the reference kernel"
+    return out
+
+
+def sanitize_state(state):
+    """Sanitize every issue and pull request title of a tracker state in place; True if one changed."""
+    changed = False
+    for key in ("issues", "pulls"):
+        for item in state.get(key, []):
+            clean = sanitize_title(item.get("title", ""))
+            if clean != item.get("title", ""):
+                item["title"] = clean
+                changed = True
+    return changed
+
+
 def tracker_state():
     """The tracker as a dict and where it came from: ('live', state) after a
     fetch through `gh api` that is written back to data/progress-snapshot.json,
@@ -364,10 +414,11 @@ def tracker_state():
     else:
         state = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         source = "snapshot"
+    changed = sanitize_state(state)
     for i in state["issues"]:
         i["branch"] = branch_of(state, i["number"])
         i["derived_status"] = issue_status(state, i["number"])
-    if source == "live":
+    if source == "live" or changed:
         SNAPSHOT.write_text(json.dumps(state, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return source, state
 

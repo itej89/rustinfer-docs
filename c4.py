@@ -41,7 +41,8 @@ STD_LABEL = {"works": "works", "part": "partly works", "gap": "missing", "later"
 STD_RANK = {"gap": 0, "part": 1, "works": 2, "later": 3}
 MAX_BOXES = 9
 LAYER_NAME = {"interfaces": "Interfaces", "runtime": "Runtime", "compiler": "Compiler",
-              "kernels": "Kernels", "targets": "Targets", "foundation": "Foundation"}
+              "kernels": "Kernels", "targets": "Targets", "foundation": "Foundation",
+              "comm": "Communication and storage", "tooling": "Tooling"}
 
 e = html.escape
 
@@ -101,10 +102,32 @@ def cargo():
         if not lib.is_file():
             for f in sorted((d / "src").glob("*.rs")):
                 out["modules"][f"{d.name}/src/{f.name}"] = _api(f.read_text(encoding="utf-8"))
+            for sub in sorted(p for p in (d / "src").iterdir() if p.is_dir() and (p / "mod.rs").is_file()):
+                out["modules"][f"{d.name}/src/{sub.name}/mod.rs"] = _api(
+                    (sub / "mod.rs").read_text(encoding="utf-8"))
     text = json.dumps(out, indent=1) + "\n"
     if not snap.exists() or snap.read_text(encoding="utf-8") != text:
         snap.write_text(text, encoding="utf-8")
     return out
+
+
+def check_code_paths(docs):
+    """Every `code` path an element names must exist in the checkout (when there is one)."""
+    if not (RUSTINFER / "crates").is_dir():
+        return
+
+    def walk(o):
+        if isinstance(o, dict):
+            for p in o.get("code", []) if isinstance(o.get("code"), list) else []:
+                if not (RUSTINFER / p).exists():
+                    raise C4Error(f"data/c4 names code path {p}, which is not in the tree")
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    for d in docs:
+        walk(d)
 
 
 def ranks(crates):
@@ -125,7 +148,10 @@ def ranks(crates):
 # ----------------------------------------------------------------- status
 class Tracker:
     def __init__(self):
-        self.state = json.loads((DATA / "progress-snapshot.json").read_text(encoding="utf-8"))
+        # data/c4/tracker.json (no titles; scripts/reference/gen_c4_tracker.py) when present
+        light = C4 / "tracker.json"
+        self.state = json.loads((light if light.exists() else DATA / "progress-snapshot.json")
+                                .read_text(encoding="utf-8"))
         self.issues = {i["number"]: i for i in self.state["issues"]}
         self.date = self.state.get("fetched_at", "")[:10]
 
@@ -136,8 +162,8 @@ class Tracker:
     def gpu_test_for(self, pr):
         """The open gpu-test issue that a pull request waits on, if any."""
         for i in self.state["issues"]:
-            if (i["state"] == "open" and "gpu-test" in i.get("labels", [])
-                    and re.search(rf"\(PR #{pr}\)", i["title"])):
+            if i["state"] == "open" and "gpu-test" in i.get("labels", []) and (
+                    pr in i.get("gpu_test_for", []) or re.search(rf"\(PR #{pr}\)", i.get("title", ""))):
                 return i["number"]
         return None
 
@@ -177,6 +203,11 @@ class Tracker:
             return ("chip-ext", "context"), ""
         states = [self.issue(n) for n in issues]
         kinds = {k for k, _ in states}
+        if el.get("code") and "done" not in kinds:
+            # code that exists on main under an issue that is still open: the tracker alone
+            # would say "not started"; `code` names the paths, checked against the tree
+            line = " · ".join(self._link(n, t) for n, (_, t) in zip(issues, states))
+            return ("chip-part", "partly built: code on main, issue open"), line
         line = " · ".join(self._link(n, t) for n, (_, t) in zip(issues, states))
         if kinds == {"done"}:
             chip = ("chip-ok", "built")
@@ -372,6 +403,7 @@ def render():
     ctx, cont, comp = load("context.json"), load("containers.json"), load("components.json")
     layers, dyn, dep = load("layers.json"), load("dynamic.json"), load("deployment.json")
     cg = cargo()
+    check_code_paths([ctx, cont, comp, layers, dyn, dep])
     tr = Tracker()
     rank = ranks(cg["crates"])
     comps = {c["id"]: c for c in comp["components"]}
@@ -455,8 +487,12 @@ def render():
                    extra=extra, prefix=prefix)
     users = [r for r in cont["relations"] if r["from"] in people]
     inner = [r for r in cont["relations"] if r["from"] not in people]
-    fronts = [byid[i] for i in ("c-cli", "c-lib", "c-http")]
-    backs = [byid[i] for i in ("c-lib", "c-device", "s-artifact", "s-catalog")]
+    fronts = [c for c in cont["containers"] if c.get("group") == "entry"]
+    backs = ([byid["c-lib"]] + [c for c in cont["containers"] if c.get("group") == "back"]
+             + [c for c in cont["stores"] if not c.get("external") and c.get("group") != "tool"])
+    tools = [c for c in cont["containers"] if c.get("group") == "tool"] + [
+        c for c in cont["stores"] if c.get("group") == "tool"]
+    from_tool = {c["id"] for c in tools}
     k_cont = ['<span class="kshape kshape-person"></span> person',
               '<span class="kshape kshape-container"></span> container',
               '<span class="kshape kshape-store"></span> data store',
@@ -466,16 +502,20 @@ def render():
                 '<span class="c4-type">[Software system]</span></span><div class="c4-row">')
     subs = [
         sub("c4-containers-entry", "How people reach rustinfer",
-            "The three ways in: the command, the library and, from Release 3, the HTTP server; the command and the server are thin layers over the library.",
+            "The three ways in: the command, the library and the HTTP server; the command and the server are thin layers over the library.",
             '<div class="c4-row">' + "".join(person(people[p], "in-") for p in cont["people"]) + "</div>"
             + rels(users, names, stds, "container") + boundary + "".join(cbox(c) for c in fronts) + "</div></div>"
             + rels([r for r in inner if r["to"] == "c-lib"], names, stds, "container"), k_cont),
         sub("c4-containers-data", "What the library reads, writes and drives",
-            "The library's stores and its one device boundary: the checkpoint it reads in place, the artifact it caches, the tuning catalog, and the GPU behind HIP.",
+            "The library's stores, the rank group that runs it on several GPUs, and its one device boundary: the checkpoint it reads in place, the artifact it caches, the tuning catalogs, the logs, the KV tiers, and the GPU behind HIP.",
             boundary + "".join(cbox(c, "d-" if c["id"] == "c-lib" else "") for c in backs) + "</div></div>"
-            + rels([r for r in inner if r["to"] != "c-lib"], names, stds, "container")
+            + rels([r for r in inner if r["to"] != "c-lib" and r["from"] not in from_tool], names, stds, "container")
             + '<div class="c4-row">' + "".join(cbox(c) for c in cont["stores"] if c.get("external")) + "</div>",
-            k_cont)]
+            k_cont),
+        sub("c4-containers-tools", "What builds and measures rustinfer",
+            "The repository's own tooling, in Rust: it archives the pretuned catalogs and records the performance history, and nothing in the product depends on it.",
+            '<div class="c4-row">' + "".join(cbox(c) for c in tools) + "</div>"
+            + rels([r for r in inner if r["from"] in from_tool], names, stds, "container"), k_cont)]
     out.append(view("c4-containers", "Level 2", "Containers", cont["title"], e(cont["intro"]), subs, toggle=True))
 
     # 3 components
@@ -500,6 +540,7 @@ def render():
     lib = sorted([c for c in comp["components"] if c["view"] == "library"],
                  key=lambda c: (-rank[c["id"]], c["id"]))
     cli = [c for c in comp["components"] if c["view"] == "cli"]
+    tool = [c for c in comp["components"] if c["view"] == "tooling"]
     libviews = groups_of(lib, 8, cut=lambda a, b: rank[a["id"]] != rank[b["id"]])
     k_comp = ['<span class="kshape kshape-container"></span> component: a crate, or a module of the CLI',
               '<span class="bound-rule"></span> dependencies point down, from Cargo.toml',
@@ -528,10 +569,15 @@ def render():
                     '<div class="c4-boundary"><span class="c4-boundary-label">rustinfer CLI <span class="c4-type">'
                     '[Container: Rust binary, crate rustinfer-cli]</span></span><div class="c4-row">'
                     + "".join(card(c) for c in cli) + "</div></div>", k_comp))
+    subs.append(sub("c4-components-tooling", vw["tooling"]["title"], e(vw["tooling"]["intro"]),
+                    '<div class="c4-boundary"><span class="c4-boundary-label">Repository tooling <span class="c4-type">'
+                    '[Container: Rust binary, crate rustinfer-xtask]</span></span><div class="c4-row">'
+                    + "".join(card(c) for c in tool) + "</div></div>", k_comp))
     out.append(view("c4-components", "Level 3", "Components", "Component diagrams for rustinfer",
-                    e("One view per container that has components: the library, in two views by "
-                      "dependency band, and the CLI binary. The HTTP server has none yet (Release 3); the "
-                      "stores and the device boundary hold data, not code."), subs, toggle=True))
+                    e("One view per container that has components: the library, in views by "
+                      "dependency band, the CLI binary (whose serve module is the HTTP server), and the "
+                      "repository tooling. The stores, the rank group and the device boundary hold data or "
+                      "processes of the same code, not components of their own."), subs, toggle=True))
 
     # 4 code
     def codecard(c):
@@ -550,6 +596,9 @@ def render():
                 "The public items of each crate, as its lib.rs exports them.",
                 '<div class="c4-row">' + "".join(codecard(c) for c in grp) + "</div>", k_code)
             for i, grp in enumerate(libviews)]
+    subs.append(sub("c4-code-tooling", "Code view: the repository tooling",
+                    "The public items of rustinfer-xtask, as its lib.rs exports them.",
+                    '<div class="c4-row">' + "".join(codecard(c) for c in tool) + "</div>", k_code))
     subs.append(sub("c4-code-cli", "Code view: the CLI binary",
                     "The public items of each module of rustinfer-cli.",
                     '<div class="c4-row">' + "".join(codecard(c) for c in cli) + "</div>", k_code))
@@ -561,7 +610,7 @@ def render():
 
     # + layers (the Matins stack)
     first = {}
-    for c in lib + cli:
+    for c in lib + cli + tool:
         first.setdefault(c["layer"], c["id"])
     parts = []
     for L in layers["layers"]:
@@ -670,8 +719,10 @@ def render():
             ref = allel.get(k.get("ref"), {})
             if k.get("hwtest"):
                 ch, _ = tr.status(k)
+            elif k.get("release"):
+                ch, _ = tr.status(k)
             elif ref.get("type", "").startswith("External"):
-                ch = ("chip-ext", "external")
+                ch = tr.status(ref)[0] if ref.get("release") else ("chip-ext", "external")
             else:
                 ch, _ = tr.status(ref if ref else k)
             kind = "store" if k.get("store") else ("hw" if k.get("hw") else "container")
