@@ -10,6 +10,7 @@ Scoreboard page and the Recipes share:
     latest_sweeps(records)    {config_id: {"milestone", "date_utc", "config", "points": [...]}}
     runs(records)             the runs (config_id + milestone) of the serve sweeps, oldest first
     pretuned_index(src=None)  {catalog_sha256: {"path", "config", "iteration"}} (from each manifest.json: sha256, config, iteration; empty until the store exists)
+    fusion_maps(src=None)     {model: [fusion map document, ...]} of docs/perf/fusion-maps/<model>/*.json, oldest first
 """
 import json
 import os
@@ -176,6 +177,25 @@ def models_info(data, stat):
         out.append({"key": key, "vendor": vendor, "name": name, "hf_id": stat[key]["hf_id"],
                     "path": f"scoreboard/{vendor}/{name}.html"})
     return sorted(out, key=lambda m: (m["vendor"], m["name"]))
+
+
+FUSION_SCHEMA = "rustinfer-fusion-map-v1"
+
+
+def fusion_maps(src=None):
+    """{model: [map document, ...]} of docs/perf/fusion-maps/<model>/*.json, oldest first by provenance.date_utc: what
+    the build decided for the artifact of a published row (`rustinfer inspect --fusion-map`). A file that is not a v1
+    map with provenance and functions stops the build, by name."""
+    out = {}
+    root = source(src) / "docs" / "perf" / "fusion-maps"
+    for path in sorted(root.glob("*/*.json")) if root.is_dir() else []:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") != FUSION_SCHEMA or "provenance" not in doc or not isinstance(doc.get("functions"), dict):
+            raise SystemExit(f"perfdata: {path.parent.name}/{path.name}: not a {FUSION_SCHEMA} document with provenance and functions")
+        out.setdefault(path.parent.name, []).append(doc)
+    for docs in out.values():
+        docs.sort(key=lambda d: d["provenance"].get("date_utc", ""))
+    return out
 
 
 def host_kinds(records):
