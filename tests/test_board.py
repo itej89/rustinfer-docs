@@ -490,3 +490,11 @@ class Board(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class StyleTabs(unittest.TestCase):
+    def test_every_tab_has_its_show_rules_in_the_stylesheet(self):
+        """A tab without its radio and hash rules renders a blank panel (the Fusion tab, 2026-12-11)."""
+        css = (pathlib.Path(__file__).resolve().parents[1] / "theme" / "style.css").read_text()
+        for t in ("model", "operator", "kernel", "performance", "fusion", "host"):
+            self.assertIn(f"#mt-{t}:checked ~ .mt-p-{t} {{ display: block; }}", css, t)
+            self.assertIn(f".mt:has(#{t}:target) .mt-p-{t} {{ display: block !important; }}", css, t)

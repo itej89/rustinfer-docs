@@ -1426,6 +1426,10 @@ polyline.sb-line, line.sb-line { fill: none; }
 #mt-performance:checked ~ .mt-bar label[for=mt-performance] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
 #mt-performance:focus-visible ~ .mt-bar label[for=mt-performance] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
 #mt-performance:checked ~ .mt-head .mt-now-performance { display: inline; }
+#mt-fusion:checked ~ .mt-p-fusion { display: block; }
+#mt-fusion:checked ~ .mt-bar label[for=mt-fusion] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-fusion:focus-visible ~ .mt-bar label[for=mt-fusion] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-fusion:checked ~ .mt-head .mt-now-fusion { display: inline; }
 #mt-host:checked ~ .mt-p-host { display: block; }
 #mt-host:checked ~ .mt-bar label[for=mt-host] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
 #mt-host:focus-visible ~ .mt-bar label[for=mt-host] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
@@ -1446,6 +1450,9 @@ polyline.sb-line, line.sb-line { fill: none; }
 .mt:has(#performance:target) .mt-p-performance { display: block !important; }
 .mt:has(#performance:target) .mt-now-performance { display: inline !important; }
 .mt:has(#performance:target) label[for=mt-performance] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#fusion:target) .mt-p-fusion { display: block !important; }
+.mt:has(#fusion:target) .mt-now-fusion { display: inline !important; }
+.mt:has(#fusion:target) label[for=mt-fusion] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
 .mt:has(#host:target) .mt-p-host { display: block !important; }
 .mt:has(#host:target) .mt-now-host { display: inline !important; }
 .mt:has(#host:target) label[for=mt-host] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
