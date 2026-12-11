@@ -15,8 +15,433 @@ summary: deepseek-ai/DeepSeek-R1: measured throughput, latency, per-op and per-k
 <div class="wl"><input type="radio" class="wl-radio" name="wl" checked id="wl-0"><input type="radio" class="wl-radio" name="wl" id="wl-1"><input type="radio" class="wl-radio" name="wl" id="wl-2"><div class="wl-bar"><label for="wl-0">ISL/OSL 8192/1024 (customer workload)</label><label for="wl-1">ISL/OSL 128/256</label><label for="wl-2">ISL/OSL 8192/200</label></div>
 <section class="wl-p">
 <h3>Throughput per GPU against interactivity</h3>
-<figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 8192/1024"><title>Throughput per GPU against interactivity, ISL/OSL 8192/1024</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">50.0</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">100</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">20.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">150</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">30.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">40.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="436.4,287.5 393.4,275.9 380.8,261.0 232.7,219.2 186.6,188.8"/><circle class="sb-dot sb-s1" cx="436.4" cy="287.5" r="4.5"><title>C=1, ISL/OSL 8192/1024, static, max batch 128, EP8: 31.3 tok/s per user, 3.26 tok/s per GPU</title></circle><text class="sb-plabel" x="442.4" y="280.5">1</text><circle class="sb-dot sb-s1" cx="393.4" cy="275.9" r="4.5"><title>C=4, ISL/OSL 8192/1024, static, max batch 128, EP8: 27.8 tok/s per user, 11.6 tok/s per GPU</title></circle><text class="sb-plabel" x="399.4" y="268.9">4</text><circle class="sb-dot sb-s1" cx="380.8" cy="261.0" r="4.5"><title>C=8, ISL/OSL 8192/1024, static, max batch 128, EP8: 26.8 tok/s per user, 22.3 tok/s per GPU</title></circle><text class="sb-plabel" x="386.8" y="254.0">8</text><circle class="sb-dot sb-s1" cx="232.7" cy="219.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, static, max batch 128, EP8: 14.6 tok/s per user, 52.3 tok/s per GPU</title></circle><text class="sb-plabel" x="238.7" y="212.2">32</text><circle class="sb-dot sb-s1" cx="186.6" cy="188.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, static, max batch 128, EP8: 10.9 tok/s per user, 74.3 tok/s per GPU</title></circle><text class="sb-plabel" x="192.6" y="181.8">64</text><polyline class="sb-line sb-s2" fill="none" points="491.0,286.3 461.7,271.0 432.3,251.9 299.2,189.8 221.4,152.8"/><circle class="sb-dot sb-s2" cx="491.0" cy="286.3" r="4.5"><title>C=1, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 35.8 tok/s per user, 4.13 tok/s per GPU</title></circle><text class="sb-plabel" x="497.0" y="279.3">1</text><circle class="sb-dot sb-s2" cx="461.7" cy="271.0" r="4.5"><title>C=4, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 33.4 tok/s per user, 15.1 tok/s per GPU</title></circle><text class="sb-plabel" x="467.7" y="264.0">4</text><circle class="sb-dot sb-s2" cx="432.3" cy="251.9" r="4.5"><title>C=8, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 31.0 tok/s per user, 28.8 tok/s per GPU</title></circle><text class="sb-plabel" x="438.3" y="244.9">8</text><circle class="sb-dot sb-s2" cx="299.2" cy="189.8" r="4.5"><title>C=32, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 20.1 tok/s per user, 73.5 tok/s per GPU</title></circle><text class="sb-plabel" x="305.2" y="182.8">32</text><circle class="sb-dot sb-s2" cx="221.4" cy="152.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 13.7 tok/s per user, 100 tok/s per GPU</title></circle><text class="sb-plabel" x="227.4" y="145.8">64</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 128, EP8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> auto (prefill chain, decode static), max batch 128, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
-<h3>Run configuration <code>1050f8fd56c7</code></h3>
+<figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 8192/1024"><title>Throughput per GPU against interactivity, ISL/OSL 8192/1024</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">50.0</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">100</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">20.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">150</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">30.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">40.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="436.4,287.5 393.4,275.9 380.8,261.0 232.7,219.2 186.6,188.8"/><circle class="sb-dot sb-s1" cx="436.4" cy="287.5" r="4.5"><title>C=1, ISL/OSL 8192/1024, static, max batch 128, EP8: 31.3 tok/s per user, 3.26 tok/s per GPU</title></circle><text class="sb-plabel" x="442.4" y="280.5">1</text><circle class="sb-dot sb-s1" cx="393.4" cy="275.9" r="4.5"><title>C=4, ISL/OSL 8192/1024, static, max batch 128, EP8: 27.8 tok/s per user, 11.6 tok/s per GPU</title></circle><text class="sb-plabel" x="399.4" y="268.9">4</text><circle class="sb-dot sb-s1" cx="380.8" cy="261.0" r="4.5"><title>C=8, ISL/OSL 8192/1024, static, max batch 128, EP8: 26.8 tok/s per user, 22.3 tok/s per GPU</title></circle><text class="sb-plabel" x="386.8" y="254.0">8</text><circle class="sb-dot sb-s1" cx="232.7" cy="219.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, static, max batch 128, EP8: 14.6 tok/s per user, 52.3 tok/s per GPU</title></circle><text class="sb-plabel" x="238.7" y="212.2">32</text><circle class="sb-dot sb-s1" cx="186.6" cy="188.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, static, max batch 128, EP8: 10.9 tok/s per user, 74.3 tok/s per GPU</title></circle><text class="sb-plabel" x="192.6" y="181.8">64</text><polyline class="sb-line sb-s2" fill="none" points="497.4,286.2 457.8,271.3 436.7,251.6 305.7,189.2 233.8,149.2"/><circle class="sb-dot sb-s2" cx="497.4" cy="286.2" r="4.5"><title>C=1, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 36.3 tok/s per user, 4.15 tok/s per GPU</title></circle><text class="sb-plabel" x="503.4" y="279.2">1</text><circle class="sb-dot sb-s2" cx="457.8" cy="271.3" r="4.5"><title>C=4, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 33.1 tok/s per user, 14.9 tok/s per GPU</title></circle><text class="sb-plabel" x="463.8" y="264.3">4</text><circle class="sb-dot sb-s2" cx="436.7" cy="251.6" r="4.5"><title>C=8, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 31.4 tok/s per user, 29.1 tok/s per GPU</title></circle><text class="sb-plabel" x="442.7" y="244.6">8</text><circle class="sb-dot sb-s2" cx="305.7" cy="189.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 20.6 tok/s per user, 74.0 tok/s per GPU</title></circle><text class="sb-plabel" x="311.7" y="182.2">32</text><circle class="sb-dot sb-s2" cx="233.8" cy="149.2" r="4.5"><title>C=64, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 14.7 tok/s per user, 103 tok/s per GPU</title></circle><text class="sb-plabel" x="239.8" y="142.2">64</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 128, EP8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> auto (prefill chain, decode static), max batch 128, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
+<h3>Run configuration <code>17010c16f157</code> (current)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target</td>
+<td>gfx950, 8 GPUs</td>
+</tr>
+<tr>
+<td>Parallelism</td>
+<td>TP1, EP8, DP attention on</td>
+</tr>
+<tr>
+<td>Dispatch</td>
+<td>auto (prefill chain, decode static)</td>
+</tr>
+<tr>
+<td>Launches</td>
+<td>graphs</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td>max batch 128; batch 1..128 (opt 64), num_tokens 1..2048 (opt 2048), seq_len 1..9216 (opt 8192)</td>
+</tr>
+<tr>
+<td>Quantization</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV cache fp8 e4m3, per-group scales (fp8-group)</td>
+</tr>
+<tr>
+<td>Artifact profile</td>
+<td>r1-8k-b128.profile.json</td>
+</tr>
+<tr>
+<td>Workload</td>
+<td>8192 input / 1024 output tokens per request, 2 x C requests per point, closed loop, streaming</td>
+</tr>
+</tbody>
+</table>
+<h4>Milestones</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Date (UTC)</th>
+<th>Milestone</th>
+<th>Concurrencies measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>2026-12-11</td>
+<td>W6b: per-phase exchange --exchange auto (#1520: prefill/mixed chain, decode static), kir dialect fix (#1544), fusion hotfix 3 (#1549: quantize folds measured, none applied), MTP chain replay (#1542; not enabled) (catalogD2); graph mixed 916.0 ms, decode 31.26 ms (within noise of W5b&#x27;s 31.13): 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 3e15c1eaf</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>2026-12-11</td>
+<td>W7: LDS pitch pad (#1547; attention_mixed v21 + mla_decode_paged v8 re-tuned on hash-aware staleness #1539), kv6 bound/NaN fix (#1538; kv6 not served) (catalogE); graph mixed 842.5 ms, decode 30.90 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification dbb582ed4</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>2026-12-11</td>
+<td>W9: moe_dispatch v9 wide tiles (#1563; prefill dispatch 2,607 -&gt; 717 us per launch), warm-clock tuner (#1548), fusion search (#1552), stage surface (#1559), MTP metrics + device-fed spec step (#1562/#1554; MTP not enabled) (catalogG); graph mixed 727.5 ms, decode 29.12 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 88b90b458</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>2026-12-11</td>
+<td>W11: moe_dispatch v10 (#1571; served prefill 206 us, was 717), ring decode attention served first time (lazy_rescale=2; = gather +0.66%/layer), step log (#1570; C=32/64 on a --step-log serve), spill rule (#1567), composite generator (#1573) (catalogI); graph mixed 696.7 ms, decode 29.29 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification f312d5583</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>2026-12-11</td>
+<td>W12: attention_mixed v22 (68 keys; b128/t2048 anchor unvalidated, tuner hang #1593), launch-priced fusion (launch floor 3.10 us; 2-summand residual fusion, 12 keys) (catalogJ-lc); graph mixed 681.0 ms, decode 28.63 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 5d87bf58c</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>2026-12-11</td>
+<td>W13: #1601 barrier-free exchange (ep_pack v3 arrive, all_to_all_blocks v4 await; tp_barrier 0, decode launches 2224 from 2688; sync=2 a2a rows 256/512 recorded by hand under the #1467 collective policy) + #1602 mla_project v3 (catalogK-hand3); graph mixed 616.0 ms, decode 27.08 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification b4f97bdf6</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>2026-12-11</td>
+<td>W15: exchange v2 (#1611/#1612: one system fence per launch, go word, wgs by bytes, a2a v6 / ep_pack v4 / moe_combine v4, bounded await; #1652 coarse-grained sync blocks through hipMemcpy) + moe_permute v4 (#1637) (catalogN); graph mixed 598.8 ms, decode 27.40 ms (b1 +0.3 ms vs W13: exchange v2 a2a at b1, band waived): 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification fedf62827</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>2026-12-11</td>
+<td>W17: #1718 barrier-free chain roles (ep_pack_compact v5 arrive, ep_dispatch/ep_combine sync; mixed tp_barrier 0, launches 1791 from 2094) + composite/X1/G2 exchange composites + moe_dispatch v12 + #1779 runtime sync groups (catalogQ-r2); graph mixed 667.9 ms (+69 vs W15: per-work-group arrive/await cost on the chain forms, band waived, fix #1718 sync bound at W18), decode 26.98 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification e12445a0e</td>
+<td>1, 4, 8, 32, 64</td>
+</tr>
+</tbody>
+</table>
+<p>Everything below compares milestones at the same workload only: ISL/OSL 8192/1024.</p>
+<h4>Concurrency curves</h4>
+<p>Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.</p>
+<div class="sb-grid-charts"><div class="sb-tog"><input type="radio" class="t-all" name="tg-17010c16f157-8192-1024" id="tg-17010c16f157-8192-1024-all" checked><label for="tg-17010c16f157-8192-1024-all">All GPUs</label><input type="radio" class="t-per" name="tg-17010c16f157-8192-1024" id="tg-17010c16f157-8192-1024-per"><label for="tg-17010c16f157-8192-1024-per">Per GPU</label><figure class="sb-fig sb-tog-all"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s, all GPUs"><title>Output tokens/s, all GPUs</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,206.4 173.3,191.2 233.0,172.8 352.3,111.2 412.0,68.8"/><text class="sb-label sb-muted" x="408.0" y="62.8" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,206.3 173.3,190.7 233.0,172.0 352.3,107.1 412.0,65.4"/><text class="sb-label sb-muted" x="408.0" y="59.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.9 173.3,189.9 233.0,169.6 352.3,100.0 412.0,57.5"/><text class="sb-label sb-muted" x="408.0" y="51.5" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.8 173.3,189.2 233.0,169.2 352.3,101.7 412.0,58.5"/><text class="sb-label sb-muted" x="408.0" y="52.5" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.7 173.3,189.3 233.0,167.9 352.3,97.4 412.0,58.4"/><text class="sb-label sb-muted" x="408.0" y="52.4" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.5 173.3,187.8 233.0,166.3 352.3,101.3 412.0,66.3"/><text class="sb-label sb-muted" x="408.0" y="60.3" text-anchor="end">M6</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.5 173.3,188.0 233.0,166.3 352.3,95.6 412.0,53.4"/><text class="sb-label sb-muted" x="408.0" y="47.4" text-anchor="end">M7</text><polyline class="sb-line sb-s1" fill="none" points="54.0,205.4 173.3,188.5 233.0,166.0 352.3,94.9 412.0,49.3"/><circle class="sb-dot sb-s1" cx="54.0" cy="205.4" r="4"><title>M8 (latest), C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 33.2 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="188.5" r="4"><title>M8 (latest), C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 119 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="166.0" r="4"><title>M8 (latest), C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 232 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="94.9" r="4"><title>M8 (latest), C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 592 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="49.3" r="4"><title>M8 (latest), C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 822 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> M8 latest</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure><figure class="sb-fig sb-tog-per"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s per GPU"><title>Output tokens/s per GPU</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">100</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">150</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.5 173.3,199.0 233.0,187.5 352.3,149.0 412.0,122.5"/><text class="sb-label sb-muted" x="408.0" y="116.5" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.4 173.3,198.7 233.0,187.0 352.3,146.4 412.0,120.4"/><text class="sb-label sb-muted" x="408.0" y="114.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.2 173.3,198.2 233.0,185.5 352.3,142.0 412.0,115.5"/><text class="sb-label sb-muted" x="408.0" y="109.5" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.1 173.3,197.7 233.0,185.2 352.3,143.0 412.0,116.0"/><text class="sb-label sb-muted" x="408.0" y="110.0" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.1 173.3,197.8 233.0,184.5 352.3,140.4 412.0,116.0"/><text class="sb-label sb-muted" x="408.0" y="110.0" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,207.9 173.3,196.9 233.0,183.4 352.3,142.8 412.0,120.9"/><text class="sb-label sb-muted" x="408.0" y="114.9" text-anchor="end">M6</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,207.9 173.3,197.0 233.0,183.4 352.3,139.2 412.0,112.9"/><text class="sb-label sb-muted" x="408.0" y="106.9" text-anchor="end">M7</text><polyline class="sb-line sb-s1" fill="none" points="54.0,207.9 173.3,197.3 233.0,183.2 352.3,138.8 412.0,110.3"/><circle class="sb-dot sb-s1" cx="54.0" cy="207.9" r="4"><title>M8 (latest), C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4.15 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="197.3" r="4"><title>M8 (latest), C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 14.9 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="183.2" r="4"><title>M8 (latest), C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 29.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="138.8" r="4"><title>M8 (latest), C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 74.0 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="110.3" r="4"><title>M8 (latest), C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 103 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> M8 latest</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure></div><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token (ms)"><title>Time to first token (ms)</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">20000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">30000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">40000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,194.0 173.3,185.9 233.0,191.3 352.3,171.2 412.0,148.7"/><text class="sb-label sb-muted" x="408.0" y="142.7" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,195.4 173.3,194.1 233.0,191.6 352.3,177.0 412.0,155.5"/><text class="sb-label sb-muted" x="408.0" y="149.5" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,197.7 173.3,191.3 233.0,194.9 352.3,179.6 412.0,157.2"/><text class="sb-label sb-muted" x="408.0" y="151.2" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,198.2 173.3,191.5 233.0,196.0 352.3,180.2 412.0,156.7"/><text class="sb-label sb-muted" x="408.0" y="150.7" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,198.5 173.3,192.5 233.0,189.1 352.3,181.6 412.0,162.8"/><text class="sb-label sb-muted" x="408.0" y="156.8" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,199.9 173.3,193.5 233.0,192.6 352.3,183.2 412.0,166.9"/><text class="sb-label sb-muted" x="408.0" y="160.9" text-anchor="end">M6</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,200.1 173.3,194.5 233.0,197.4 352.3,183.9 412.0,164.8"/><text class="sb-label sb-muted" x="408.0" y="158.8" text-anchor="end">M7</text><polyline class="sb-line sb-s1 sb-dash" fill="none" points="54.0,198.5 173.3,189.8 233.0,189.4 352.3,135.8 412.0,99.8"/><circle class="sb-dot sb-s1" cx="54.0" cy="198.5" r="4"><title>p99, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 2720 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="189.8" r="4"><title>p99, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4492 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="189.4" r="4"><title>p99, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4560 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="135.8" r="4"><title>p99, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 15390 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="99.8" r="4"><title>p99, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 22673 ms</title></circle><polyline class="sb-line sb-s1" fill="none" points="54.0,198.5 173.3,192.9 233.0,196.1 352.3,180.8 412.0,153.2"/><circle class="sb-dot sb-s1" cx="54.0" cy="198.5" r="4"><title>p50, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 2717 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="192.9" r="4"><title>p50, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 3860 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="196.1" r="4"><title>p50, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 3221 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="180.8" r="4"><title>p50, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 6297 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="153.2" r="4"><title>p50, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 11874 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> p50</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1 sb-dash" x1="1" x2="25" y1="5" y2="5"/></svg> p99</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token (ms)"><title>Time per output token (ms)</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,149.2 173.3,146.2 233.0,138.8 352.3,102.5 412.0,57.5"/><text class="sb-label sb-muted" x="408.0" y="51.5" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,149.7 173.3,144.6 233.0,139.0 352.3,103.4 412.0,54.4"/><text class="sb-label sb-muted" x="408.0" y="48.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,153.2 173.3,148.2 233.0,143.5 352.3,110.0 412.0,67.1"/><text class="sb-label sb-muted" x="408.0" y="61.1" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,154.1 173.3,150.9 233.0,143.7 352.3,109.1 412.0,67.9"/><text class="sb-label sb-muted" x="408.0" y="61.9" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,154.5 173.3,149.8 233.0,149.3 352.3,112.5 412.0,61.4"/><text class="sb-label sb-muted" x="408.0" y="55.4" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,156.8 173.3,154.2 233.0,150.5 352.3,108.0 412.0,50.8"/><text class="sb-label sb-muted" x="408.0" y="44.8" text-anchor="end">M6</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,156.7 173.3,152.8 233.0,148.1 352.3,113.5 412.0,67.7"/><text class="sb-label sb-muted" x="408.0" y="61.7" text-anchor="end">M7</text><polyline class="sb-line sb-s1 sb-dash" fill="none" points="54.0,157.5 173.3,149.0 233.0,146.5 352.3,108.7 412.0,52.7"/><circle class="sb-dot sb-s1" cx="54.0" cy="157.5" r="4"><title>p99, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 27.5 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="149.0" r="4"><title>p99, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 31.8 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="146.5" r="4"><title>p99, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 33.1 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="108.7" r="4"><title>p99, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 52.2 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="52.7" r="4"><title>p99, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 80.5 ms</title></circle><polyline class="sb-line sb-s1" fill="none" points="54.0,157.5 173.3,152.2 233.0,148.9 352.3,116.0 412.0,77.6"/><circle class="sb-dot sb-s1" cx="54.0" cy="157.5" r="4"><title>p50, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 27.5 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="152.2" r="4"><title>p50, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 30.2 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="148.9" r="4"><title>p50, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 31.9 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="116.0" r="4"><title>p50, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 48.5 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="77.6" r="4"><title>p50, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 67.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> p50</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1 sb-dash" x1="1" x2="25" y1="5" y2="5"/></svg> p99</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure></div>
+<p>The latest run's points:</p>
+<table>
+<thead>
+<tr>
+<th>ISL/OSL</th>
+<th style="text-align: right;">C</th>
+<th>Profile and flags</th>
+<th>Dtype</th>
+<th style="text-align: right;">Requests</th>
+<th style="text-align: right;">Output tok/s</th>
+<th style="text-align: right;">tok/s per GPU</th>
+<th>TTFT p50 / p90 / p99 (ms)</th>
+<th>TPOT p50 / p90 / p99 (ms)</th>
+<th style="text-align: right;">Wall (s)</th>
+<th style="text-align: right;">Failed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8192/1024</td>
+<td style="text-align: right;">1</td>
+<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">33.2</td>
+<td style="text-align: right;">4.15</td>
+<td>2717 / 2720 / 2720</td>
+<td>27.5 / 27.5 / 27.5</td>
+<td style="text-align: right;">61.7</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8192/1024</td>
+<td style="text-align: right;">4</td>
+<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">14.9</td>
+<td>3860 / 4492 / 4492</td>
+<td>30.2 / 31.7 / 31.8</td>
+<td style="text-align: right;">68.9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8192/1024</td>
+<td style="text-align: right;">8</td>
+<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">29.1</td>
+<td>3221 / 4560 / 4560</td>
+<td>31.9 / 32.8 / 33.1</td>
+<td style="text-align: right;">70.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8192/1024</td>
+<td style="text-align: right;">32</td>
+<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">592</td>
+<td style="text-align: right;">74.0</td>
+<td>6297 / 11102 / 15390</td>
+<td>48.5 / 50.5 / 52.2</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>8192/1024</td>
+<td style="text-align: right;">64</td>
+<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
+<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">822</td>
+<td style="text-align: right;">103</td>
+<td>11874 / 19144 / 22673</td>
+<td>67.9 / 73.6 / 80.5</td>
+<td style="text-align: right;">159</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<h4>Improvement over time</h4>
+<div class="sb-grid-charts"><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s, all GPUs"><title>Output tokens/s, all GPUs</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><polyline class="sb-line sb-s1" fill="none" points="54.0,206.4 105.1,206.3 156.3,205.9 207.4,205.8 258.6,205.7 309.7,205.5 360.9,205.5 412.0,205.4"/><circle class="sb-dot sb-s1" cx="54.0" cy="206.4" r="4"><title>C=1, M1 2026-12-11: 28.4 tok/s</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="206.3" r="4"><title>C=1, M2 2026-12-11: 28.8 tok/s</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="205.9" r="4"><title>C=1, M3 2026-12-11: 30.8 tok/s</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="205.8" r="4"><title>C=1, M4 2026-12-11: 31.3 tok/s</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="205.7" r="4"><title>C=1, M5 2026-12-11: 31.6 tok/s</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="205.5" r="4"><title>C=1, M6 2026-12-11: 33.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="205.5" r="4"><title>C=1, M7 2026-12-11: 33.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="205.4" r="4"><title>C=1, M8 2026-12-11: 33.2 tok/s</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,172.8 105.1,172.0 156.3,169.6 207.4,169.2 258.6,167.9 309.7,166.3 360.9,166.3 412.0,166.0"/><circle class="sb-dot sb-s2" cx="54.0" cy="172.8" r="4"><title>C=8, M1 2026-12-11: 198 tok/s</title></circle><circle class="sb-dot sb-s2" cx="105.1" cy="172.0" r="4"><title>C=8, M2 2026-12-11: 202 tok/s</title></circle><circle class="sb-dot sb-s2" cx="156.3" cy="169.6" r="4"><title>C=8, M3 2026-12-11: 214 tok/s</title></circle><circle class="sb-dot sb-s2" cx="207.4" cy="169.2" r="4"><title>C=8, M4 2026-12-11: 216 tok/s</title></circle><circle class="sb-dot sb-s2" cx="258.6" cy="167.9" r="4"><title>C=8, M5 2026-12-11: 223 tok/s</title></circle><circle class="sb-dot sb-s2" cx="309.7" cy="166.3" r="4"><title>C=8, M6 2026-12-11: 231 tok/s</title></circle><circle class="sb-dot sb-s2" cx="360.9" cy="166.3" r="4"><title>C=8, M7 2026-12-11: 231 tok/s</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="166.0" r="4"><title>C=8, M8 2026-12-11: 232 tok/s</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,68.8 105.1,65.4 156.3,57.5 207.4,58.5 258.6,58.4 309.7,66.3 360.9,53.4 412.0,49.3"/><circle class="sb-dot sb-s3" cx="54.0" cy="68.8" r="4"><title>C=64, M1 2026-12-11: 723 tok/s</title></circle><circle class="sb-dot sb-s3" cx="105.1" cy="65.4" r="4"><title>C=64, M2 2026-12-11: 740 tok/s</title></circle><circle class="sb-dot sb-s3" cx="156.3" cy="57.5" r="4"><title>C=64, M3 2026-12-11: 780 tok/s</title></circle><circle class="sb-dot sb-s3" cx="207.4" cy="58.5" r="4"><title>C=64, M4 2026-12-11: 775 tok/s</title></circle><circle class="sb-dot sb-s3" cx="258.6" cy="58.4" r="4"><title>C=64, M5 2026-12-11: 776 tok/s</title></circle><circle class="sb-dot sb-s3" cx="309.7" cy="66.3" r="4"><title>C=64, M6 2026-12-11: 736 tok/s</title></circle><circle class="sb-dot sb-s3" cx="360.9" cy="53.4" r="4"><title>C=64, M7 2026-12-11: 801 tok/s</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="49.3" r="4"><title>C=64, M8 2026-12-11: 822 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token p50"><title>Time to first token p50</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">5000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">15000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">20000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,175.9 105.1,178.8 156.3,183.3 207.4,184.5 258.6,185.1 309.7,187.7 360.9,188.2 412.0,185.1"/><circle class="sb-dot sb-s1" cx="54.0" cy="175.9" r="4"><title>C=1, M1 2026-12-11: 3641 ms</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="178.8" r="4"><title>C=1, M2 2026-12-11: 3358 ms</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="183.3" r="4"><title>C=1, M3 2026-12-11: 2896 ms</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="184.5" r="4"><title>C=1, M4 2026-12-11: 2780 ms</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="185.1" r="4"><title>C=1, M5 2026-12-11: 2719 ms</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="187.7" r="4"><title>C=1, M6 2026-12-11: 2453 ms</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="188.2" r="4"><title>C=1, M7 2026-12-11: 2404 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="185.1" r="4"><title>C=1, M8 2026-12-11: 2717 ms</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,170.6 105.1,171.2 156.3,177.8 207.4,180.1 258.6,166.2 309.7,173.3 360.9,182.8 412.0,180.1"/><circle class="sb-dot sb-s2" cx="54.0" cy="170.6" r="4"><title>C=8, M1 2026-12-11: 4180 ms</title></circle><circle class="sb-dot sb-s2" cx="105.1" cy="171.2" r="4"><title>C=8, M2 2026-12-11: 4121 ms</title></circle><circle class="sb-dot sb-s2" cx="156.3" cy="177.8" r="4"><title>C=8, M3 2026-12-11: 3451 ms</title></circle><circle class="sb-dot sb-s2" cx="207.4" cy="180.1" r="4"><title>C=8, M4 2026-12-11: 3223 ms</title></circle><circle class="sb-dot sb-s2" cx="258.6" cy="166.2" r="4"><title>C=8, M5 2026-12-11: 4627 ms</title></circle><circle class="sb-dot sb-s2" cx="309.7" cy="173.3" r="4"><title>C=8, M6 2026-12-11: 3913 ms</title></circle><circle class="sb-dot sb-s2" cx="360.9" cy="182.8" r="4"><title>C=8, M7 2026-12-11: 2952 ms</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="180.1" r="4"><title>C=8, M8 2026-12-11: 3221 ms</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,85.3 105.1,99.0 156.3,102.5 207.4,101.4 258.6,113.6 309.7,121.9 360.9,117.5 412.0,94.4"/><circle class="sb-dot sb-s3" cx="54.0" cy="85.3" r="4"><title>C=64, M1 2026-12-11: 12795 ms</title></circle><circle class="sb-dot sb-s3" cx="105.1" cy="99.0" r="4"><title>C=64, M2 2026-12-11: 11416 ms</title></circle><circle class="sb-dot sb-s3" cx="156.3" cy="102.5" r="4"><title>C=64, M3 2026-12-11: 11061 ms</title></circle><circle class="sb-dot sb-s3" cx="207.4" cy="101.4" r="4"><title>C=64, M4 2026-12-11: 11173 ms</title></circle><circle class="sb-dot sb-s3" cx="258.6" cy="113.6" r="4"><title>C=64, M5 2026-12-11: 9938 ms</title></circle><circle class="sb-dot sb-s3" cx="309.7" cy="121.9" r="4"><title>C=64, M6 2026-12-11: 9102 ms</title></circle><circle class="sb-dot sb-s3" cx="360.9" cy="117.5" r="4"><title>C=64, M7 2026-12-11: 9542 ms</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="94.4" r="4"><title>C=64, M8 2026-12-11: 11874 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token p50"><title>Time per output token p50</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,149.2 105.1,149.7 156.3,153.2 207.4,154.1 258.6,154.5 309.7,156.8 360.9,156.7 412.0,157.5"/><circle class="sb-dot sb-s1" cx="54.0" cy="149.2" r="4"><title>C=1, M1 2026-12-11: 31.7 ms</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="149.7" r="4"><title>C=1, M2 2026-12-11: 31.4 ms</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="153.2" r="4"><title>C=1, M3 2026-12-11: 29.7 ms</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="154.1" r="4"><title>C=1, M4 2026-12-11: 29.2 ms</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="154.5" r="4"><title>C=1, M5 2026-12-11: 29.0 ms</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="156.8" r="4"><title>C=1, M6 2026-12-11: 27.9 ms</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="156.7" r="4"><title>C=1, M7 2026-12-11: 27.9 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="157.5" r="4"><title>C=1, M8 2026-12-11: 27.5 ms</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,138.8 105.1,139.0 156.3,143.5 207.4,143.7 258.6,149.3 309.7,150.5 360.9,148.1 412.0,148.9"/><circle class="sb-dot sb-s2" cx="54.0" cy="138.8" r="4"><title>C=8, M1 2026-12-11: 37.0 ms</title></circle><circle class="sb-dot sb-s2" cx="105.1" cy="139.0" r="4"><title>C=8, M2 2026-12-11: 36.9 ms</title></circle><circle class="sb-dot sb-s2" cx="156.3" cy="143.5" r="4"><title>C=8, M3 2026-12-11: 34.6 ms</title></circle><circle class="sb-dot sb-s2" cx="207.4" cy="143.7" r="4"><title>C=8, M4 2026-12-11: 34.5 ms</title></circle><circle class="sb-dot sb-s2" cx="258.6" cy="149.3" r="4"><title>C=8, M5 2026-12-11: 31.6 ms</title></circle><circle class="sb-dot sb-s2" cx="309.7" cy="150.5" r="4"><title>C=8, M6 2026-12-11: 31.0 ms</title></circle><circle class="sb-dot sb-s2" cx="360.9" cy="148.1" r="4"><title>C=8, M7 2026-12-11: 32.2 ms</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="148.9" r="4"><title>C=8, M8 2026-12-11: 31.9 ms</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,57.5 105.1,54.4 156.3,67.1 207.4,67.9 258.6,61.4 309.7,50.8 360.9,67.7 412.0,77.6"/><circle class="sb-dot sb-s3" cx="54.0" cy="57.5" r="4"><title>C=64, M1 2026-12-11: 78.0 ms</title></circle><circle class="sb-dot sb-s3" cx="105.1" cy="54.4" r="4"><title>C=64, M2 2026-12-11: 79.6 ms</title></circle><circle class="sb-dot sb-s3" cx="156.3" cy="67.1" r="4"><title>C=64, M3 2026-12-11: 73.2 ms</title></circle><circle class="sb-dot sb-s3" cx="207.4" cy="67.9" r="4"><title>C=64, M4 2026-12-11: 72.8 ms</title></circle><circle class="sb-dot sb-s3" cx="258.6" cy="61.4" r="4"><title>C=64, M5 2026-12-11: 76.1 ms</title></circle><circle class="sb-dot sb-s3" cx="309.7" cy="50.8" r="4"><title>C=64, M6 2026-12-11: 81.4 ms</title></circle><circle class="sb-dot sb-s3" cx="360.9" cy="67.7" r="4"><title>C=64, M7 2026-12-11: 72.9 ms</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="77.6" r="4"><title>C=64, M8 2026-12-11: 67.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure></div>
+<table>
+<thead>
+<tr>
+<th>Concurrency</th>
+<th>Metric</th>
+<th style="text-align: right;">Latest</th>
+<th style="text-align: right;">Previous milestone</th>
+<th>vs previous</th>
+<th style="text-align: right;">Baseline (first run)</th>
+<th>vs baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C=1</td>
+<td>Output tokens/s, all GPUs</td>
+<td style="text-align: right;">33.2 tok/s</td>
+<td style="text-align: right;">33.1 tok/s</td>
+<td><span class="sb-better">&#9650; +0.3% better</span></td>
+<td style="text-align: right;">28.4 tok/s</td>
+<td><span class="sb-better">&#9650; +17.0% better</span></td>
+</tr>
+<tr>
+<td>C=1</td>
+<td>Output tokens/s per GPU</td>
+<td style="text-align: right;">4.15 tok/s</td>
+<td style="text-align: right;">4.13 tok/s</td>
+<td><span class="sb-better">&#9650; +0.3% better</span></td>
+<td style="text-align: right;">3.54 tok/s</td>
+<td><span class="sb-better">&#9650; +17.0% better</span></td>
+</tr>
+<tr>
+<td>C=1</td>
+<td>Time to first token p50</td>
+<td style="text-align: right;">2717 ms</td>
+<td style="text-align: right;">2404 ms</td>
+<td><span class="sb-worse">&#9650; +13.0% worse</span></td>
+<td style="text-align: right;">3641 ms</td>
+<td><span class="sb-better">&#9660; -25.4% better</span></td>
+</tr>
+<tr>
+<td>C=1</td>
+<td>Time per output token p50</td>
+<td style="text-align: right;">27.5 ms</td>
+<td style="text-align: right;">27.9 ms</td>
+<td><span class="sb-better">&#9660; -1.4% better</span></td>
+<td style="text-align: right;">31.7 ms</td>
+<td><span class="sb-better">&#9660; -13.3% better</span></td>
+</tr>
+<tr>
+<td>C=8</td>
+<td>Output tokens/s, all GPUs</td>
+<td style="text-align: right;">232 tok/s</td>
+<td style="text-align: right;">231 tok/s</td>
+<td><span class="sb-better">&#9650; +0.8% better</span></td>
+<td style="text-align: right;">198 tok/s</td>
+<td><span class="sb-better">&#9650; +17.3% better</span></td>
+</tr>
+<tr>
+<td>C=8</td>
+<td>Output tokens/s per GPU</td>
+<td style="text-align: right;">29.1 tok/s</td>
+<td style="text-align: right;">28.8 tok/s</td>
+<td><span class="sb-better">&#9650; +0.8% better</span></td>
+<td style="text-align: right;">24.8 tok/s</td>
+<td><span class="sb-better">&#9650; +17.3% better</span></td>
+</tr>
+<tr>
+<td>C=8</td>
+<td>Time to first token p50</td>
+<td style="text-align: right;">3221 ms</td>
+<td style="text-align: right;">2952 ms</td>
+<td><span class="sb-worse">&#9650; +9.1% worse</span></td>
+<td style="text-align: right;">4180 ms</td>
+<td><span class="sb-better">&#9660; -22.9% better</span></td>
+</tr>
+<tr>
+<td>C=8</td>
+<td>Time per output token p50</td>
+<td style="text-align: right;">31.9 ms</td>
+<td style="text-align: right;">32.2 ms</td>
+<td><span class="sb-better">&#9660; -1.2% better</span></td>
+<td style="text-align: right;">37.0 ms</td>
+<td><span class="sb-better">&#9660; -13.8% better</span></td>
+</tr>
+<tr>
+<td>C=64</td>
+<td>Output tokens/s, all GPUs</td>
+<td style="text-align: right;">822 tok/s</td>
+<td style="text-align: right;">801 tok/s</td>
+<td><span class="sb-better">&#9650; +2.6% better</span></td>
+<td style="text-align: right;">723 tok/s</td>
+<td><span class="sb-better">&#9650; +13.7% better</span></td>
+</tr>
+<tr>
+<td>C=64</td>
+<td>Output tokens/s per GPU</td>
+<td style="text-align: right;">103 tok/s</td>
+<td style="text-align: right;">100 tok/s</td>
+<td><span class="sb-better">&#9650; +2.6% better</span></td>
+<td style="text-align: right;">90.4 tok/s</td>
+<td><span class="sb-better">&#9650; +13.7% better</span></td>
+</tr>
+<tr>
+<td>C=64</td>
+<td>Time to first token p50</td>
+<td style="text-align: right;">11874 ms</td>
+<td style="text-align: right;">9542 ms</td>
+<td><span class="sb-worse">&#9650; +24.4% worse</span></td>
+<td style="text-align: right;">12795 ms</td>
+<td><span class="sb-better">&#9660; -7.2% better</span></td>
+</tr>
+<tr>
+<td>C=64</td>
+<td>Time per output token p50</td>
+<td style="text-align: right;">67.9 ms</td>
+<td style="text-align: right;">72.9 ms</td>
+<td><span class="sb-better">&#9660; -6.9% better</span></td>
+<td style="text-align: right;">78.0 ms</td>
+<td><span class="sb-better">&#9660; -13.0% better</span></td>
+</tr>
+</tbody>
+</table>
+<h4>Provenance</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Git</th>
+<th>Binary</th>
+<th>Catalog</th>
+<th>Which catalogue</th>
+<th>Artifact</th>
+<th>LLVM</th>
+<th>Box</th>
+<th>Driver / ROCm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td><code title="3e15c1eaf">3e15c1eaf</code></td>
+<td><code title="66bd24e83f91d2eed1333fc258004d718f93c843b04f4d15bfbcd16e7e2724dd">66bd24e83f91</code></td>
+<td><code title="0737dc6c04c6e2b765b383631f71d8a7a0b193450d6a1a21bb6234bd195f287b">0737dc6c04c6</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="eb7a675d862bf4b87d6de411bbf92f1f9bcc26a96512e7b1f55fc146a0c486b7">eb7a675d862b</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><code title="dbb582ed4">dbb582ed4</code></td>
+<td><code title="54b152dfcb1e6ba2826b2d9f50fa3553de451bf334d52423287a9d2ec88aa7ce">54b152dfcb1e</code></td>
+<td><code title="8a576be79936222356410454b4cd095c331a3002eaa87b44ba9a4321e10c62fe">8a576be79936</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="10dc74cbe9335e6ec4ce7cf6093b295b2f3d9813c677f900ecc26bfeb0164409">10dc74cbe933</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><code title="88b90b458">88b90b458</code></td>
+<td><code title="cbd6a785198cb319bb031c7365e9598f81f222fcf359c7a1286f5abbc6723eeb">cbd6a785198c</code></td>
+<td><code title="12a88302b932adf5114874d525ee3b69298a45972e84e50f0a27d59aa92bbb2d">12a88302b932</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="2302b9b6330b7724d5f403c107599e95082c4484cba12827150f83aa7abc286d">2302b9b6330b</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><code title="f312d5583">f312d5583</code></td>
+<td><code title="4a702cc14bfcfc6022d4723f637a22e04a8d523629819dd45f56d1337c197c5b">4a702cc14bfc</code></td>
+<td><code title="222f2538fe82228c31a221daaa65acb65fed7e87ee3ebdfb06288ec791c886c8">222f2538fe82</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="eefc12c4b673a5d3d0db4377754bcd7eadbc77dd41b52a961cec7d53e9144068">eefc12c4b673</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><code title="5d87bf58c">5d87bf58c</code></td>
+<td><code title="de99ae76767f064f019af44445183e1d153c3c5ad70b147cf28730e286242d59">de99ae76767f</code></td>
+<td><code title="d6b8f9c334219de4a17bc1cd89001725b45d04128d9ce7855b9fba70d1c60dd6">d6b8f9c33421</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="0948df776ac8bc3394fce65ec4ed2d81e57790d59eff34e3c8079591ebd94c3d">0948df776ac8</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><code title="b4f97bdf6">b4f97bdf6</code></td>
+<td><code title="401013e47fd60f1aeac35e0d89d82406c398c41f49aa1ac1958c23110c20e45e">401013e47fd6</code></td>
+<td><code title="54a75526a0caf663c3a983b9e13e16937bf062bf108a17f85015803e66e76078">54a75526a0ca</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="1de096534be21795200c70068f51388abe30446873bad90035fd1cc41bf47bb9">1de096534be2</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M7</td>
+<td><code title="fedf62827">fedf62827</code></td>
+<td><code title="e1375080319e8965af4ef63d7fc7985ad9842196ea85f7ebe01dcb7a90fe4046">e1375080319e</code></td>
+<td><code title="567d6cda7af968c604355553ffdd967bb5dc8285254839aa3e1c9d1ee7ca5ebd">567d6cda7af9</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="6e45c072a14b2eefe88bfdcbaa43f05f7c7c803e647e83539fc5454e7b2b52e7">6e45c072a14b</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+<tr>
+<td>M8</td>
+<td><code title="e12445a0e">e12445a0e</code></td>
+<td><code title="b729282592ae0db243cf47180f1cc94c26f3260e6e35deafce2bd8c61a32b98b">b729282592ae</code></td>
+<td><code title="92d665505ed228349dfd6a446282f67ff584b2e47c1488ff3ac025e0529b18f0">92d665505ed2</code></td>
+<td>not in the pretuned store yet</td>
+<td><code title="367605179e1d0f7eeafd0ae38e04c424f2196ab1ee7dc3a3fcecfd552810414c">367605179e1d</code></td>
+<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
+<td>8xMI350X</td>
+<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
+</tr>
+</tbody>
+</table>
+<details class="sb-superseded"><summary>Superseded run configuration <code>1050f8fd56c7</code>: last milestone 2026-12-10, replaced by the current configuration above; kept as history</summary>
+<h3>Run configuration <code>1050f8fd56c7</code> (superseded)</h3>
 <table>
 <thead>
 <tr>
@@ -355,418 +780,12 @@ summary: deepseek-ai/DeepSeek-R1: measured throughput, latency, per-op and per-k
 </tr>
 </tbody>
 </table>
-<h3>Run configuration <code>17010c16f157</code></h3>
-<table>
-<thead>
-<tr>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Target</td>
-<td>gfx950, 8 GPUs</td>
-</tr>
-<tr>
-<td>Parallelism</td>
-<td>TP1, EP8, DP attention on</td>
-</tr>
-<tr>
-<td>Dispatch</td>
-<td>auto (prefill chain, decode static)</td>
-</tr>
-<tr>
-<td>Launches</td>
-<td>graphs</td>
-</tr>
-<tr>
-<td>Profile</td>
-<td>max batch 128; batch 1..128 (opt 64), num_tokens 1..2048 (opt 2048), seq_len 1..9216 (opt 8192)</td>
-</tr>
-<tr>
-<td>Quantization</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV cache fp8 e4m3, per-group scales (fp8-group)</td>
-</tr>
-<tr>
-<td>Artifact profile</td>
-<td>r1-8k-b128.profile.json</td>
-</tr>
-<tr>
-<td>Workload</td>
-<td>8192 input / 1024 output tokens per request, 2 x C requests per point, closed loop, streaming</td>
-</tr>
-</tbody>
-</table>
-<h4>Milestones</h4>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Date (UTC)</th>
-<th>Milestone</th>
-<th>Concurrencies measured</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>M1</td>
-<td>2026-12-11</td>
-<td>W6b: per-phase exchange --exchange auto (#1520: prefill/mixed chain, decode static), kir dialect fix (#1544), fusion hotfix 3 (#1549: quantize folds measured, none applied), MTP chain replay (#1542; not enabled) (catalogD2); graph mixed 916.0 ms, decode 31.26 ms (within noise of W5b&#x27;s 31.13): 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 3e15c1eaf</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M2</td>
-<td>2026-12-11</td>
-<td>W7: LDS pitch pad (#1547; attention_mixed v21 + mla_decode_paged v8 re-tuned on hash-aware staleness #1539), kv6 bound/NaN fix (#1538; kv6 not served) (catalogE); graph mixed 842.5 ms, decode 30.90 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification dbb582ed4</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M3</td>
-<td>2026-12-11</td>
-<td>W9: moe_dispatch v9 wide tiles (#1563; prefill dispatch 2,607 -&gt; 717 us per launch), warm-clock tuner (#1548), fusion search (#1552), stage surface (#1559), MTP metrics + device-fed spec step (#1562/#1554; MTP not enabled) (catalogG); graph mixed 727.5 ms, decode 29.12 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 88b90b458</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M4</td>
-<td>2026-12-11</td>
-<td>W11: moe_dispatch v10 (#1571; served prefill 206 us, was 717), ring decode attention served first time (lazy_rescale=2; = gather +0.66%/layer), step log (#1570; C=32/64 on a --step-log serve), spill rule (#1567), composite generator (#1573) (catalogI); graph mixed 696.7 ms, decode 29.29 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification f312d5583</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M5</td>
-<td>2026-12-11</td>
-<td>W12: attention_mixed v22 (68 keys; b128/t2048 anchor unvalidated, tuner hang #1593), launch-priced fusion (launch floor 3.10 us; 2-summand residual fusion, 12 keys) (catalogJ-lc); graph mixed 681.0 ms, decode 28.63 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification 5d87bf58c</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M6</td>
-<td>2026-12-11</td>
-<td>W13: #1601 barrier-free exchange (ep_pack v3 arrive, all_to_all_blocks v4 await; tp_barrier 0, decode launches 2224 from 2688; sync=2 a2a rows 256/512 recorded by hand under the #1467 collective policy) + #1602 mla_project v3 (catalogK-hand3); graph mixed 616.0 ms, decode 27.08 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification b4f97bdf6</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-<tr>
-<td>M7</td>
-<td>2026-12-11</td>
-<td>W15: exchange v2 (#1611/#1612: one system fence per launch, go word, wgs by bytes, a2a v6 / ep_pack v4 / moe_combine v4, bounded await; #1652 coarse-grained sync blocks through hipMemcpy) + moe_permute v4 (#1637) (catalogN); graph mixed 598.8 ms, decode 27.40 ms (b1 +0.3 ms vs W13: exchange v2 a2a at b1, band waived): 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification fedf62827</td>
-<td>1, 4, 8, 32, 64</td>
-</tr>
-</tbody>
-</table>
-<p>Everything below compares milestones at the same workload only: ISL/OSL 8192/1024.</p>
-<h4>Concurrency curves</h4>
-<p>Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.</p>
-<div class="sb-grid-charts"><div class="sb-tog"><input type="radio" class="t-all" name="tg-17010c16f157-8192-1024" id="tg-17010c16f157-8192-1024-all" checked><label for="tg-17010c16f157-8192-1024-all">All GPUs</label><input type="radio" class="t-per" name="tg-17010c16f157-8192-1024" id="tg-17010c16f157-8192-1024-per"><label for="tg-17010c16f157-8192-1024-per">Per GPU</label><figure class="sb-fig sb-tog-all"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s, all GPUs"><title>Output tokens/s, all GPUs</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,206.4 173.3,191.2 233.0,172.8 352.3,111.2 412.0,68.8"/><text class="sb-label sb-muted" x="408.0" y="62.8" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,206.3 173.3,190.7 233.0,172.0 352.3,107.1 412.0,65.4"/><text class="sb-label sb-muted" x="408.0" y="59.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.9 173.3,189.9 233.0,169.6 352.3,100.0 412.0,57.5"/><text class="sb-label sb-muted" x="408.0" y="51.5" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.8 173.3,189.2 233.0,169.2 352.3,101.7 412.0,58.5"/><text class="sb-label sb-muted" x="408.0" y="52.5" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.7 173.3,189.3 233.0,167.9 352.3,97.4 412.0,58.4"/><text class="sb-label sb-muted" x="408.0" y="52.4" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,205.5 173.3,187.8 233.0,166.3 352.3,101.3 412.0,66.3"/><text class="sb-label sb-muted" x="408.0" y="60.3" text-anchor="end">M6</text><polyline class="sb-line sb-s1" fill="none" points="54.0,205.5 173.3,188.0 233.0,166.3 352.3,95.6 412.0,53.4"/><circle class="sb-dot sb-s1" cx="54.0" cy="205.5" r="4"><title>M7 (latest), C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 33.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="188.0" r="4"><title>M7 (latest), C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 121 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="166.3" r="4"><title>M7 (latest), C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 231 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="95.6" r="4"><title>M7 (latest), C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 588 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="53.4" r="4"><title>M7 (latest), C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 801 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> M7 latest</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure><figure class="sb-fig sb-tog-per"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s per GPU"><title>Output tokens/s per GPU</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">100</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">150</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.5 173.3,199.0 233.0,187.5 352.3,149.0 412.0,122.5"/><text class="sb-label sb-muted" x="408.0" y="116.5" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.4 173.3,198.7 233.0,187.0 352.3,146.4 412.0,120.4"/><text class="sb-label sb-muted" x="408.0" y="114.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.2 173.3,198.2 233.0,185.5 352.3,142.0 412.0,115.5"/><text class="sb-label sb-muted" x="408.0" y="109.5" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.1 173.3,197.7 233.0,185.2 352.3,143.0 412.0,116.0"/><text class="sb-label sb-muted" x="408.0" y="110.0" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,208.1 173.3,197.8 233.0,184.5 352.3,140.4 412.0,116.0"/><text class="sb-label sb-muted" x="408.0" y="110.0" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,207.9 173.3,196.9 233.0,183.4 352.3,142.8 412.0,120.9"/><text class="sb-label sb-muted" x="408.0" y="114.9" text-anchor="end">M6</text><polyline class="sb-line sb-s1" fill="none" points="54.0,207.9 173.3,197.0 233.0,183.4 352.3,139.2 412.0,112.9"/><circle class="sb-dot sb-s1" cx="54.0" cy="207.9" r="4"><title>M7 (latest), C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4.13 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="197.0" r="4"><title>M7 (latest), C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 15.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="183.4" r="4"><title>M7 (latest), C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 28.8 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="139.2" r="4"><title>M7 (latest), C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 73.5 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="112.9" r="4"><title>M7 (latest), C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 100 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> M7 latest</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure></div><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token (ms)"><title>Time to first token (ms)</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">20000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">30000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">40000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,194.0 173.3,185.9 233.0,191.3 352.3,171.2 412.0,148.7"/><text class="sb-label sb-muted" x="408.0" y="142.7" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,195.4 173.3,194.1 233.0,191.6 352.3,177.0 412.0,155.5"/><text class="sb-label sb-muted" x="408.0" y="149.5" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,197.7 173.3,191.3 233.0,194.9 352.3,179.6 412.0,157.2"/><text class="sb-label sb-muted" x="408.0" y="151.2" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,198.2 173.3,191.5 233.0,196.0 352.3,180.2 412.0,156.7"/><text class="sb-label sb-muted" x="408.0" y="150.7" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,198.5 173.3,192.5 233.0,189.1 352.3,181.6 412.0,162.8"/><text class="sb-label sb-muted" x="408.0" y="156.8" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,199.9 173.3,193.5 233.0,192.6 352.3,183.2 412.0,166.9"/><text class="sb-label sb-muted" x="408.0" y="160.9" text-anchor="end">M6</text><polyline class="sb-line sb-s1 sb-dash" fill="none" points="54.0,200.1 173.3,191.3 233.0,190.4 352.3,147.0 412.0,109.2"/><circle class="sb-dot sb-s1" cx="54.0" cy="200.1" r="4"><title>p99, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 2406 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="191.3" r="4"><title>p99, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4190 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="190.4" r="4"><title>p99, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 4367 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="147.0" r="4"><title>p99, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 13137 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="109.2" r="4"><title>p99, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 20761 ms</title></circle><polyline class="sb-line sb-s1" fill="none" points="54.0,200.1 173.3,194.5 233.0,197.4 352.3,183.9 412.0,164.8"/><circle class="sb-dot sb-s1" cx="54.0" cy="200.1" r="4"><title>p50, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 2404 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="194.5" r="4"><title>p50, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 3532 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="197.4" r="4"><title>p50, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 2952 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="183.9" r="4"><title>p50, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 5677 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="164.8" r="4"><title>p50, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 9542 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> p50</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1 sb-dash" x1="1" x2="25" y1="5" y2="5"/></svg> p99</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token (ms)"><title>Time per output token (ms)</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">1</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">4</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">8</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">32</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">64</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><text class="sb-tick" x="412" y="246" text-anchor="end">concurrency</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,149.2 173.3,146.2 233.0,138.8 352.3,102.5 412.0,57.5"/><text class="sb-label sb-muted" x="408.0" y="51.5" text-anchor="end">M1</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,149.7 173.3,144.6 233.0,139.0 352.3,103.4 412.0,54.4"/><text class="sb-label sb-muted" x="408.0" y="48.4" text-anchor="end">M2</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,153.2 173.3,148.2 233.0,143.5 352.3,110.0 412.0,67.1"/><text class="sb-label sb-muted" x="408.0" y="61.1" text-anchor="end">M3</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,154.1 173.3,150.9 233.0,143.7 352.3,109.1 412.0,67.9"/><text class="sb-label sb-muted" x="408.0" y="61.9" text-anchor="end">M4</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,154.5 173.3,149.8 233.0,149.3 352.3,112.5 412.0,61.4"/><text class="sb-label sb-muted" x="408.0" y="55.4" text-anchor="end">M5</text><polyline class="sb-line sb-prev sb-faint" fill="none" points="54.0,156.8 173.3,154.2 233.0,150.5 352.3,108.0 412.0,50.8"/><text class="sb-label sb-muted" x="408.0" y="44.8" text-anchor="end">M6</text><polyline class="sb-line sb-s1 sb-dash" fill="none" points="54.0,156.7 173.3,149.7 233.0,146.0 352.3,107.4 412.0,53.7"/><circle class="sb-dot sb-s1" cx="54.0" cy="156.7" r="4"><title>p99, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 27.9 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="149.7" r="4"><title>p99, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 31.5 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="146.0" r="4"><title>p99, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 33.3 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="107.4" r="4"><title>p99, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 52.8 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="53.7" r="4"><title>p99, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 79.9 ms</title></circle><polyline class="sb-line sb-s1" fill="none" points="54.0,156.7 173.3,152.8 233.0,148.1 352.3,113.5 412.0,67.7"/><circle class="sb-dot sb-s1" cx="54.0" cy="156.7" r="4"><title>p50, C=1, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 27.9 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="152.8" r="4"><title>p50, C=4, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 29.9 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="148.1" r="4"><title>p50, C=8, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 32.2 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="113.5" r="4"><title>p50, C=32, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 49.8 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="67.7" r="4"><title>p50, C=64, ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs: 72.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> p50</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1 sb-dash" x1="1" x2="25" y1="5" y2="5"/></svg> p99</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-prev sb-faint" x1="1" x2="25" y1="5" y2="5"/></svg> earlier runs</span></div></figure></div>
-<p>The latest run's points:</p>
-<table>
-<thead>
-<tr>
-<th>ISL/OSL</th>
-<th style="text-align: right;">C</th>
-<th>Profile and flags</th>
-<th>Dtype</th>
-<th style="text-align: right;">Requests</th>
-<th style="text-align: right;">Output tok/s</th>
-<th style="text-align: right;">tok/s per GPU</th>
-<th>TTFT p50 / p90 / p99 (ms)</th>
-<th>TPOT p50 / p90 / p99 (ms)</th>
-<th style="text-align: right;">Wall (s)</th>
-<th style="text-align: right;">Failed</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8192/1024</td>
-<td style="text-align: right;">1</td>
-<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">33.1</td>
-<td style="text-align: right;">4.13</td>
-<td>2404 / 2406 / 2406</td>
-<td>27.9 / 27.9 / 27.9</td>
-<td style="text-align: right;">61.9</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>8192/1024</td>
-<td style="text-align: right;">4</td>
-<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">121</td>
-<td style="text-align: right;">15.1</td>
-<td>3532 / 4190 / 4190</td>
-<td>29.9 / 31.2 / 31.5</td>
-<td style="text-align: right;">67.7</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>8192/1024</td>
-<td style="text-align: right;">8</td>
-<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">231</td>
-<td style="text-align: right;">28.8</td>
-<td>2952 / 4366 / 4367</td>
-<td>32.2 / 32.9 / 33.3</td>
-<td style="text-align: right;">71.0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>8192/1024</td>
-<td style="text-align: right;">32</td>
-<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
-<td style="text-align: right;">64</td>
-<td style="text-align: right;">588</td>
-<td style="text-align: right;">73.5</td>
-<td>5677 / 10707 / 13137</td>
-<td>49.8 / 51.0 / 52.8</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>8192/1024</td>
-<td style="text-align: right;">64</td>
-<td>ISL/OSL 8192/1024, max batch 128, EP8, DP attention on, auto (prefill chain, decode static), graphs</td>
-<td>weights fp8 e4m3, 128x128 block scales; KV fp8 e4m3, per-group scales (fp8-group)</td>
-<td style="text-align: right;">128</td>
-<td style="text-align: right;">801</td>
-<td style="text-align: right;">100</td>
-<td>9542 / 17228 / 20761</td>
-<td>72.9 / 76.3 / 79.9</td>
-<td style="text-align: right;">164</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
-<h4>Improvement over time</h4>
-<div class="sb-grid-charts"><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output tokens/s, all GPUs"><title>Output tokens/s, all GPUs</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><polyline class="sb-line sb-s1" fill="none" points="54.0,206.4 113.7,206.3 173.3,205.9 233.0,205.8 292.7,205.7 352.3,205.5 412.0,205.5"/><circle class="sb-dot sb-s1" cx="54.0" cy="206.4" r="4"><title>C=1, M1 2026-12-11: 28.4 tok/s</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="206.3" r="4"><title>C=1, M2 2026-12-11: 28.8 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="205.9" r="4"><title>C=1, M3 2026-12-11: 30.8 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="205.8" r="4"><title>C=1, M4 2026-12-11: 31.3 tok/s</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="205.7" r="4"><title>C=1, M5 2026-12-11: 31.6 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="205.5" r="4"><title>C=1, M6 2026-12-11: 33.1 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="205.5" r="4"><title>C=1, M7 2026-12-11: 33.1 tok/s</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,172.8 113.7,172.0 173.3,169.6 233.0,169.2 292.7,167.9 352.3,166.3 412.0,166.3"/><circle class="sb-dot sb-s2" cx="54.0" cy="172.8" r="4"><title>C=8, M1 2026-12-11: 198 tok/s</title></circle><circle class="sb-dot sb-s2" cx="113.7" cy="172.0" r="4"><title>C=8, M2 2026-12-11: 202 tok/s</title></circle><circle class="sb-dot sb-s2" cx="173.3" cy="169.6" r="4"><title>C=8, M3 2026-12-11: 214 tok/s</title></circle><circle class="sb-dot sb-s2" cx="233.0" cy="169.2" r="4"><title>C=8, M4 2026-12-11: 216 tok/s</title></circle><circle class="sb-dot sb-s2" cx="292.7" cy="167.9" r="4"><title>C=8, M5 2026-12-11: 223 tok/s</title></circle><circle class="sb-dot sb-s2" cx="352.3" cy="166.3" r="4"><title>C=8, M6 2026-12-11: 231 tok/s</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="166.3" r="4"><title>C=8, M7 2026-12-11: 231 tok/s</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,68.8 113.7,65.4 173.3,57.5 233.0,58.5 292.7,58.4 352.3,66.3 412.0,53.4"/><circle class="sb-dot sb-s3" cx="54.0" cy="68.8" r="4"><title>C=64, M1 2026-12-11: 723 tok/s</title></circle><circle class="sb-dot sb-s3" cx="113.7" cy="65.4" r="4"><title>C=64, M2 2026-12-11: 740 tok/s</title></circle><circle class="sb-dot sb-s3" cx="173.3" cy="57.5" r="4"><title>C=64, M3 2026-12-11: 780 tok/s</title></circle><circle class="sb-dot sb-s3" cx="233.0" cy="58.5" r="4"><title>C=64, M4 2026-12-11: 775 tok/s</title></circle><circle class="sb-dot sb-s3" cx="292.7" cy="58.4" r="4"><title>C=64, M5 2026-12-11: 776 tok/s</title></circle><circle class="sb-dot sb-s3" cx="352.3" cy="66.3" r="4"><title>C=64, M6 2026-12-11: 736 tok/s</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="53.4" r="4"><title>C=64, M7 2026-12-11: 801 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token p50"><title>Time to first token p50</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">5000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">15000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">20000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,175.9 113.7,178.8 173.3,183.3 233.0,184.5 292.7,185.1 352.3,187.7 412.0,188.2"/><circle class="sb-dot sb-s1" cx="54.0" cy="175.9" r="4"><title>C=1, M1 2026-12-11: 3641 ms</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="178.8" r="4"><title>C=1, M2 2026-12-11: 3358 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="183.3" r="4"><title>C=1, M3 2026-12-11: 2896 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="184.5" r="4"><title>C=1, M4 2026-12-11: 2780 ms</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="185.1" r="4"><title>C=1, M5 2026-12-11: 2719 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="187.7" r="4"><title>C=1, M6 2026-12-11: 2453 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="188.2" r="4"><title>C=1, M7 2026-12-11: 2404 ms</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,170.6 113.7,171.2 173.3,177.8 233.0,180.1 292.7,166.2 352.3,173.3 412.0,182.8"/><circle class="sb-dot sb-s2" cx="54.0" cy="170.6" r="4"><title>C=8, M1 2026-12-11: 4180 ms</title></circle><circle class="sb-dot sb-s2" cx="113.7" cy="171.2" r="4"><title>C=8, M2 2026-12-11: 4121 ms</title></circle><circle class="sb-dot sb-s2" cx="173.3" cy="177.8" r="4"><title>C=8, M3 2026-12-11: 3451 ms</title></circle><circle class="sb-dot sb-s2" cx="233.0" cy="180.1" r="4"><title>C=8, M4 2026-12-11: 3223 ms</title></circle><circle class="sb-dot sb-s2" cx="292.7" cy="166.2" r="4"><title>C=8, M5 2026-12-11: 4627 ms</title></circle><circle class="sb-dot sb-s2" cx="352.3" cy="173.3" r="4"><title>C=8, M6 2026-12-11: 3913 ms</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="182.8" r="4"><title>C=8, M7 2026-12-11: 2952 ms</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,85.3 113.7,99.0 173.3,102.5 233.0,101.4 292.7,113.6 352.3,121.9 412.0,117.5"/><circle class="sb-dot sb-s3" cx="54.0" cy="85.3" r="4"><title>C=64, M1 2026-12-11: 12795 ms</title></circle><circle class="sb-dot sb-s3" cx="113.7" cy="99.0" r="4"><title>C=64, M2 2026-12-11: 11416 ms</title></circle><circle class="sb-dot sb-s3" cx="173.3" cy="102.5" r="4"><title>C=64, M3 2026-12-11: 11061 ms</title></circle><circle class="sb-dot sb-s3" cx="233.0" cy="101.4" r="4"><title>C=64, M4 2026-12-11: 11173 ms</title></circle><circle class="sb-dot sb-s3" cx="292.7" cy="113.6" r="4"><title>C=64, M5 2026-12-11: 9938 ms</title></circle><circle class="sb-dot sb-s3" cx="352.3" cy="121.9" r="4"><title>C=64, M6 2026-12-11: 9102 ms</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="117.5" r="4"><title>C=64, M7 2026-12-11: 9542 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token p50"><title>Time per output token p50</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,149.2 113.7,149.7 173.3,153.2 233.0,154.1 292.7,154.5 352.3,156.8 412.0,156.7"/><circle class="sb-dot sb-s1" cx="54.0" cy="149.2" r="4"><title>C=1, M1 2026-12-11: 31.7 ms</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="149.7" r="4"><title>C=1, M2 2026-12-11: 31.4 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="153.2" r="4"><title>C=1, M3 2026-12-11: 29.7 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="154.1" r="4"><title>C=1, M4 2026-12-11: 29.2 ms</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="154.5" r="4"><title>C=1, M5 2026-12-11: 29.0 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="156.8" r="4"><title>C=1, M6 2026-12-11: 27.9 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="156.7" r="4"><title>C=1, M7 2026-12-11: 27.9 ms</title></circle><polyline class="sb-line sb-s2" fill="none" points="54.0,138.8 113.7,139.0 173.3,143.5 233.0,143.7 292.7,149.3 352.3,150.5 412.0,148.1"/><circle class="sb-dot sb-s2" cx="54.0" cy="138.8" r="4"><title>C=8, M1 2026-12-11: 37.0 ms</title></circle><circle class="sb-dot sb-s2" cx="113.7" cy="139.0" r="4"><title>C=8, M2 2026-12-11: 36.9 ms</title></circle><circle class="sb-dot sb-s2" cx="173.3" cy="143.5" r="4"><title>C=8, M3 2026-12-11: 34.6 ms</title></circle><circle class="sb-dot sb-s2" cx="233.0" cy="143.7" r="4"><title>C=8, M4 2026-12-11: 34.5 ms</title></circle><circle class="sb-dot sb-s2" cx="292.7" cy="149.3" r="4"><title>C=8, M5 2026-12-11: 31.6 ms</title></circle><circle class="sb-dot sb-s2" cx="352.3" cy="150.5" r="4"><title>C=8, M6 2026-12-11: 31.0 ms</title></circle><circle class="sb-dot sb-s2" cx="412.0" cy="148.1" r="4"><title>C=8, M7 2026-12-11: 32.2 ms</title></circle><polyline class="sb-line sb-s3" fill="none" points="54.0,57.5 113.7,54.4 173.3,67.1 233.0,67.9 292.7,61.4 352.3,50.8 412.0,67.7"/><circle class="sb-dot sb-s3" cx="54.0" cy="57.5" r="4"><title>C=64, M1 2026-12-11: 78.0 ms</title></circle><circle class="sb-dot sb-s3" cx="113.7" cy="54.4" r="4"><title>C=64, M2 2026-12-11: 79.6 ms</title></circle><circle class="sb-dot sb-s3" cx="173.3" cy="67.1" r="4"><title>C=64, M3 2026-12-11: 73.2 ms</title></circle><circle class="sb-dot sb-s3" cx="233.0" cy="67.9" r="4"><title>C=64, M4 2026-12-11: 72.8 ms</title></circle><circle class="sb-dot sb-s3" cx="292.7" cy="61.4" r="4"><title>C=64, M5 2026-12-11: 76.1 ms</title></circle><circle class="sb-dot sb-s3" cx="352.3" cy="50.8" r="4"><title>C=64, M6 2026-12-11: 81.4 ms</title></circle><circle class="sb-dot sb-s3" cx="412.0" cy="67.7" r="4"><title>C=64, M7 2026-12-11: 72.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> C=1</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> C=8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s3" x1="1" x2="25" y1="5" y2="5"/></svg> C=64</span></div></figure></div>
-<table>
-<thead>
-<tr>
-<th>Concurrency</th>
-<th>Metric</th>
-<th style="text-align: right;">Latest</th>
-<th style="text-align: right;">Previous milestone</th>
-<th>vs previous</th>
-<th style="text-align: right;">Baseline (first run)</th>
-<th>vs baseline</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>C=1</td>
-<td>Output tokens/s, all GPUs</td>
-<td style="text-align: right;">33.1 tok/s</td>
-<td style="text-align: right;">33.1 tok/s</td>
-<td>= same</td>
-<td style="text-align: right;">28.4 tok/s</td>
-<td><span class="sb-better">&#9650; +16.6% better</span></td>
-</tr>
-<tr>
-<td>C=1</td>
-<td>Output tokens/s per GPU</td>
-<td style="text-align: right;">4.13 tok/s</td>
-<td style="text-align: right;">4.13 tok/s</td>
-<td>= same</td>
-<td style="text-align: right;">3.54 tok/s</td>
-<td><span class="sb-better">&#9650; +16.6% better</span></td>
-</tr>
-<tr>
-<td>C=1</td>
-<td>Time to first token p50</td>
-<td style="text-align: right;">2404 ms</td>
-<td style="text-align: right;">2453 ms</td>
-<td><span class="sb-better">&#9660; -2.0% better</span></td>
-<td style="text-align: right;">3641 ms</td>
-<td><span class="sb-better">&#9660; -34.0% better</span></td>
-</tr>
-<tr>
-<td>C=1</td>
-<td>Time per output token p50</td>
-<td style="text-align: right;">27.9 ms</td>
-<td style="text-align: right;">27.9 ms</td>
-<td><span class="sb-worse">&#9650; +0.1% worse</span></td>
-<td style="text-align: right;">31.7 ms</td>
-<td><span class="sb-better">&#9660; -12.1% better</span></td>
-</tr>
-<tr>
-<td>C=8</td>
-<td>Output tokens/s, all GPUs</td>
-<td style="text-align: right;">231 tok/s</td>
-<td style="text-align: right;">231 tok/s</td>
-<td><span class="sb-worse">&#9660; -0.1% worse</span></td>
-<td style="text-align: right;">198 tok/s</td>
-<td><span class="sb-better">&#9650; +16.4% better</span></td>
-</tr>
-<tr>
-<td>C=8</td>
-<td>Output tokens/s per GPU</td>
-<td style="text-align: right;">28.8 tok/s</td>
-<td style="text-align: right;">28.9 tok/s</td>
-<td><span class="sb-worse">&#9660; -0.1% worse</span></td>
-<td style="text-align: right;">24.8 tok/s</td>
-<td><span class="sb-better">&#9650; +16.4% better</span></td>
-</tr>
-<tr>
-<td>C=8</td>
-<td>Time to first token p50</td>
-<td style="text-align: right;">2952 ms</td>
-<td style="text-align: right;">3913 ms</td>
-<td><span class="sb-better">&#9660; -24.6% better</span></td>
-<td style="text-align: right;">4180 ms</td>
-<td><span class="sb-better">&#9660; -29.4% better</span></td>
-</tr>
-<tr>
-<td>C=8</td>
-<td>Time per output token p50</td>
-<td style="text-align: right;">32.2 ms</td>
-<td style="text-align: right;">31.0 ms</td>
-<td><span class="sb-worse">&#9650; +3.9% worse</span></td>
-<td style="text-align: right;">37.0 ms</td>
-<td><span class="sb-better">&#9660; -12.7% better</span></td>
-</tr>
-<tr>
-<td>C=64</td>
-<td>Output tokens/s, all GPUs</td>
-<td style="text-align: right;">801 tok/s</td>
-<td style="text-align: right;">736 tok/s</td>
-<td><span class="sb-better">&#9650; +8.8% better</span></td>
-<td style="text-align: right;">723 tok/s</td>
-<td><span class="sb-better">&#9650; +10.8% better</span></td>
-</tr>
-<tr>
-<td>C=64</td>
-<td>Output tokens/s per GPU</td>
-<td style="text-align: right;">100 tok/s</td>
-<td style="text-align: right;">92.0 tok/s</td>
-<td><span class="sb-better">&#9650; +8.8% better</span></td>
-<td style="text-align: right;">90.4 tok/s</td>
-<td><span class="sb-better">&#9650; +10.8% better</span></td>
-</tr>
-<tr>
-<td>C=64</td>
-<td>Time to first token p50</td>
-<td style="text-align: right;">9542 ms</td>
-<td style="text-align: right;">9102 ms</td>
-<td><span class="sb-worse">&#9650; +4.8% worse</span></td>
-<td style="text-align: right;">12795 ms</td>
-<td><span class="sb-better">&#9660; -25.4% better</span></td>
-</tr>
-<tr>
-<td>C=64</td>
-<td>Time per output token p50</td>
-<td style="text-align: right;">72.9 ms</td>
-<td style="text-align: right;">81.4 ms</td>
-<td><span class="sb-better">&#9660; -10.5% better</span></td>
-<td style="text-align: right;">78.0 ms</td>
-<td><span class="sb-better">&#9660; -6.6% better</span></td>
-</tr>
-</tbody>
-</table>
-<h4>Provenance</h4>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Git</th>
-<th>Binary</th>
-<th>Catalog</th>
-<th>Which catalogue</th>
-<th>Artifact</th>
-<th>LLVM</th>
-<th>Box</th>
-<th>Driver / ROCm</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>M1</td>
-<td><code title="3e15c1eaf">3e15c1eaf</code></td>
-<td><code title="66bd24e83f91d2eed1333fc258004d718f93c843b04f4d15bfbcd16e7e2724dd">66bd24e83f91</code></td>
-<td><code title="0737dc6c04c6e2b765b383631f71d8a7a0b193450d6a1a21bb6234bd195f287b">0737dc6c04c6</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="eb7a675d862bf4b87d6de411bbf92f1f9bcc26a96512e7b1f55fc146a0c486b7">eb7a675d862b</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M2</td>
-<td><code title="dbb582ed4">dbb582ed4</code></td>
-<td><code title="54b152dfcb1e6ba2826b2d9f50fa3553de451bf334d52423287a9d2ec88aa7ce">54b152dfcb1e</code></td>
-<td><code title="8a576be79936222356410454b4cd095c331a3002eaa87b44ba9a4321e10c62fe">8a576be79936</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="10dc74cbe9335e6ec4ce7cf6093b295b2f3d9813c677f900ecc26bfeb0164409">10dc74cbe933</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M3</td>
-<td><code title="88b90b458">88b90b458</code></td>
-<td><code title="cbd6a785198cb319bb031c7365e9598f81f222fcf359c7a1286f5abbc6723eeb">cbd6a785198c</code></td>
-<td><code title="12a88302b932adf5114874d525ee3b69298a45972e84e50f0a27d59aa92bbb2d">12a88302b932</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="2302b9b6330b7724d5f403c107599e95082c4484cba12827150f83aa7abc286d">2302b9b6330b</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M4</td>
-<td><code title="f312d5583">f312d5583</code></td>
-<td><code title="4a702cc14bfcfc6022d4723f637a22e04a8d523629819dd45f56d1337c197c5b">4a702cc14bfc</code></td>
-<td><code title="222f2538fe82228c31a221daaa65acb65fed7e87ee3ebdfb06288ec791c886c8">222f2538fe82</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="eefc12c4b673a5d3d0db4377754bcd7eadbc77dd41b52a961cec7d53e9144068">eefc12c4b673</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M5</td>
-<td><code title="5d87bf58c">5d87bf58c</code></td>
-<td><code title="de99ae76767f064f019af44445183e1d153c3c5ad70b147cf28730e286242d59">de99ae76767f</code></td>
-<td><code title="d6b8f9c334219de4a17bc1cd89001725b45d04128d9ce7855b9fba70d1c60dd6">d6b8f9c33421</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="0948df776ac8bc3394fce65ec4ed2d81e57790d59eff34e3c8079591ebd94c3d">0948df776ac8</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M6</td>
-<td><code title="b4f97bdf6">b4f97bdf6</code></td>
-<td><code title="401013e47fd60f1aeac35e0d89d82406c398c41f49aa1ac1958c23110c20e45e">401013e47fd6</code></td>
-<td><code title="54a75526a0caf663c3a983b9e13e16937bf062bf108a17f85015803e66e76078">54a75526a0ca</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="1de096534be21795200c70068f51388abe30446873bad90035fd1cc41bf47bb9">1de096534be2</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-<tr>
-<td>M7</td>
-<td><code title="fedf62827">fedf62827</code></td>
-<td><code title="e1375080319e8965af4ef63d7fc7985ad9842196ea85f7ebe01dcb7a90fe4046">e1375080319e</code></td>
-<td><code title="567d6cda7af968c604355553ffdd967bb5dc8285254839aa3e1c9d1ee7ca5ebd">567d6cda7af9</code></td>
-<td>not in the pretuned store yet</td>
-<td><code title="6e45c072a14b2eefe88bfdcbaa43f05f7c7c803e647e83539fc5454e7b2b52e7">6e45c072a14b</code></td>
-<td>llvm_identity 23.1.6 fork 5c1dc1e97f2c</td>
-<td>8xMI350X</td>
-<td>amdgpu 6.16.13 ; ROCm HIP runtime 7.16.26385-0000000</td>
-</tr>
-</tbody>
-</table>
+</details>
 </section>
 <section class="wl-p">
 <h3>Throughput per GPU against interactivity</h3>
 <figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 128/256"><title>Throughput per GPU against interactivity, ISL/OSL 128/256</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">10.0</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">20.0</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">20.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">30.0</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">30.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">40.0</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">40.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="410.2,267.4 402.9,244.2 393.6,201.2 374.0,120.6"/><circle class="sb-dot sb-s1" cx="410.2" cy="267.4" r="4.5"><title>C=1, ISL/OSL 128/256, static, max batch 8, EP8: 29.2 tok/s per user, 3.54 tok/s per GPU</title></circle><text class="sb-plabel" x="416.2" y="260.4">1</text><circle class="sb-dot sb-s1" cx="402.9" cy="244.2" r="4.5"><title>C=2, ISL/OSL 128/256, static, max batch 8, EP8: 28.6 tok/s per user, 6.88 tok/s per GPU</title></circle><text class="sb-plabel" x="408.9" y="237.2">2</text><circle class="sb-dot sb-s1" cx="393.6" cy="201.2" r="4.5"><title>C=4, ISL/OSL 128/256, static, max batch 8, EP8: 27.8 tok/s per user, 13.1 tok/s per GPU</title></circle><text class="sb-plabel" x="399.6" y="194.2">4</text><circle class="sb-dot sb-s1" cx="374.0" cy="120.6" r="4.5"><title>C=8, ISL/OSL 128/256, static, max batch 8, EP8: 26.2 tok/s per user, 24.7 tok/s per GPU</title></circle><text class="sb-plabel" x="380.0" y="113.6">8</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 8, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
-<h3>Run configuration <code>c6d4fefbecc6</code></h3>
+<h3>Run configuration <code>c6d4fefbecc6</code> (current)</h3>
 <table>
 <thead>
 <tr>
@@ -1077,7 +1096,7 @@ summary: deepseek-ai/DeepSeek-R1: measured throughput, latency, per-op and per-k
 <section class="wl-p">
 <h3>Throughput per GPU against interactivity</h3>
 <figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 8192/200"><title>Throughput per GPU against interactivity, ISL/OSL 8192/200</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">1.00</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">5.00</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">2.00</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">3.00</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">15.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">4.00</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">20.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="508.6,264.5 493.7,211.1 482.7,132.2"/><circle class="sb-dot sb-s1" cx="508.6" cy="264.5" r="4.5"><title>C=1, ISL/OSL 8192/200, static, max batch 128, EP8: 18.6 tok/s per user, 0.396 tok/s per GPU</title></circle><text class="sb-plabel" x="514.6" y="257.5">1</text><circle class="sb-dot sb-s1" cx="493.7" cy="211.1" r="4.5"><title>C=4, ISL/OSL 8192/200, static, max batch 128, EP8: 18.0 tok/s per user, 1.16 tok/s per GPU</title></circle><text class="sb-plabel" x="499.7" y="204.1">4</text><circle class="sb-dot sb-s1" cx="482.7" cy="132.2" r="4.5"><title>C=8, ISL/OSL 8192/200, static, max batch 128, EP8: 17.6 tok/s per user, 2.30 tok/s per GPU</title></circle><text class="sb-plabel" x="488.7" y="125.2">8</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 128, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
-<h3>Run configuration <code>30f0544deab4</code></h3>
+<h3>Run configuration <code>30f0544deab4</code> (current)</h3>
 <table>
 <thead>
 <tr>
@@ -2602,13 +2621,13 @@ summary: deepseek-ai/DeepSeek-R1: measured throughput, latency, per-op and per-k
 </section>
 <section class="mt-panel mt-p-performance" role="tabpanel" id="panel-performance" aria-labelledby="tab-performance">
 <h2 class="mt-title">Performance</h2>
-<p class="pf-sub">Best measured output throughput, at concurrency 64. Workload: ISL/OSL 8192/1024 tokens (the customer workload), 128 requests, closed loop, streaming. Milestone: W15: exchange v2 (#1611/#1612: one system fence per launch, go word, wgs by bytes, a2a v6 / ep_pack v4 / moe_combine v4, bounded await; #1652 coarse-grained sync blocks through hipMemcpy) + moe_permute v4 (#1637) (catalogN); graph mixed 598.8 ms, decode 27.40 ms (b1 +0.3 ms vs W13: exchange v2 a2a at b1, band waived): 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification fedf62827.</p>
-<div class="pf-strip"><a class="pf-metric" href="#model"><span class="pf-label">Output throughput</span><span class="pf-value">801</span><span class="pf-unit">tok/s</span><span class="pf-change"><span class="sb-better">&#9650; +8.8% better</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Per GPU</span><span class="pf-value">100</span><span class="pf-unit">tok/s per GPU</span><span class="pf-change"><span class="sb-better">&#9650; +8.8% better</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Time to first token p50</span><span class="pf-value">9542</span><span class="pf-unit">ms</span><span class="pf-change"><span class="sb-worse">&#9650; +4.8% worse</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Time per output token p50</span><span class="pf-value">72.9</span><span class="pf-unit">ms</span><span class="pf-change"><span class="sb-better">&#9660; -10.5% better</span></span></a></div>
-<figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 8192/1024"><title>Throughput per GPU against interactivity, ISL/OSL 8192/1024</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">50.0</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">100</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">20.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">150</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">30.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">40.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="436.4,287.5 393.4,275.9 380.8,261.0 232.7,219.2 186.6,188.8"/><circle class="sb-dot sb-s1" cx="436.4" cy="287.5" r="4.5"><title>C=1, ISL/OSL 8192/1024, static, max batch 128, EP8: 31.3 tok/s per user, 3.26 tok/s per GPU</title></circle><text class="sb-plabel" x="442.4" y="280.5">1</text><circle class="sb-dot sb-s1" cx="393.4" cy="275.9" r="4.5"><title>C=4, ISL/OSL 8192/1024, static, max batch 128, EP8: 27.8 tok/s per user, 11.6 tok/s per GPU</title></circle><text class="sb-plabel" x="399.4" y="268.9">4</text><circle class="sb-dot sb-s1" cx="380.8" cy="261.0" r="4.5"><title>C=8, ISL/OSL 8192/1024, static, max batch 128, EP8: 26.8 tok/s per user, 22.3 tok/s per GPU</title></circle><text class="sb-plabel" x="386.8" y="254.0">8</text><circle class="sb-dot sb-s1" cx="232.7" cy="219.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, static, max batch 128, EP8: 14.6 tok/s per user, 52.3 tok/s per GPU</title></circle><text class="sb-plabel" x="238.7" y="212.2">32</text><circle class="sb-dot sb-s1" cx="186.6" cy="188.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, static, max batch 128, EP8: 10.9 tok/s per user, 74.3 tok/s per GPU</title></circle><text class="sb-plabel" x="192.6" y="181.8">64</text><polyline class="sb-line sb-s2" fill="none" points="491.0,286.3 461.7,271.0 432.3,251.9 299.2,189.8 221.4,152.8"/><circle class="sb-dot sb-s2" cx="491.0" cy="286.3" r="4.5"><title>C=1, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 35.8 tok/s per user, 4.13 tok/s per GPU</title></circle><text class="sb-plabel" x="497.0" y="279.3">1</text><circle class="sb-dot sb-s2" cx="461.7" cy="271.0" r="4.5"><title>C=4, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 33.4 tok/s per user, 15.1 tok/s per GPU</title></circle><text class="sb-plabel" x="467.7" y="264.0">4</text><circle class="sb-dot sb-s2" cx="432.3" cy="251.9" r="4.5"><title>C=8, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 31.0 tok/s per user, 28.8 tok/s per GPU</title></circle><text class="sb-plabel" x="438.3" y="244.9">8</text><circle class="sb-dot sb-s2" cx="299.2" cy="189.8" r="4.5"><title>C=32, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 20.1 tok/s per user, 73.5 tok/s per GPU</title></circle><text class="sb-plabel" x="305.2" y="182.8">32</text><circle class="sb-dot sb-s2" cx="221.4" cy="152.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 13.7 tok/s per user, 100 tok/s per GPU</title></circle><text class="sb-plabel" x="227.4" y="145.8">64</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 128, EP8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> auto (prefill chain, decode static), max batch 128, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
+<p class="pf-sub">Best measured output throughput, at concurrency 64. Workload: ISL/OSL 8192/1024 tokens (the customer workload), 128 requests, closed loop, streaming. Milestone: W17: #1718 barrier-free chain roles (ep_pack_compact v5 arrive, ep_dispatch/ep_combine sync; mixed tp_barrier 0, launches 1791 from 2094) + composite/X1/G2 exchange composites + moe_dispatch v12 + #1779 runtime sync groups (catalogQ-r2); graph mixed 667.9 ms (+69 vs W15: per-work-group arrive/await cost on the chain forms, band waived, fix #1718 sync bound at W18), decode 26.98 ms: 8K series, ISL 8192 / OSL 1024, greedy temperature 0, ignore_eos, prefix cache off; gsm8k --limit 20 19/20; e2e/r1-verification e12445a0e.</p>
+<div class="pf-strip"><a class="pf-metric" href="#model"><span class="pf-label">Output throughput</span><span class="pf-value">822</span><span class="pf-unit">tok/s</span><span class="pf-change"><span class="sb-better">&#9650; +2.6% better</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Per GPU</span><span class="pf-value">103</span><span class="pf-unit">tok/s per GPU</span><span class="pf-change"><span class="sb-better">&#9650; +2.6% better</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Time to first token p50</span><span class="pf-value">11874</span><span class="pf-unit">ms</span><span class="pf-change"><span class="sb-worse">&#9650; +24.4% worse</span></span></a><a class="pf-metric" href="#model"><span class="pf-label">Time per output token p50</span><span class="pf-value">67.9</span><span class="pf-unit">ms</span><span class="pf-change"><span class="sb-better">&#9660; -6.9% better</span></span></a></div>
+<figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Throughput per GPU against interactivity, ISL/OSL 8192/1024"><title>Throughput per GPU against interactivity, ISL/OSL 8192/1024</title><line class="sb-grid" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="48" y="296.0" text-anchor="end">0</text><text class="sb-tick" x="54.0" y="308" text-anchor="middle">0</text><line class="sb-grid" x1="54" x2="542" y1="222.5" y2="222.5"/><text class="sb-tick" x="48" y="226.5" text-anchor="end">50.0</text><text class="sb-tick" x="176.0" y="308" text-anchor="middle">10.0</text><line class="sb-grid" x1="54" x2="542" y1="153.0" y2="153.0"/><text class="sb-tick" x="48" y="157.0" text-anchor="end">100</text><text class="sb-tick" x="298.0" y="308" text-anchor="middle">20.0</text><line class="sb-grid" x1="54" x2="542" y1="83.5" y2="83.5"/><text class="sb-tick" x="48" y="87.5" text-anchor="end">150</text><text class="sb-tick" x="420.0" y="308" text-anchor="middle">30.0</text><line class="sb-grid" x1="54" x2="542" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><text class="sb-tick" x="542.0" y="308" text-anchor="middle">40.0</text><line class="sb-axis" x1="54" x2="542" y1="292.0" y2="292.0"/><text class="sb-tick" x="54" y="12">output tokens/s per GPU</text><text class="sb-tick" x="542" y="326" text-anchor="end">interactivity: tokens/s per user = 1000 / TPOT p50</text><polyline class="sb-line sb-s1" fill="none" points="436.4,287.5 393.4,275.9 380.8,261.0 232.7,219.2 186.6,188.8"/><circle class="sb-dot sb-s1" cx="436.4" cy="287.5" r="4.5"><title>C=1, ISL/OSL 8192/1024, static, max batch 128, EP8: 31.3 tok/s per user, 3.26 tok/s per GPU</title></circle><text class="sb-plabel" x="442.4" y="280.5">1</text><circle class="sb-dot sb-s1" cx="393.4" cy="275.9" r="4.5"><title>C=4, ISL/OSL 8192/1024, static, max batch 128, EP8: 27.8 tok/s per user, 11.6 tok/s per GPU</title></circle><text class="sb-plabel" x="399.4" y="268.9">4</text><circle class="sb-dot sb-s1" cx="380.8" cy="261.0" r="4.5"><title>C=8, ISL/OSL 8192/1024, static, max batch 128, EP8: 26.8 tok/s per user, 22.3 tok/s per GPU</title></circle><text class="sb-plabel" x="386.8" y="254.0">8</text><circle class="sb-dot sb-s1" cx="232.7" cy="219.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, static, max batch 128, EP8: 14.6 tok/s per user, 52.3 tok/s per GPU</title></circle><text class="sb-plabel" x="238.7" y="212.2">32</text><circle class="sb-dot sb-s1" cx="186.6" cy="188.8" r="4.5"><title>C=64, ISL/OSL 8192/1024, static, max batch 128, EP8: 10.9 tok/s per user, 74.3 tok/s per GPU</title></circle><text class="sb-plabel" x="192.6" y="181.8">64</text><polyline class="sb-line sb-s2" fill="none" points="497.4,286.2 457.8,271.3 436.7,251.6 305.7,189.2 233.8,149.2"/><circle class="sb-dot sb-s2" cx="497.4" cy="286.2" r="4.5"><title>C=1, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 36.3 tok/s per user, 4.15 tok/s per GPU</title></circle><text class="sb-plabel" x="503.4" y="279.2">1</text><circle class="sb-dot sb-s2" cx="457.8" cy="271.3" r="4.5"><title>C=4, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 33.1 tok/s per user, 14.9 tok/s per GPU</title></circle><text class="sb-plabel" x="463.8" y="264.3">4</text><circle class="sb-dot sb-s2" cx="436.7" cy="251.6" r="4.5"><title>C=8, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 31.4 tok/s per user, 29.1 tok/s per GPU</title></circle><text class="sb-plabel" x="442.7" y="244.6">8</text><circle class="sb-dot sb-s2" cx="305.7" cy="189.2" r="4.5"><title>C=32, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 20.6 tok/s per user, 74.0 tok/s per GPU</title></circle><text class="sb-plabel" x="311.7" y="182.2">32</text><circle class="sb-dot sb-s2" cx="233.8" cy="149.2" r="4.5"><title>C=64, ISL/OSL 8192/1024, auto (prefill chain, decode static), max batch 128, EP8: 14.7 tok/s per user, 103 tok/s per GPU</title></circle><text class="sb-plabel" x="239.8" y="142.2">64</text></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> static, max batch 128, EP8</span><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s2" x1="1" x2="25" y1="5" y2="5"/></svg> auto (prefill chain, decode static), max batch 128, EP8</span></div><div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile's max batch).</span></div></figure>
 <h3>Improvement over time</h3>
-<div class="sb-grid-charts"><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output throughput (tok/s) by milestone"><title>Output throughput (tok/s) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><polyline class="sb-line sb-s1" fill="none" points="54.0,68.8 113.7,65.4 173.3,57.5 233.0,58.5 292.7,58.4 352.3,66.3 412.0,53.4"/><circle class="sb-dot sb-s1" cx="54.0" cy="68.8" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 723 tok/s</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="65.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 740 tok/s</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="57.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 780 tok/s</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="58.5" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 775 tok/s</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="58.4" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 776 tok/s</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="66.3" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 736 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="53.4" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 801 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Per GPU (tok/s per GPU) by milestone"><title>Per GPU (tok/s per GPU) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">100</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">150</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s per GPU</text><polyline class="sb-line sb-s1" fill="none" points="54.0,122.5 113.7,120.4 173.3,115.5 233.0,116.0 292.7,116.0 352.3,120.9 412.0,112.9"/><circle class="sb-dot sb-s1" cx="54.0" cy="122.5" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 90.4 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="120.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 92.5 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="115.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 97.5 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="116.0" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 96.9 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="116.0" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 97.0 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="120.9" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 92.0 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="112.9" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 100 tok/s per GPU</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token p50 (ms) by milestone"><title>Time to first token p50 (ms) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">5000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">15000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">20000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,85.3 113.7,99.0 173.3,102.5 233.0,101.4 292.7,113.6 352.3,121.9 412.0,117.5"/><circle class="sb-dot sb-s1" cx="54.0" cy="85.3" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 12795 ms</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="99.0" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 11416 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="102.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 11061 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="101.4" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 11173 ms</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="113.6" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 9938 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="121.9" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 9102 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="117.5" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 9542 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token p50 (ms) by milestone"><title>Time per output token p50 (ms) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="113.7" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="173.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="233.0" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="292.7" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="352.3" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,57.5 113.7,54.4 173.3,67.1 233.0,67.9 292.7,61.4 352.3,50.8 412.0,67.7"/><circle class="sb-dot sb-s1" cx="54.0" cy="57.5" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 78.0 ms</title></circle><circle class="sb-dot sb-s1" cx="113.7" cy="54.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 79.6 ms</title></circle><circle class="sb-dot sb-s1" cx="173.3" cy="67.1" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 73.2 ms</title></circle><circle class="sb-dot sb-s1" cx="233.0" cy="67.9" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 72.8 ms</title></circle><circle class="sb-dot sb-s1" cx="292.7" cy="61.4" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 76.1 ms</title></circle><circle class="sb-dot sb-s1" cx="352.3" cy="50.8" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 81.4 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="67.7" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 72.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure></div>
+<div class="sb-grid-charts"><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Output throughput (tok/s) by milestone"><title>Output throughput (tok/s) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">250</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">500</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">750</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">1000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s</text><polyline class="sb-line sb-s1" fill="none" points="54.0,68.8 105.1,65.4 156.3,57.5 207.4,58.5 258.6,58.4 309.7,66.3 360.9,53.4 412.0,49.3"/><circle class="sb-dot sb-s1" cx="54.0" cy="68.8" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 723 tok/s</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="65.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 740 tok/s</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="57.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 780 tok/s</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="58.5" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 775 tok/s</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="58.4" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 776 tok/s</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="66.3" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 736 tok/s</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="53.4" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 801 tok/s</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="49.3" r="4"><title>deepseek-r1, C=64, M8 2026-12-11: 822 tok/s</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Per GPU (tok/s per GPU) by milestone"><title>Per GPU (tok/s per GPU) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">100</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">150</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">200</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">tok/s per GPU</text><polyline class="sb-line sb-s1" fill="none" points="54.0,122.5 105.1,120.4 156.3,115.5 207.4,116.0 258.6,116.0 309.7,120.9 360.9,112.9 412.0,110.3"/><circle class="sb-dot sb-s1" cx="54.0" cy="122.5" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 90.4 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="120.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 92.5 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="115.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 97.5 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="116.0" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 96.9 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="116.0" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 97.0 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="120.9" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 92.0 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="112.9" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 100 tok/s per GPU</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="110.3" r="4"><title>deepseek-r1, C=64, M8 2026-12-11: 103 tok/s per GPU</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time to first token p50 (ms) by milestone"><title>Time to first token p50 (ms) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">5000</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">10000</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">15000</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">20000</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,85.3 105.1,99.0 156.3,102.5 207.4,101.4 258.6,113.6 309.7,121.9 360.9,117.5 412.0,94.4"/><circle class="sb-dot sb-s1" cx="54.0" cy="85.3" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 12795 ms</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="99.0" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 11416 ms</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="102.5" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 11061 ms</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="101.4" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 11173 ms</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="113.6" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 9938 ms</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="121.9" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 9102 ms</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="117.5" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 9542 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="94.4" r="4"><title>deepseek-r1, C=64, M8 2026-12-11: 11874 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure><figure class="sb-fig"><svg class="sb-svg" viewBox="0 0 430 250" width="430" height="250" role="img" aria-label="Time per output token p50 (ms) by milestone"><title>Time per output token p50 (ms) by milestone</title><line class="sb-grid" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="48" y="216.0" text-anchor="end">0</text><line class="sb-grid" x1="54" x2="412" y1="162.5" y2="162.5"/><text class="sb-tick" x="48" y="166.5" text-anchor="end">25.0</text><line class="sb-grid" x1="54" x2="412" y1="113.0" y2="113.0"/><text class="sb-tick" x="48" y="117.0" text-anchor="end">50.0</text><line class="sb-grid" x1="54" x2="412" y1="63.5" y2="63.5"/><text class="sb-tick" x="48" y="67.5" text-anchor="end">75.0</text><line class="sb-grid" x1="54" x2="412" y1="14.0" y2="14.0"/><text class="sb-tick" x="48" y="18.0" text-anchor="end">100</text><line class="sb-axis" x1="54" x2="412" y1="212.0" y2="212.0"/><text class="sb-tick" x="54.0" y="228" text-anchor="middle">M1</text><text class="sb-tick" x="105.1" y="228" text-anchor="middle">M2</text><text class="sb-tick" x="156.3" y="228" text-anchor="middle">M3</text><text class="sb-tick" x="207.4" y="228" text-anchor="middle">M4</text><text class="sb-tick" x="258.6" y="228" text-anchor="middle">M5</text><text class="sb-tick" x="309.7" y="228" text-anchor="middle">M6</text><text class="sb-tick" x="360.9" y="228" text-anchor="middle">M7</text><text class="sb-tick" x="412.0" y="228" text-anchor="middle">M8</text><text class="sb-tick" x="54" y="12" text-anchor="start">ms</text><polyline class="sb-line sb-s1" fill="none" points="54.0,57.5 105.1,54.4 156.3,67.1 207.4,67.9 258.6,61.4 309.7,50.8 360.9,67.7 412.0,77.6"/><circle class="sb-dot sb-s1" cx="54.0" cy="57.5" r="4"><title>deepseek-r1, C=64, M1 2026-12-11: 78.0 ms</title></circle><circle class="sb-dot sb-s1" cx="105.1" cy="54.4" r="4"><title>deepseek-r1, C=64, M2 2026-12-11: 79.6 ms</title></circle><circle class="sb-dot sb-s1" cx="156.3" cy="67.1" r="4"><title>deepseek-r1, C=64, M3 2026-12-11: 73.2 ms</title></circle><circle class="sb-dot sb-s1" cx="207.4" cy="67.9" r="4"><title>deepseek-r1, C=64, M4 2026-12-11: 72.8 ms</title></circle><circle class="sb-dot sb-s1" cx="258.6" cy="61.4" r="4"><title>deepseek-r1, C=64, M5 2026-12-11: 76.1 ms</title></circle><circle class="sb-dot sb-s1" cx="309.7" cy="50.8" r="4"><title>deepseek-r1, C=64, M6 2026-12-11: 81.4 ms</title></circle><circle class="sb-dot sb-s1" cx="360.9" cy="67.7" r="4"><title>deepseek-r1, C=64, M7 2026-12-11: 72.9 ms</title></circle><circle class="sb-dot sb-s1" cx="412.0" cy="77.6" r="4"><title>deepseek-r1, C=64, M8 2026-12-11: 67.9 ms</title></circle></svg><div class="sb-legend"><span class="sb-key"><svg width="26" height="10" aria-hidden="true"><line class="sb-line sb-s1" x1="1" x2="25" y1="5" y2="5"/></svg> deepseek-r1, C=64</span></div></figure></div>
 <h3>Status</h3>
-<table class="pf-tile"><tbody><tr><th>Serves and measured</th><td>yes</td><td>last measured 2026-12-11, git <code title="fedf62827">fedf62827</code></td></tr><tr><th>Accuracy</th><td>gsm8k flexible-extract 0.960 &plusmn; 0.014 (200 samples). Owner acceptance recorded 2026-12-06 (<a href="https://github.com/itej89/rustinfer/issues/748#issuecomment-7457688847">evidence</a>).</td><td></td></tr><tr><th>Tuned</th><td>yes, a tuned catalog was used</td><td><code title="567d6cda7af968c604355553ffdd967bb5dc8285254839aa3e1c9d1ee7ca5ebd">567d6cda7af9</code></td></tr><tr><th>Pretuned catalog stored</th><td>no</td><td></td></tr></tbody></table>
+<table class="pf-tile"><tbody><tr><th>Serves and measured</th><td>yes</td><td>last measured 2026-12-11, git <code title="e12445a0e">e12445a0e</code></td></tr><tr><th>Accuracy</th><td>gsm8k flexible-extract 0.960 &plusmn; 0.014 (200 samples). Owner acceptance recorded 2026-12-06 (<a href="https://github.com/itej89/rustinfer/issues/748#issuecomment-7457688847">evidence</a>).</td><td></td></tr><tr><th>Tuned</th><td>yes, a tuned catalog was used</td><td><code title="92d665505ed228349dfd6a446282f67ff584b2e47c1488ff3ac025e0529b18f0">92d665505ed2</code></td></tr><tr><th>Pretuned catalog stored</th><td>no</td><td></td></tr></tbody></table>
 </section>
 </div>
 
