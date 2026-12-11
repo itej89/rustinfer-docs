@@ -245,6 +245,9 @@ class Board(unittest.TestCase):
         self.assertEqual(page.count('id="mt-model" checked>'), 1)  # the default tab
         self.assertEqual(page.count('class="mt-radio" name="mt" id="mt-') - page.count('id="mt-model" checked>'), 3)
         self.assertNotIn("mt-host", page)  # the Host tab only exists with host records
+        # A deep link (`#model`) pins its panel through `:target`; a label click must move the hash to its own anchor.
+        self.assertIn("querySelectorAll('.mt-tabs label[for]')", page)
+        self.assertIn("location.hash='#'+k", page)
 
     def test_the_host_tab_is_added_when_host_records_exist(self):
         host = dict(sweep("h", "2026-12-01T00:00:00Z", 1, 1.0), kind="host_load")
@@ -293,7 +296,7 @@ class Board(unittest.TestCase):
         page = generate(store(self.recs(1)))[MODEL_PAGE]
         scripts = re.findall(r"<script>.*?</script>", page, re.S)
         self.assertEqual(len(scripts), 1)
-        self.assertLess(len(scripts[0]), 250)
+        self.assertLess(len(scripts[0]), 520)  # the hash keeper and the tab-click hash mover, nothing else
         bare = page.replace(scripts[0], "")
         self.assertNotIn("<script", bare)
         for key in TABS:  # every panel and its selector are plain markup: nothing needs the script

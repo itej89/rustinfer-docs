@@ -31,8 +31,14 @@ OPERATOR_EMPTY = ("**Operator Scoreboard: not measured yet.** It is fed by `op` 
                   "`rustinfer bench ops` and ingested with `xtask perfboard ingest-op` from a `perfboard run`. Once recorded it shows "
                   "each op's median time (microseconds) by shape with TFLOP/s and GB/s, and the change against the previous milestone "
                   "and the baseline.")
-SELECTOR_SCRIPT = ("<script>document.querySelectorAll('.mt-select a[href]').forEach(function(a){a.addEventListener('click',"
-                   "function(){if(location.hash)a.hash=location.hash})})</script>")
+# The tabs are CSS radios, but a deep link (`...#model`, as the index links) keeps that anchor as the `:target`, whose
+# rule outranks the radio; so a click on a tab label also moves the hash to that tab's anchor (keeping the scroll
+# position), and the model selector carries the hash to the next model.
+SELECTOR_SCRIPT = ("<script>(function(){document.querySelectorAll('.mt-select a[href]').forEach(function(a){a.addEventListener('click',"
+                   "function(){if(location.hash)a.hash=location.hash})});"
+                   "document.querySelectorAll('.mt-tabs label[for]').forEach(function(l){l.addEventListener('click',function(){"
+                   "var k=l.getAttribute('for').replace(/^mt-/,'');if(location.hash&&location.hash!=='#'+k){var y=window.scrollY;"
+                   "location.hash='#'+k;window.scrollTo(0,y);}})})})()</script>")
 INDEX_INTRO = """Our own measured performance, one card per model: the best measured output throughput at a stated
 concurrency and workload, the latency of the first and of each later token, the throughput per GPU, how each moved since
 the previous milestone, and what is known about accuracy and tuning. Every figure is a recorded measurement with its
