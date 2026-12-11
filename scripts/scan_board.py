@@ -11,8 +11,8 @@ CONTENT = pathlib.Path(__file__).resolve().parent.parent / "content"
 BOARD_PAGES = ["performance", "scoreboard", "kernel-times", "per-op", "host-performance", "perf-board-design"]  # plus content/scoreboard/**
 RULES = {
     "another system": r"\b(aiter|hipblas\w*|rccl|mori|vllm|sglang|tensorrt\w*|trt|nvidia|cublas|cutlass|triton)\b",
-    "host or user name": r"(cv\d{3}-|\.dcgpu|\brck-g|vpolamre|@amd\.com)",
-    "path": r"(/home/\w+|/workspace/|/mnt/|/root/|C:\\Users)",
+    "host or user name": r"(cv\d{3}-|\.dcgpu|\brck-g|vpolamre|@amd\.com|\b\d{1,3}(\.\d{1,3}){3}\b)",
+    "path": r"(/home/\w+|/workspace/|/mnt/|/root/|/tmp/|/data/|/scratch/|C:\\Users)",
     "credential": r"(ghp_\w+|gho_\w+|github_pat_\w+|Bearer\s+\w{12,}|-----BEGIN)",
 }
 

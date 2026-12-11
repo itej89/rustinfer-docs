@@ -94,6 +94,34 @@
   init(document);
 })();
 (function () {
+  // The Scoreboard's switches work without a script. With one: a radio change
+  // after a hash link moves the hash to the chosen panel (so :target follows
+  // the reader), and a copy button copies its code block.
+  document.documentElement.classList.add('has-js');
+  document.addEventListener('change', function (e) {
+    var r = e.target;
+    if (!r.classList || !r.classList.contains('tabs-r') || !location.hash) return;
+    var box = r.parentElement, k = 0, p;
+    for (var i = 0; i < box.children.length; i++) {
+      var c = box.children[i];
+      if (c.tagName === 'INPUT') k++;
+      if (c === r) break;
+    }
+    var panels = box.querySelectorAll(':scope > .tabs-p');
+    p = panels[k - 1];
+    var a = p && p.querySelector('.tabs-a');
+    if (a && a.id) location.replace('#' + a.id);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sb-copy');
+    if (!b || !navigator.clipboard) return;
+    var code = b.parentElement.querySelector('code');
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+})();
+(function () {
   var b = document.querySelector('.navtoggle');
   var n = document.getElementById('sidenav');
   if (!b || !n) return;
