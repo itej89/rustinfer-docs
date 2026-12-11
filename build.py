@@ -212,7 +212,15 @@ def render(pages, page, template):
             .replace("{{aside}}", aside)
             .replace("{{commit}}", html.escape(source_commit()))
             .replace("{{branch}}", html.escape(source_branch()))
+            .replace("{{cssv}}", stylesheet_version())
             .replace("{{up}}", up))
+
+
+def stylesheet_version():
+    """A short content hash of theme/style.css, appended to the stylesheet link so a published CSS change
+    is never served from a browser's cache of the old file (the Fusion tab fix of 2026-12-11)."""
+    import hashlib
+    return hashlib.sha256((THEME / "style.css").read_bytes()).hexdigest()[:10]
 
 
 def redirect_page(target):
