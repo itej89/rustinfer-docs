@@ -93,26 +93,31 @@ def toggle(uid, total, per_gpu, rest=()):
             f'<label for="tg-{uid}-per">Per GPU</label><div class="sb-grid-charts">{figs}</div></div>')
 
 
-def curves(run_list):
-    """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint. Axes are named:
-    y by the metric and its unit, x by the concurrency (requests in flight)."""
+def curves(run_list, variants=()):
+    """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint; `variants` are
+    (label, run) pairs of the other speculation variants' latest runs, drawn beside it in their own colours so off, on
+    and auto sit on the same chart. Axes are named: y by the metric and its unit, x by the concurrency."""
     latest, earlier = run_list[-1], run_list[:-1]
-    xs = sorted({p["concurrency"] for r in run_list for p in r["points"]})
+    xs = sorted({p["concurrency"] for r in run_list + [v for _, v in variants] for p in r["points"]})
     xl = {x: str(x) for x in xs}
     zone = zone_of(latest)
     kw = dict(log=True, zone=zone, xtitle="concurrency (requests in flight)")
-    leg = lambda rows: legend(rows + ([("earlier milestones", "sb-prev", False, True)] if earlier else []))  # noqa: E731
+    main_name = f"M{len(run_list)} latest" + (f", {perfdata.variant(latest['config'])}" if variants else "")
+    extra_legend = [(f"{label} (latest)", f"sb-s{i + 2}", False, False) for i, (label, _) in enumerate(variants)]
+    leg = lambda rows: legend(rows + extra_legend + ([("earlier milestones", "sb-prev", False, True)] if earlier else []))  # noqa: E731
     charts = []
     for key, title, unit, _ in METRICS[:2]:
         series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
-        series.append(_curve(latest, key, "sb-s1", name=f"M{len(run_list)} (latest)"))
+        series.append(_curve(latest, key, "sb-s1", name=main_name))
+        series += [_curve(v, key, f"sb-s{i + 2}", name=label) for i, (label, v) in enumerate(variants)]
         charts.append(chart(title, f"{title} ({unit.strip()})", xs, xl, series, yunit=unit, **kw)
-                      + leg([(f"M{len(run_list)} latest", "sb-s1", False, False)]))
+                      + leg([(main_name, "sb-s1", False, False)]))
     rest = []
     for row, title in (("ttft_ms", "Time to first token"), ("tpot_ms", "Time per output token")):
         series = [_curve(r, row + ".p50", "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, row + ".p99", "sb-s1", dash=True, name="p99"))
         series.append(_curve(latest, row + ".p50", "sb-s1", name="p50"))
+        series += [_curve(v, row + ".p50", f"sb-s{i + 2}", name=f"{label} p50") for i, (label, v) in enumerate(variants)]
         rest.append(chart(f"{title} (ms)", f"{title} (ms): p50 solid, p99 dashed", xs, xl, series, yunit=" ms", **kw)
                     + leg([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)]))
     return toggle(f'{latest["config_id"]}-{latest["workload"][0]}-{latest["workload"][1]}', charts[0], charts[1], rest)
@@ -201,10 +206,14 @@ def config_table(cfg, run):
     return "| | |\n|---|---|\n" + "\n".join(f"| {k} | {esc(v)} |" for k, v in items)
 
 
-def milestone_key(run_list):
-    rows = ["| | Date (UTC) | Milestone | Concurrencies measured |", "|---|---|---|---|"]
+def milestone_key(run_list, others=()):
+    """The milestones of the primary variant (M1..Mn) and, after them, the latest run of every other variant."""
+    rows = ["| | Date (UTC) | Variant | Milestone | Concurrencies measured |", "|---|---|---|---|---|"]
     for i, r in enumerate(run_list):
-        rows.append(f"| M{i + 1} | {r['date_utc'][:10]} | {esc(r['milestone'])} | "
+        rows.append(f"| M{i + 1} | {r['date_utc'][:10]} | {esc(perfdata.variant(r['config']))} | {esc(r['milestone'])} | "
+                    f"{', '.join(str(p['concurrency']) for p in r['points'])} |")
+    for label, r in others:
+        rows.append(f"| latest | {r['date_utc'][:10]} | {esc(label)} | {esc(r['milestone'])} | "
                     f"{', '.join(str(p['concurrency']) for p in r['points'])} |")
     return "\n".join(rows)
 
@@ -247,6 +256,8 @@ def pareto_view(records, w):
         limit = run["config"]["profile"]["max_batch"]
         c = run["config"]
         name = f"{c['dispatch']}, max batch {limit}, EP{c['parallelism']['ep']}"
+        if perfdata.variant(c) != "plain":
+            name += f", {perfdata.variant(c)}"
         pts = [(1000.0 / p["tpot_ms"]["p50"], p["tokens_per_s_per_gpu"], str(p["concurrency"]), p["concurrency"] > limit,
                 f"C={p['concurrency']}, ISL/OSL {w[0]}/{w[1]}, {name}: {fmt(1000.0 / p['tpot_ms']['p50'])} tok/s per user, "
                 f"{fmt(p['tokens_per_s_per_gpu'])} tok/s per GPU" + (", queued (above max batch: wait in TTFT)" if p["concurrency"] > limit else ""))
@@ -264,27 +275,43 @@ def configs_body(records, w, pretuned):
     out = ["### Throughput per GPU against interactivity", "", pareto_view(records, w), ""]
     by_config = {}
     for r in perfdata.runs(records, only=w):
-        by_config.setdefault(r["config_id"], []).append(r)
+        by_config.setdefault(perfdata.base_config_id(r["config"]), []).append(r)
     # The configuration with the newest milestone is the current one and comes first, open; every other
     # configuration was superseded by a configuration change and is kept as history behind a closed fold.
+    # Rows that differ only in the speculation block are variants of one configuration (plain / off / on / auto).
     ordered = sorted(by_config.items(), key=lambda kv: kv[1][-1]["date_utc"], reverse=True)
-    for n, (cid, run_list) in enumerate(ordered):
+    for n, (cid, all_runs) in enumerate(ordered):
+        by_variant = {}
+        for r in all_runs:
+            by_variant.setdefault(perfdata.variant(r["config"]), []).append(r)
+        labels = sorted(by_variant, key=lambda l: (perfdata.variant_rank(l), l))
+        primary = labels[0]
+        run_list = by_variant[primary]
         latest = run_list[-1]
-        sec = [f"### Run configuration `{cid}` ({'current' if n == 0 else 'superseded'})", "",
-               config_table(latest["config"], latest), "",
-               "#### Milestones", "", milestone_key(run_list), "",
-               f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
-               "#### Concurrency curves", "",
-               "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
-               curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
-               "#### Improvement over time", "", over_time(run_list), "",
-               delta_table(run_list), "",
-               "#### Provenance", "", provenance_table(run_list, pretuned), ""]
+        others = [(l, by_variant[l][-1]) for l in labels[1:]]
+        shown_id = latest["config_id"]
+        sec = [f"### Run configuration `{shown_id}` ({'current' if n == 0 else 'superseded'})", "",
+               config_table(latest["config"], latest), ""]
+        if others:
+            sec += ["Speculation variants of this configuration, drawn side by side: "
+                    + "; ".join(f"**{esc(primary)}** (`{shown_id}`)" if i == 0 else f"**{esc(l)}** (`{r['config_id']}`)"
+                                for i, (l, r) in enumerate([(primary, latest)] + others)) + ".", ""]
+        sec += ["#### Milestones", "", milestone_key(run_list, others), "",
+                f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
+                "#### Concurrency curves", "",
+                "Latest milestone in blue; earlier milestones faint grey; the other speculation variants' latest runs in their own colours. Hover a marker for its value.", "",
+                curves(run_list, others), "", "The latest run's points:", "", latest_table(latest), ""]
+        for l, r in others:
+            sec += [f"The latest run's points, {esc(l)}:", "", latest_table(r), ""]
+        sec += [queue_note(latest), "",
+                "#### Improvement over time", "", over_time(run_list), "",
+                delta_table(run_list), "",
+                "#### Provenance", "", provenance_table(run_list + [r for _, r in others], pretuned), ""]
         if n == 0:
             out += sec
         else:
             # Rendered here: a raw <details> block swallows markdown up to its closing tag.
-            out += [f'<details class="sb-superseded"><summary>Superseded run configuration <code>{esc(cid)}</code>: '
+            out += [f'<details class="sb-superseded"><summary>Superseded run configuration <code>{esc(shown_id)}</code>: '
                     f'last milestone {esc(latest["date_utc"][:10])}, replaced by the current configuration above; '
                     f'kept as history</summary>', md("\n".join(sec)), "</details>", ""]
     return "\n".join(out)

@@ -530,3 +530,28 @@ class RecipeAndBadges(unittest.TestCase):
         self.assertIn("gsm8k 19/20 flexible-extract", html_)
         self.assertIn('class="pf-badge pf-fail"', accuracy_badges("m", [rec(0.45)], {}, latest))
         self.assertIn("owner accepted 2026-12-06", accuracy_badges("m", [], {"m": {"accepted_by_owner": {"date": "2026-12-06", "evidence": "x", "scope": "s"}}}, latest))
+
+
+class SpeculationVariants(unittest.TestCase):
+    def test_rows_differing_only_in_speculation_are_one_configuration_drawn_side_by_side(self):
+        import copy
+        import re
+        plain = [sweep("W1: plain", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in (1, 8, 64)]
+        spec = []
+        for mode, k in (("off", 0), ("on", 3), ("auto", 3)):
+            for c in (1, 8, 64):
+                r = copy.deepcopy(sweep(f"W1: speculation {mode}", "2026-12-02T00:00:00Z", c, 11.0 * c))
+                r["config"] = dict(CONFIG, speculation={"mode": mode, "draft_tokens": k, "step": "host"})
+                r["config_id"] = f"spec{mode}0000"[:12].ljust(12, "0")
+                spec.append(r)
+        self.assertEqual(perfdata.variant(plain[0]["config"]), "plain")
+        self.assertEqual(perfdata.variant(spec[3]["config"]), "speculation on, k=3 (host step)")
+        self.assertEqual(perfdata.base_config_id(plain[0]["config"]), perfdata.base_config_id(spec[0]["config"]))
+        page = generate(store(plain + spec))[MODEL_PAGE]
+        model_tab = re.search(r'id="panel-model".*?</section>\s*<section[^>]*id="panel-operator"', page, re.S).group(0)
+        self.assertEqual(len(re.findall(r"Run configuration <code>", model_tab)), 1)  # one section, not four
+        self.assertNotIn("sb-superseded", model_tab)
+        for label in ("speculation off", "speculation on, k=3", "speculation auto, k=3"):
+            self.assertIn(f"{label}", model_tab)
+        self.assertIn("The latest run&rsquo;s points, speculation auto", model_tab.replace("'", "&rsquo;"))
+        self.assertGreaterEqual(model_tab.count("(latest)"), 3)  # the variants' legend entries
