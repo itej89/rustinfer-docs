@@ -1325,7 +1325,733 @@ summary: deepseek-ai/DeepSeek-R1: measured throughput, latency, per-op and per-k
 </section>
 <section class="mt-panel mt-p-operator" role="tabpanel" id="panel-operator" aria-labelledby="tab-operator">
 <h2 class="mt-title">Operator Scoreboard</h2>
-<p><strong>Operator Scoreboard: not measured yet.</strong> It is fed by <code>op</code> records: catalog entries re-timed on their own by <code>rustinfer bench ops</code> and ingested with <code>xtask perfboard ingest-op</code> from a <code>perfboard run</code>. Once recorded it shows each op's median time (microseconds) by shape with TFLOP/s and GB/s, and the change against the previous milestone and the baseline.</p>
+<p>79 ops, timed by gated HIP graph replay (median of the repeats).</p>
+<table>
+<thead>
+<tr>
+<th>Op</th>
+<th style="text-align: right;">Runs</th>
+<th style="text-align: right;">Latest median (us)</th>
+<th>vs previous</th>
+<th>vs baseline</th>
+<th style="text-align: right;">TFLOP/s</th>
+<th style="text-align: right;">GB/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>advance_step/batch=1,block_size=32,slots=128,steps=9216,top_p_decay=0,width=5120</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.83</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4022</td>
+</tr>
+<tr>
+<td><code>attention_mixed/batch=1,block_size=32,context=9216,head_dim=576,heads=128,kv_dtype=3,kv_heads=1,max_blocks=5120,num_blocks=36864,tokens=1,v_head_dim=512,value_alias=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">56.5</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">27079</td>
+</tr>
+<tr>
+<td><code>attention_mixed/batch=1,block_size=32,context=9216,head_dim=576,heads=128,kv_dtype=3,kv_heads=1,max_blocks=5120,num_blocks=36864,tokens=2048,v_head_dim=512,value_alias=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8861</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">237</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.09</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">9.27</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=1024</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.34</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4400</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.17</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">584</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=129280</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.31</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">560270</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=16</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.10</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">78.6</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=2</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.20</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">13.4</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=2048</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.18</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">9237</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=256</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.27</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1127</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=32</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.18</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">149</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=4</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.08</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">23.3</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=512</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.16</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">2330</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=64</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.13</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">298</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=1,vocab=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.21</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">40.2</td>
+</tr>
+<tr>
+<td><code>embedding/dtype=0,hidden=7168,tokens=2048,vocab=129280</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.3</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">166730</td>
+</tr>
+<tr>
+<td><code>fusion/chain=1,dtype=0,keep_sum=0,summands=3,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.94</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">24.4</td>
+</tr>
+<tr>
+<td><code>fusion/chain=1,dtype=0,keep_sum=0,summands=3,tokens=2048,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21.2</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">5547</td>
+</tr>
+<tr>
+<td><code>fusion/chain=1,dtype=0,keep_sum=0,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.65</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">21.6</td>
+</tr>
+<tr>
+<td><code>fusion/chain=1,dtype=0,keep_sum=1,summands=3,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.05</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">28.2</td>
+</tr>
+<tr>
+<td><code>fusion/chain=1,dtype=0,keep_sum=1,summands=3,tokens=2048,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">28.2</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">5201</td>
+</tr>
+<tr>
+<td><code>fusion/chain=2,dtype=0,scope=5,tokens=1,width=1536</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.92</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">2.64</td>
+</tr>
+<tr>
+<td><code>fusion/chain=2,dtype=0,scope=5,tokens=2048,width=1536</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10.6</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">898</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=0,k=7168,layout=1,m=1,n=256,output=0,scale=0</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.72</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">644</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=0,k=7168,layout=1,m=2048,n=256,output=0,scale=0</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">18.8</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">1812</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=1,k=1536,layout=1,m=1,n=24576,output=0,scale=7</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.34</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">8.08</td>
+<td style="text-align: right;">4048</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=1,k=16384,layout=1,m=1,n=7168,output=0,scale=7</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">24.8</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">9.49</td>
+<td style="text-align: right;">4746</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=1,k=18432,layout=1,m=1,n=7168,output=0,scale=7</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">26.9</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">9.81</td>
+<td style="text-align: right;">4909</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=1,k=2048,layout=1,m=1,n=7168,output=0,scale=7</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6.89</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">4.26</td>
+<td style="text-align: right;">2134</td>
+</tr>
+<tr>
+<td><code>gemm/activation=0,bias=0,dtype=1,k=512,layout=1,m=1,n=16384,output=0,scale=7</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.30</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">5.08</td>
+<td style="text-align: right;">2550</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=0,dtype=1,k=7168,m=1,n0=1536,n1=512,n2=64,output=0,scale=7,shards=3</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.39</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1806</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=0,dtype=1,k=7168,m=2048,n0=1536,n1=512,n2=64,output=0,scale=7,shards=3</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">138</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">282</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=1,dtype=1,k=7168,m=1,n0=18432,n1=18432,n2=0,output=0,scale=7,shards=2</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">50.7</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">5209</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=1,dtype=1,k=7168,m=1,n0=2048,n1=2048,n2=0,output=0,scale=7,shards=2</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.98</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">3272</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=1,dtype=1,k=7168,m=2048,n0=18432,n1=18432,n2=0,output=0,scale=7,shards=2</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1559</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">228</td>
+</tr>
+<tr>
+<td><code>gemm_shards/bias=0,combine=1,dtype=1,k=7168,m=2048,n0=2048,n1=2048,n2=0,output=0,scale=7,shards=2</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">128</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">414</td>
+</tr>
+<tr>
+<td><code>logits_head/hidden=7168,tokens=1,vocab=129280</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">459</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">4.04</td>
+<td style="text-align: right;">4038</td>
+</tr>
+<tr>
+<td><code>mla_decode_paged/batch=1,block_size=32,context=9216,heads=128,kv_dtype=3,kv_lora_rank=512,max_blocks=5120,num_blocks=36864,one_launch=0,qk_rope=64</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">52.8</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">28936</td>
+</tr>
+<tr>
+<td><code>mla_kv_write/block_size=32,kv_dtype=3,kv_lora_rank=512,max_position=163840,num_blocks=36864,qk_rope=64,tokens=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.68</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">218881</td>
+</tr>
+<tr>
+<td><code>mla_kv_write/block_size=32,kv_dtype=3,kv_lora_rank=512,max_position=163840,num_blocks=36864,qk_rope=64,tokens=2048</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.45</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">148445</td>
+</tr>
+<tr>
+<td><code>mla_prefill/causal=1,heads=128,lse=0,qk_nope=128,qk_rope=64,tokens=1,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.55</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">29.5</td>
+</tr>
+<tr>
+<td><code>mla_prefill/causal=1,heads=128,lse=0,qk_nope=128,qk_rope=64,tokens=2048,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1364</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">246</td>
+</tr>
+<tr>
+<td><code>mla_project/form=0,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=1,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.20</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">19182</td>
+</tr>
+<tr>
+<td><code>mla_project/form=0,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=2048,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">297</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1386</td>
+</tr>
+<tr>
+<td><code>mla_project/form=1,fp8=1,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=1,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15.9</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">3180</td>
+</tr>
+<tr>
+<td><code>mla_project/form=1,fp8=1,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=2048,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">724</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">626</td>
+</tr>
+<tr>
+<td><code>mla_project/form=2,fp8=1,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=1,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.41</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">909</td>
+</tr>
+<tr>
+<td><code>mla_project/form=2,fp8=1,heads=128,kv_lora_rank=512,max_position=163840,qk_nope=128,qk_rope=64,rows=2048,v_head=128</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">190</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1808</td>
+</tr>
+<tr>
+<td><code>moe_combine/arrive=1,block_m=64,dtype=0,experts=32,fill=8,hidden=7168,ranks=8,tokens=2048,top_k=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">78.6</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1121</td>
+</tr>
+<tr>
+<td><code>moe_combine/block_m=128,dtype=0,experts=32,fill=8,hidden=7168,tokens=2048,top_k=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">14.4</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">22449</td>
+</tr>
+<tr>
+<td><code>moe_dispatch/block_m=128,dtype=0,experts=32,fill=8,hidden=7168,quant=1,tokens=2048,top_k=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">41.6</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4345</td>
+</tr>
+<tr>
+<td><code>moe_dispatch/block_m=64,dtype=0,experts=32,fill=8,hidden=7168,quant=1,tokens=2048,top_k=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">19.5</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">3052</td>
+</tr>
+<tr>
+<td><code>moe_gemm/block_fast=0,block_m=128,clamp=0,dtype=1,experts=32,fill=8,hidden=7168,intermediate=2048,stage=0,static_k=0,tokens=2048,top_k=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">272</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4163</td>
+</tr>
+<tr>
+<td><code>moe_gemm/block_fast=0,block_m=128,clamp=0,dtype=1,experts=32,fill=8,hidden=7168,intermediate=2048,stage=1,static_k=0,tokens=2048,top_k=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">195</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4141</td>
+</tr>
+<tr>
+<td><code>moe_gemm/block_fast=0,block_m=64,clamp=0,dtype=1,experts=32,fill=8,hidden=7168,intermediate=2048,stage=0,static_k=0,tokens=2048,top_k=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">201</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4872</td>
+</tr>
+<tr>
+<td><code>moe_gemm/block_fast=0,block_m=64,clamp=0,dtype=1,experts=32,fill=8,hidden=7168,intermediate=2048,stage=1,static_k=0,tokens=2048,top_k=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">125</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4282</td>
+</tr>
+<tr>
+<td><code>moe_permute/block_m=128,experts=32,fill=8,ordered=1,tokens=2048,top_k=8</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">43.0</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4.97</td>
+</tr>
+<tr>
+<td><code>moe_permute/block_m=64,count=1,experts=32,fill=8,placed=1,tokens=2048,top_k=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">14.2</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">2.34</td>
+</tr>
+<tr>
+<td><code>moe_router/bias=1,dtype=0,experts=256,group_score=0,n_group=8,norm=1,scoring=1,tokens=1,top_k=8,topk_group=4,valid_above=0</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.26</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">0.195</td>
+</tr>
+<tr>
+<td><code>moe_router/bias=1,dtype=0,experts=256,group_score=0,n_group=8,norm=1,scoring=1,tokens=1,top_k=8,topk_group=4,valid_above=1</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.18</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">0.197</td>
+</tr>
+<tr>
+<td><code>moe_router/bias=1,dtype=0,experts=256,group_score=0,n_group=8,norm=1,scoring=1,tokens=2048,top_k=8,topk_group=4,valid_above=0</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">16.8</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">70.6</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=1,width=16384</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.10</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">9.74</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=1,width=18432</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.19</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">10.8</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=1,width=2048</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4.10</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1.51</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=1,width=512</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.12</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">0.731</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5.35</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">4.06</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=2048,width=16384</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">161</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">632</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=2048,width=18432</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">181</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">631</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=2048,width=2048</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">19.9</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">640</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=2048,width=512</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7.53</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">422</td>
+</tr>
+<tr>
+<td><code>quantize/scope=5,tokens=2048,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">65.7</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">677</td>
+</tr>
+<tr>
+<td><code>residual_add/dtype=0,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.58</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">12.0</td>
+</tr>
+<tr>
+<td><code>residual_add/dtype=0,tokens=2048,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15.5</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">5671</td>
+</tr>
+<tr>
+<td><code>rmsnorm/dtype=0,group=512,tokens=1,width=512</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.71</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1.80</td>
+</tr>
+<tr>
+<td><code>rmsnorm/dtype=0,group=512,tokens=2048,width=512</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.18</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1926</td>
+</tr>
+<tr>
+<td><code>rmsnorm/dtype=0,group=7168,tokens=1,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.18</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">19.7</td>
+</tr>
+<tr>
+<td><code>rmsnorm/dtype=0,group=7168,tokens=2048,width=7168</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15.6</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">3760</td>
+</tr>
+<tr>
+<td><code>sample/batch=1,min_p=0,mode=1,vocab=129280</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">35.4</td>
+<td>-</td>
+<td>-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">29.2</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section class="mt-panel mt-p-kernel" role="tabpanel" id="panel-kernel" aria-labelledby="tab-kernel">
 <h2 class="mt-title">Kernel Scoreboard</h2>
