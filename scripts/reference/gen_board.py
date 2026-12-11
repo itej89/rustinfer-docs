@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The performance board pages: the Scoreboard index (an executive headline card per
 model) and one page per model at scoreboard/<vendor>/<model>.html with a tab switch
-(Model Scoreboard, Operator Scoreboard, Kernel Scoreboard, Performance, and Host when
-host records exist), a model selector, and the redirects of the old pages. Reads only
+(Model Scoreboard, Operator Scoreboard, Kernel Scoreboard, Performance, Fusion Map when a
+fusion map is recorded, and Host when host records exist), a model selector, and the redirects of the old pages. Reads only
 recorded measurements (perfdata.py); a field with no record says "not measured yet".
 Design: content/perf-board-design.md. No JavaScript is needed to switch tabs."""
 import os
@@ -18,13 +18,15 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 import common  # noqa: E402
 import perfdata  # noqa: E402
+from gen_fusion_map import fusion_body  # noqa: E402
 from gen_kernel_times import kernel_body  # noqa: E402
 from gen_performance import NOT_MEASURED, card, headline_block, tile, trend_charts  # noqa: E402
 from gen_scoreboard import delta, esc, fmt, model_body, pareto_view  # noqa: E402
 
-TAB_MODEL, TAB_OPERATOR, TAB_KERNEL, TAB_PERFORMANCE, TAB_HOST = "model", "operator", "kernel", "performance", "host"
+TAB_MODEL, TAB_OPERATOR, TAB_KERNEL, TAB_PERFORMANCE, TAB_FUSION, TAB_HOST = ("model", "operator", "kernel", "performance",
+                                                                           "fusion", "host")
 TAB_TITLES = {TAB_MODEL: "Model Scoreboard", TAB_OPERATOR: "Operator Scoreboard", TAB_KERNEL: "Kernel Scoreboard",
-              TAB_PERFORMANCE: "Performance", TAB_HOST: "Host"}
+              TAB_PERFORMANCE: "Performance", TAB_FUSION: "Fusion Map", TAB_HOST: "Host"}
 OPERATOR_EMPTY = ("**Operator Scoreboard: not measured yet.** It is fed by `op` records: catalog entries re-timed on their own by "
                   "`rustinfer bench ops` and ingested with `xtask perfboard ingest-op` from a `perfboard run`. Once recorded it shows "
                   "each op's median time (microseconds) by shape with TFLOP/s and GB/s, and the change against the previous milestone "
@@ -44,10 +46,27 @@ def render_md(text):
     return re.sub(r"\n\s*\n", "\n", html_text)
 
 
-def tabs_for(records):
-    """The tab keys of a model page, in order; Host only when host records exist (data driven)."""
+def tabs_for(records, maps=()):
+    """The tab keys of a model page, in order; Fusion Map only when a fusion map is recorded for the model and Host only
+    when host records exist (data driven)."""
     tabs = [TAB_MODEL, TAB_OPERATOR, TAB_KERNEL, TAB_PERFORMANCE]
+    if maps:
+        tabs.append(TAB_FUSION)
     return tabs + [TAB_HOST] if perfdata.host_kinds(records) else tabs
+
+
+def fusion_tab(records, maps):
+    """The Fusion Map tab: the maps of the model, the latest published row's open (joined by git sha), each labelled
+    with its row's milestone."""
+    latest = perfdata.latest_sweeps(records)
+    newest = max(latest.values(), key=lambda r: r["date_utc"], default=None)
+    latest_sha = (newest or {}).get("provenance", {}).get("git_sha", "")
+    milestones = {}
+    for run in perfdata.runs(records):
+        sha = run["provenance"].get("git_sha", "")
+        milestones[sha] = run["milestone"]
+        milestones[sha[:9]] = run["milestone"]
+    return fusion_body(maps, latest_sha, milestones)
 
 
 def operator_body(records):
@@ -83,12 +102,14 @@ def performance_body(model, records, stat, pretuned, detail):
                         "### Status", tile(model["key"], records, stat, pretuned, latest)])
 
 
-def bodies(model, records, stat, pretuned):
+def bodies(model, records, stat, pretuned, maps=()):
     """{tab key: Markdown body} of a model page."""
     own = f"#{TAB_MODEL}"
     out = {TAB_MODEL: model_body(records, pretuned), TAB_OPERATOR: operator_body(records),
            TAB_KERNEL: kernel_body(records, pretuned),
            TAB_PERFORMANCE: performance_body(model, records, stat, pretuned, own)}
+    if maps:
+        out[TAB_FUSION] = fusion_tab(records, maps)
     if perfdata.host_kinds(records):
         out[TAB_HOST] = host_body(records)
     return out
@@ -131,11 +152,13 @@ def write(relative, text):
     path.write_text(text, encoding="utf-8")
 
 
-def model_page(model, models, data, stat, pretuned):
+def model_page(model, models, data, stat, pretuned, maps):
     records = data.get(model["key"], [])
-    tab_keys = tabs_for(records)
-    panels = bodies(model, records, stat, pretuned)
-    head = common.header(model["name"], "Trackers", 3, f"{model['hf_id']}: measured throughput, latency, per-op and per-kernel time, and status.",
+    own_maps = maps.get(model["key"], [])
+    tab_keys = tabs_for(records, own_maps)
+    panels = bodies(model, records, stat, pretuned, own_maps)
+    head = common.header(model["name"], "Trackers", 3, f"{model['hf_id']}: measured throughput, latency, per-op and per-kernel time, "
+                         "the fusion map, and status.",
                          group=f"Scoreboard / {model['vendor']}", navtitle=model["name"], script="gen_board.py")
     write(model["path"].replace(".html", ".md"), head + f"# {model['hf_id']}\n\n" + tab_switch(model, models, tab_keys, panels))
 
@@ -159,11 +182,11 @@ def redirects(models):
 
 
 def main():
-    data, stat, pretuned = perfdata.load(), perfdata.status(), perfdata.pretuned_index()
+    data, stat, pretuned, maps = perfdata.load(), perfdata.status(), perfdata.pretuned_index(), perfdata.fusion_maps()
     models = perfdata.models_info(data, stat)
     index_page(models, data, stat, pretuned)
     for m in models:
-        model_page(m, models, data, stat, pretuned)
+        model_page(m, models, data, stat, pretuned, maps)
     redirects(models)
 
 

@@ -48,6 +48,55 @@ def store(records, models=("m",), status=True):
     return src
 
 
+def launch(index, layer, generator, ops, cost=None, kind="kernel", version=6, fused=None, collective=None):
+    """One launch of a fusion map: `ops` the operators of the nodes it runs (several: a fused node)."""
+    prefix = f"layers.{layer}." if layer is not None else ""
+    nodes = [{"name": f"{prefix}{op}", "op": op} for op in ops]
+    fused = len(ops) > 1 if fused is None else fused
+    name = f"fused.{nodes[0]['name']}" if fused else nodes[0]["name"]
+    return {"index": index, "layer": layer, "node": name, "kind": kind, "collective": collective, "generator": generator,
+            "fingerprint": "00aa", "kernel": f"gfx950.{generator}.00aa", "host_sync": False, "fused": fused, "nodes": nodes,
+            "tuning": {"generator_version": f"{generator} v{version} passes v20", "version": version, "passes": 20, "key": "rows=64;"},
+            "cost_us": cost}
+
+
+def layer_launches(layer, base, moe):
+    """The launches of one decoder layer: a fused norm, an attention, an exchange (collective), then the experts
+    (`moe`) or a dense GEMM."""
+    out = [launch(base, layer, "fusion", ["residual_add", "rmsnorm", "quantize"], 12.0),
+           launch(base + 1, layer, "mla_decode_paged", ["mla_decode_paged"], 48.0),
+           launch(base + 2, layer, "all_to_all", ["collective"], None, kind="collective", collective="ep_dispatch")]
+    out.append(launch(base + 3, layer, "moe_gemm", ["moe_experts"], 96.0) if moe else launch(base + 3, layer, "gemm", ["matmul"], 30.0))
+    return out
+
+
+def fusion_map(sha, date, layers=(False, True, True)):
+    """A fusion map document of one decode function: a head launch, the layers (dense or MoE), a tail launch."""
+    launches = [launch(0, None, "embedding", ["embedding"], 5.0)]
+    for i, moe in enumerate(layers):
+        launches += layer_launches(i, 1 + 4 * i, moe)
+    launches.append(launch(1 + 4 * len(layers), None, "logits_head", ["logits_head"], None))
+    measured = [l["cost_us"] for l in launches if l["cost_us"] is not None]
+    return {"schema": "rustinfer-fusion-map-v1",
+            "provenance": {"target": "gfx950", "producer": "rustinfer 0.1.0", "build_timestamp": date, "git_sha": sha,
+                           "config_id": "c" * 12, "run_id": None, "artifact_sha256": "c" * 64, "catalog_sha256": "b" * 64,
+                           "date_utc": date},
+            "functions": {"decode": {"entries": len(launches), "bucket": {"batch": 64, "num_tokens": 64},
+                                     "buckets": [{"batch": 1, "num_tokens": 1, "graph": True, "launches": len(launches), "skipped": 0},
+                                                 {"batch": 64, "num_tokens": 64, "graph": True, "launches": len(launches), "skipped": 0}],
+                                     "decisions": {"fusion_prediction": "fused 3 of 3"}, "cost_us": sum(measured),
+                                     "unmeasured": len(launches) - len(measured), "launches": launches}}}
+
+
+def with_maps(src, maps):
+    """Add fusion maps of model `m` to the store `src`: {git_sha: document}."""
+    folder = src / "docs" / "perf" / "fusion-maps" / "m"
+    folder.mkdir(parents=True, exist_ok=True)
+    for sha, doc in maps.items():
+        (folder / f"{sha}.json").write_text(json.dumps(doc), encoding="utf-8")
+    return src
+
+
 def generate(src):
     """{relative page path: text} of every page gen_board.py writes for the store `src`."""
     out = pathlib.Path(tempfile.mkdtemp())
@@ -127,6 +176,57 @@ class Board(unittest.TestCase):
             os.environ["RUSTINFER_SRC"] = str(store(self.recs(1), status=False))
             generate(store(self.recs(1), status=False))
         self.assertIn("model m has history but no", str(caught.exception))
+
+    def test_without_a_fusion_map_the_page_has_no_fusion_tab(self):
+        page = generate(store(self.recs(1, 2)))[MODEL_PAGE]
+        self.assertNotIn('id="mt-fusion"', page)
+        self.assertNotIn("Fusion Map", page)
+
+    def test_the_fusion_tab_draws_the_latest_rows_map_open_and_collapses_identical_layers(self):
+        import re
+        recs = [sweep("W1", "2026-12-01T00:00:00Z", 4, 40.0), sweep("W2: later", "2026-12-02T00:00:00Z", 4, 44.0)]
+        recs[1]["provenance"] = dict(PROV, git_sha="bbbbbbbbb")
+        maps = {"abcdef1234": fusion_map("abcdef1234", "2026-12-01T01:00:00Z"),
+                "bbbbbbbbb": fusion_map("bbbbbbbbb", "2026-12-02T01:00:00Z")}
+        page = generate(with_maps(store(recs), maps))[MODEL_PAGE]
+        self.assertIn('id="mt-fusion"', page)
+        panel = re.search(r'id="panel-fusion".*?</section>\n</div>', page, re.S).group(0)
+        runs = re.findall(r'<details class="fm-run"( open)?><summary>(.*?)</summary>', panel)
+        self.assertEqual(len(runs), 2)
+        self.assertEqual(runs[0][0], " open", runs)  # the newest map, of the latest row, is open
+        self.assertIn("bbbbbbbbb", runs[0][1])
+        self.assertIn("W2", runs[0][1])
+        self.assertEqual(runs[1][0], "", runs)
+        # The two MoE layers are one band; the dense layer, the head and the tail are their own.
+        labels = re.findall(r'<span class="fm-band-label">(.*?)</span>', panel)
+        self.assertEqual(labels[:4], ["head", "layer 0", "layers 1-2", "tail"], labels)
+        self.assertIn("2 layers with the same launches", panel)
+        # Cards in launch order with their nodes, the collective dashed, the fused chip, the cost bar and the unmeasured mark.
+        first = panel.index('<span class="fm-index">1</span>')
+        self.assertLess(panel.index('<span class="fm-index">0</span>'), first)
+        self.assertIn("fm-collective", panel)
+        self.assertIn("fused &times;3", panel)
+        self.assertIn("residual_add", panel)
+        self.assertIn('style="width:100.0%"', panel)  # the function's largest cost
+        self.assertIn('style="width:12.5%"', panel)  # 12 of 96
+        self.assertIn("unmeasured", panel)
+        self.assertIn('class="c4-key"', panel)
+        self.assertIn("exchange and collectives", panel)
+        self.assertEqual(scan_board.scan(page), [])
+
+    def test_a_latest_row_without_a_map_shows_the_newest_map_with_a_note(self):
+        recs = [sweep("W1", "2026-12-01T00:00:00Z", 4, 40.0), sweep("W2", "2026-12-02T00:00:00Z", 4, 44.0)]
+        recs[1]["provenance"] = dict(PROV, git_sha="bbbbbbbbb")
+        page = generate(with_maps(store(recs), {"abcdef1234": fusion_map("abcdef1234", "2026-12-01T01:00:00Z")}))[MODEL_PAGE]
+        self.assertIn("has no fusion map yet", page)
+        self.assertIn('<details class="fm-run" open>', page)
+
+    def test_a_file_that_is_not_a_fusion_map_stops_the_build_by_name(self):
+        src = with_maps(store(self.recs(1)), {"zzz": {"schema": "other"}})
+        os.environ["RUSTINFER_SRC"] = str(src)
+        with self.assertRaises(SystemExit) as caught:
+            perfdata.fusion_maps()
+        self.assertIn("m/zzz.json", str(caught.exception))
 
     def test_the_generators_are_deterministic(self):
         src = store(self.recs(1, 2))
