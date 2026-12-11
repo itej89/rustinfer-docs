@@ -260,17 +260,28 @@ def configs_body(records, w, pretuned):
     by_config = {}
     for r in perfdata.runs(records, only=w):
         by_config.setdefault(r["config_id"], []).append(r)
-    for cid, run_list in by_config.items():
+    # The configuration with the newest milestone is the current one and comes first, open; every other
+    # configuration was superseded by a configuration change and is kept as history behind a closed fold.
+    ordered = sorted(by_config.items(), key=lambda kv: kv[1][-1]["date_utc"], reverse=True)
+    for n, (cid, run_list) in enumerate(ordered):
         latest = run_list[-1]
-        out += [f"### Run configuration `{cid}`", "", config_table(latest["config"], latest), "",
-                "#### Milestones", "", milestone_key(run_list), "",
-                f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
-                "#### Concurrency curves", "",
-                "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
-                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
-                "#### Improvement over time", "", over_time(run_list), "",
-                delta_table(run_list), "",
-                "#### Provenance", "", provenance_table(run_list, pretuned), ""]
+        sec = [f"### Run configuration `{cid}` ({'current' if n == 0 else 'superseded'})", "",
+               config_table(latest["config"], latest), "",
+               "#### Milestones", "", milestone_key(run_list), "",
+               f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
+               "#### Concurrency curves", "",
+               "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
+               curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
+               "#### Improvement over time", "", over_time(run_list), "",
+               delta_table(run_list), "",
+               "#### Provenance", "", provenance_table(run_list, pretuned), ""]
+        if n == 0:
+            out += sec
+        else:
+            # Rendered here: a raw <details> block swallows markdown up to its closing tag.
+            out += [f'<details class="sb-superseded"><summary>Superseded run configuration <code>{esc(cid)}</code>: '
+                    f'last milestone {esc(latest["date_utc"][:10])}, replaced by the current configuration above; '
+                    f'kept as history</summary>', md("\n".join(sec)), "</details>", ""]
     return "\n".join(out)
 
 
