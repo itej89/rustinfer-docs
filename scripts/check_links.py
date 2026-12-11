@@ -12,6 +12,7 @@ for name, html in pages.items():
         if target.startswith(("http://", "https://", "mailto:", "data:")):
             continue
         path, _, frag = target.partition("#")
+        path = path.partition("?")[0]  # a cache-busting query is not part of the file name
         dest = name if not path else (base / path).as_posix()
         dest = pathlib.PurePosixPath(dest)
         parts = []
