@@ -82,35 +82,40 @@ def point_label(point_run):
             f"DP attention {'on' if c['parallelism']['dp_attention'] else 'off'}, {c['dispatch']}, {c['launches']}")
 
 
-def toggle(uid, total, per_gpu):
-    """A CSS-only switch between the all-GPU and the per-GPU throughput chart (no script)."""
-    return (f'<div class="sb-tog"><input type="radio" class="t-all" name="tg-{uid}" id="tg-{uid}-all" checked>'
+def toggle(uid, total, per_gpu, rest=()):
+    """A CSS-only switch (no script) above the chart grid: the throughput figure shows all GPUs or per GPU; the
+    other figures of the grid sit beside it unchanged, so every chart keeps the same size and alignment."""
+    figs = (f'<figure class="sb-fig sb-tog-all">{total}</figure><figure class="sb-fig sb-tog-per">{per_gpu}</figure>'
+            + "".join(f'<figure class="sb-fig">{r}</figure>' for r in rest))
+    return (f'<div class="sb-tog"><span class="sb-tog-head">Throughput axis</span>'
+            f'<input type="radio" class="t-all" name="tg-{uid}" id="tg-{uid}-all" checked>'
             f'<label for="tg-{uid}-all">All GPUs</label><input type="radio" class="t-per" name="tg-{uid}" id="tg-{uid}-per">'
-            f'<label for="tg-{uid}-per">Per GPU</label><figure class="sb-fig sb-tog-all">{total}</figure>'
-            f'<figure class="sb-fig sb-tog-per">{per_gpu}</figure></div>')
+            f'<label for="tg-{uid}-per">Per GPU</label><div class="sb-grid-charts">{figs}</div></div>')
 
 
 def curves(run_list):
-    """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint."""
+    """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint. Axes are named:
+    y by the metric and its unit, x by the concurrency (requests in flight)."""
     latest, earlier = run_list[-1], run_list[:-1]
     xs = sorted({p["concurrency"] for r in run_list for p in r["points"]})
     xl = {x: str(x) for x in xs}
     zone = zone_of(latest)
-    kw = dict(log=True, zone=zone, xtitle="concurrency")
-    leg = lambda rows: legend(rows + ([("earlier runs", "sb-prev", False, True)] if earlier else []))  # noqa: E731
+    kw = dict(log=True, zone=zone, xtitle="concurrency (requests in flight)")
+    leg = lambda rows: legend(rows + ([("earlier milestones", "sb-prev", False, True)] if earlier else []))  # noqa: E731
     charts = []
     for key, title, unit, _ in METRICS[:2]:
         series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, key, "sb-s1", name=f"M{len(run_list)} (latest)"))
-        charts.append(chart(title, unit.strip(), xs, xl, series, yunit=unit, **kw) + leg([(f"M{len(run_list)} latest", "sb-s1", False, False)]))
-    panels = [toggle(f'{latest["config_id"]}-{latest["workload"][0]}-{latest["workload"][1]}', charts[0], charts[1])]
-    for row, title in (("ttft_ms", "Time to first token (ms)"), ("tpot_ms", "Time per output token (ms)")):
+        charts.append(chart(title, f"{title} ({unit.strip()})", xs, xl, series, yunit=unit, **kw)
+                      + leg([(f"M{len(run_list)} latest", "sb-s1", False, False)]))
+    rest = []
+    for row, title in (("ttft_ms", "Time to first token"), ("tpot_ms", "Time per output token")):
         series = [_curve(r, row + ".p50", "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, row + ".p99", "sb-s1", dash=True, name="p99"))
         series.append(_curve(latest, row + ".p50", "sb-s1", name="p50"))
-        panels.append(f'<figure class="sb-fig">{chart(title, "ms", xs, xl, series, yunit=" ms", **kw)}'
-                      f'{leg([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)])}</figure>')
-    return '<div class="sb-grid-charts">' + "".join(p if p.startswith("<div") else p for p in panels) + "</div>"
+        rest.append(chart(f"{title} (ms)", f"{title} (ms): p50 solid, p99 dashed", xs, xl, series, yunit=" ms", **kw)
+                    + leg([("p50", "sb-s1", False, False), ("p99", "sb-s1", True, False)]))
+    return toggle(f'{latest["config_id"]}-{latest["workload"][0]}-{latest["workload"][1]}', charts[0], charts[1], rest)
 
 
 def _curve(run, key, cls, faint=False, dash=False, name=""):
@@ -132,7 +137,7 @@ def over_time(run_list):
         for slot, c in enumerate(conc):
             pts = [(i, get(p, key)) for i, r in enumerate(run_list) for p in r["points"] if p["concurrency"] == c]
             series.append({"name": f"C={c}", "pts": pts, "cls": f"sb-s{slot + 1}", "xtext": xt, "label": None})
-        panels.append(chart(title, unit.strip(), xs, labels, series, yunit=unit)
+        panels.append(chart(title, f"{title} ({unit.strip()})", xs, labels, series, yunit=unit, xtitle="milestone")
                       + legend([(f"C={c}", f"sb-s{n + 1}", False, False) for n, c in enumerate(conc)]))
     return '<div class="sb-grid-charts">' + "".join(f'<figure class="sb-fig">{p}</figure>' for p in panels) + "</div>"
 

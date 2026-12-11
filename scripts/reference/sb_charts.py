@@ -5,8 +5,8 @@ theme/style.css (light and dark); no value is coloured by text."""
 import html
 import math
 
-W, H = 430, 250
-ML, MR, MT, MB = 54, 18, 14, 38
+W, H = 640, 360
+ML, MR, MT, MB = 62, 18, 24, 44
 
 
 def fmt(v):
@@ -107,7 +107,7 @@ def legend(entries):
     return f'<div class="sb-legend">{"".join(items)}</div>'
 
 
-PW, PH = 560, 330
+PW, PH = 760, 440
 
 
 def pareto(title, series, xtitle, ytitle):

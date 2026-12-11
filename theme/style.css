@@ -1342,8 +1342,8 @@ a.stdchip:hover { background: color-mix(in srgb, var(--std-c) 24%, var(--surface
 }
 :root[data-theme="dark"] { --sb-1: #3987e5; --sb-2: #d95926; --sb-3: #199e70; --sb-better: #57b088; --sb-worse: #dd7e70; }
 .sb-grid-charts { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin: .5rem 0 1rem; }
-.sb-fig { margin: 0; }
-.sb-svg { display: block; max-width: 100%; height: auto; background: var(--surface); }
+.sb-fig { margin: 0; flex: 1 1 46%; min-width: 320px; }
+.sb-svg { display: block; width: 100%; max-width: 100%; height: auto; background: var(--surface); }
 .sb-grid { stroke: var(--rule-soft); stroke-width: 1; }
 .sb-axis { stroke: var(--rule); stroke-width: 1; }
 .sb-tick { fill: var(--ink-3); font-size: 11px; }
@@ -1384,9 +1384,10 @@ polyline.sb-line, line.sb-line { fill: none; }
 .sb-tog label { display: inline-block; padding: .15rem .7rem; margin-right: .3rem; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; font-size: .85rem; color: var(--ink-2); }
 .sb-tog input:checked + label { background: var(--surface-2); color: var(--ink); border-color: var(--ink-3); }
 .sb-tog input:focus-visible + label { outline: 2px solid var(--sb-1); }
+.sb-tog-head { font-size: .85rem; color: var(--ink-3); margin-right: .5rem; }
 .sb-tog-per { display: none; }
-.sb-tog .t-per:checked ~ .sb-tog-all { display: none; }
-.sb-tog .t-per:checked ~ .sb-tog-per { display: block; }
+.sb-tog .t-per:checked ~ .sb-grid-charts .sb-tog-all { display: none; }
+.sb-tog .t-per:checked ~ .sb-grid-charts .sb-tog-per { display: block; }
 
 /* ---- Model page tabs (scripts/reference/gen_board.py): CSS only, radios + labels ---- */
 .mt { position: relative; }
@@ -1430,6 +1431,10 @@ polyline.sb-line, line.sb-line { fill: none; }
 #mt-fusion:checked ~ .mt-bar label[for=mt-fusion] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
 #mt-fusion:focus-visible ~ .mt-bar label[for=mt-fusion] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
 #mt-fusion:checked ~ .mt-head .mt-now-fusion { display: inline; }
+#mt-recipe:checked ~ .mt-p-recipe { display: block; }
+#mt-recipe:checked ~ .mt-bar label[for=mt-recipe] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+#mt-recipe:focus-visible ~ .mt-bar label[for=mt-recipe] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
+#mt-recipe:checked ~ .mt-head .mt-now-recipe { display: inline; }
 #mt-host:checked ~ .mt-p-host { display: block; }
 #mt-host:checked ~ .mt-bar label[for=mt-host] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
 #mt-host:focus-visible ~ .mt-bar label[for=mt-host] { outline: 2px solid var(--sb-1); outline-offset: 1px; }
@@ -1453,6 +1458,9 @@ polyline.sb-line, line.sb-line { fill: none; }
 .mt:has(#fusion:target) .mt-p-fusion { display: block !important; }
 .mt:has(#fusion:target) .mt-now-fusion { display: inline !important; }
 .mt:has(#fusion:target) label[for=mt-fusion] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
+.mt:has(#recipe:target) .mt-p-recipe { display: block !important; }
+.mt:has(#recipe:target) .mt-now-recipe { display: inline !important; }
+.mt:has(#recipe:target) label[for=mt-recipe] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
 .mt:has(#host:target) .mt-p-host { display: block !important; }
 .mt:has(#host:target) .mt-now-host { display: inline !important; }
 .mt:has(#host:target) label[for=mt-host] { background: var(--surface) !important; color: var(--ink) !important; font-weight: 600 !important; box-shadow: 0 0 0 1px var(--rule) !important; }
@@ -1529,3 +1537,15 @@ polyline.sb-line, line.sb-line { fill: none; }
 .fm-key-bar { flex: none; width: 3rem; --lane: var(--brass); }
 .fm-unmeasured { font: 500 var(--dg-label)/1.2 var(--mono); color: var(--ink-3); font-style: italic; }
 @media (max-width: 40rem) { .fm-card { max-width: none; } }
+
+
+/* accuracy badges and the Recipe tab (2026-12-11) */
+.pf-badge { display: inline-block; padding: .1rem .55rem; margin: .1rem .35rem .1rem 0; border-radius: 999px; font-size: .8rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; color: var(--ink-2); background: color-mix(in srgb, var(--ink-3) 12%, transparent); }
+.pf-badge.pf-pass { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.pf-badge.pf-fail { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+a.pf-badge:hover { text-decoration: underline; }
+.rc-pins th { width: 12rem; }
+.rc-steps li { margin: .4rem 0; }
+.rc-cmd { margin: .3rem 0 .2rem; padding: .5rem .7rem; white-space: pre-wrap; word-break: break-all; font-size: .82rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.rc-table { font-size: .9rem; }
+.rc-raw { max-height: 28rem; overflow: auto; white-space: pre-wrap; font-size: .78rem; }

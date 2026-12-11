@@ -65,15 +65,38 @@ def headline_cells(point, previous, detail):
     return "".join(cells)
 
 
-def accuracy_line(model, records, status):
+BARS = {("gsm8k", 20): 0.8}  # the window check: gsm8k limit 20 passes at 16/20 (coordinator's rule, 2026-12-09)
+
+
+def accuracy_badges(model, records, status, latest):
+    """Accuracy as badges: the latest row's own checks (pass/fail against the bar for that task and sample count), then
+    the owner's acceptance set. Each badge names task, metric, score and samples; no prose."""
+    sha = (latest or {}).get("provenance", {}).get("git_sha", "")
     scores = perfdata.accuracy(records)
-    parts = [f"{esc(r['task'])} {esc(r['metric'].split(',')[-1])} {r['value']:.3f}"
-             + (f" &plusmn; {r['stderr']:.3f}" if "stderr" in r else "") + f" ({r['samples']} samples)" for r in scores]
-    measured = "; ".join(parts) if parts else NOT_MEASURED
+    own = [r for r in scores if sha and r["provenance"]["git_sha"].startswith(sha[:9])]
     accepted = status.get(model, {}).get("accepted_by_owner")
-    note = (f' Owner acceptance recorded {esc(accepted["date"])} (<a href="{esc(accepted["evidence"])}">evidence</a>).'
-            if accepted else "")
-    return f"{measured}.{note}" if parts or accepted else NOT_MEASURED
+    out = []
+    for r in sorted(own, key=lambda r: (r["task"], r["metric"])):
+        bar = BARS.get((r["task"], r["samples"]))
+        cls = "pf-pass" if bar is not None and r["value"] >= bar else ("pf-fail" if bar is not None else "pf-note")
+        metric = esc(r["metric"].split(",")[-1])
+        n = int(round(r["value"] * r["samples"]))
+        out.append(f'<span class="pf-badge {cls}" title="{esc(r["task"])} {metric}, {r["samples"]} samples, {r.get("n_shot", "?")}-shot, '
+                   f'{esc(r.get("tool", ""))}">{esc(r["task"])} {n}/{r["samples"]} {metric}</span>')
+    for r in scores:
+        if r in own or r["samples"] < 100:
+            continue
+        out.append(f'<span class="pf-badge pf-note" title="{esc(r["task"])} {esc(r["metric"])}, {r["samples"]} samples, {esc(r["provenance"]["git_sha"][:9])}">'
+                   f'{esc(r["task"])} {r["value"]:.3f} ({r["samples"]})</span>')
+    if accepted:
+        out.append(f'<a class="pf-badge pf-pass" href="{esc(accepted["evidence"])}" title="{esc(accepted.get("scope", ""))}">owner accepted {esc(accepted["date"])}</a>')
+    return "".join(out) if out else NOT_MEASURED
+
+
+def accuracy_line(model, records, status):
+    """Kept for the index card's text form."""
+    latest, _ = best_runs(records)
+    return accuracy_badges(model, records, status, latest)
 
 
 def tile(model, records, status, pretuned, latest):
@@ -82,7 +105,7 @@ def tile(model, records, status, pretuned, latest):
     rows = [
         ("Serves and measured", "yes" if latest and all(p["failed_requests"] == 0 for p in latest["points"]) else NOT_MEASURED,
          f"last measured {latest['date_utc'][:10]}, git {code(latest['provenance']['git_sha'], 10)}" if latest else ""),
-        ("Accuracy", accuracy_line(model, records, status), ""),
+        ("Accuracy", accuracy_badges(model, records, status, latest), ""),
         ("Tuned", "yes, a tuned catalog was used" if sha else NOT_MEASURED, code(sha) if sha else ""),
         ("Pretuned catalog stored", "yes" if sha in pretuned else ("no" if sha else NOT_MEASURED),
          f"<code>{esc(pretuned[sha]['config'])} / {esc(pretuned[sha]['iteration'])}</code>" if sha in pretuned else ""),
