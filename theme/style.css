@@ -1342,8 +1342,9 @@ a.stdchip:hover { background: color-mix(in srgb, var(--std-c) 24%, var(--surface
 }
 :root[data-theme="dark"] { --sb-1: #3987e5; --sb-2: #d95926; --sb-3: #199e70; --sb-better: #57b088; --sb-worse: #dd7e70; }
 .sb-grid-charts { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin: .5rem 0 1rem; }
-.sb-fig { margin: 0; flex: 1 1 46%; min-width: 320px; }
-.sb-svg { display: block; width: 100%; max-width: 100%; height: auto; background: var(--surface); }
+.sb-fig { margin: 0; flex: 0 0 calc(50% - .75rem); max-width: 600px; }
+@media (max-width: 900px) { .sb-fig { flex-basis: 100%; } }
+.sb-svg { display: block; width: 100%; max-width: 600px; height: auto; background: var(--surface); }
 .sb-grid { stroke: var(--rule-soft); stroke-width: 1; }
 .sb-axis { stroke: var(--rule); stroke-width: 1; }
 .sb-tick { fill: var(--ink-3); font-size: 11px; }
