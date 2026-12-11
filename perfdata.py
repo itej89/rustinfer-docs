@@ -212,3 +212,36 @@ def run_records(src=None):
     for path in sorted(root.glob("*/*.txt")) if root.is_dir() else []:
         out.setdefault(path.parent.name, {})[path.stem] = path.read_text(encoding="utf-8")
     return out
+
+
+def variant(cfg):
+    """The speculation variant of a serving configuration: "plain" without a speculation block, else
+    "speculation off", "speculation on, k=N" or "speculation auto" (with the step kind when recorded). Rows that differ
+    only in this block are one configuration on the board, drawn as variants side by side."""
+    spec = cfg.get("speculation")
+    if not spec:
+        return "plain"
+    mode = str(spec.get("mode", "?"))
+    label = f"speculation {mode}"
+    if mode != "off" and spec.get("draft_tokens"):
+        label += f", k={spec['draft_tokens']}"
+    if spec.get("step"):
+        label += f" ({spec['step']} step)"
+    return label
+
+
+VARIANT_ORDER = ("plain", "speculation off", "speculation on", "speculation auto")
+
+
+def variant_rank(label):
+    for i, prefix in enumerate(VARIANT_ORDER):
+        if label.startswith(prefix):
+            return i
+    return len(VARIANT_ORDER)
+
+
+def base_config_id(cfg):
+    """The configuration id without the speculation block: what the board groups by."""
+    import hashlib
+    base = {k: v for k, v in cfg.items() if k != "speculation"}
+    return hashlib.sha256(json.dumps(base, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
