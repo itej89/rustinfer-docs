@@ -122,7 +122,8 @@ def pretuned_index(src=None):
         if sha:
             rel = manifest.parent.relative_to(root.parent).as_posix()
             index[sha] = {"path": rel, "config": doc.get("config") or manifest.parent.parent.name,
-                          "iteration": doc.get("iteration") or manifest.parent.name}
+                          "iteration": doc.get("iteration") or manifest.parent.name,
+                          "entries": doc.get("entries"), "file": doc.get("file") or "catalog.json.xz"}
     return index
 
 
@@ -201,3 +202,13 @@ def fusion_maps(src=None):
 def host_kinds(records):
     """The host record kinds present (host_load, host_step, host_kv, host_router): they add the Host tab."""
     return sorted({r["kind"] for r in records if r["kind"].startswith("host_")})
+
+
+def run_records(src=None):
+    """{model: {git_sha: text}} of docs/perf/runs/<model>/<git_sha>.txt: the window's RUN.txt of a published row, as the
+    window script wrote it (the row's reproduction recipe). Text only; nothing is parsed here."""
+    out = {}
+    root = source(src) / "docs" / "perf" / "runs"
+    for path in sorted(root.glob("*/*.txt")) if root.is_dir() else []:
+        out.setdefault(path.parent.name, {})[path.stem] = path.read_text(encoding="utf-8")
+    return out

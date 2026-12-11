@@ -107,7 +107,7 @@ def generate(src):
 
 
 MODEL_PAGE = "scoreboard/org/m.md"
-TABS = ("model", "operator", "kernel", "performance")
+TABS = ("model", "operator", "kernel")
 
 
 class Board(unittest.TestCase):
@@ -243,7 +243,7 @@ class Board(unittest.TestCase):
             self.assertIn(f'<span class="mt-anchor" id="{key}"></span>', page)
             self.assertIn(f'<span class="mt-now mt-now-{key}">', page)
         self.assertEqual(page.count('id="mt-model" checked>'), 1)  # the default tab
-        self.assertEqual(page.count('class="mt-radio" name="mt" id="mt-') - page.count('id="mt-model" checked>'), 3)
+        self.assertEqual(page.count('class="mt-radio" name="mt" id="mt-') - page.count('id="mt-model" checked>'), len(TABS) - 1)
         self.assertNotIn("mt-host", page)  # the Host tab only exists with host records
         # A deep link (`#model`) pins its panel through `:target`; a label click must move the hash to its own anchor.
         self.assertIn("querySelectorAll('.mt-tabs label[for]')", page)
@@ -456,7 +456,7 @@ class Board(unittest.TestCase):
         self.assertIn("1000 / TPOT p50", svg)
         self.assertIn("output tokens/s per GPU", svg)
 
-    def test_the_pareto_chart_applies_the_workload_filter_and_sits_in_the_model_and_performance_tabs(self):
+    def test_the_pareto_chart_applies_the_workload_filter_and_the_model_tab_holds_the_headline(self):
         import re
         from gen_scoreboard import pareto_view
         recs = self.pareto_records(64, 64) + self.pareto_records(8192, 1024)
@@ -467,10 +467,10 @@ class Board(unittest.TestCase):
         self.assertNotIn("8192", only_64)
         page = generate(store(recs))[MODEL_PAGE]
         model_tab = re.search(r'id="panel-model".*?</section>\s*<section[^>]*id="panel-operator"', page, re.S).group(0)
-        perf_tab = re.search(r'id="panel-performance".*?</section>', page, re.S).group(0)
+        self.assertNotIn('id="panel-performance"', page)  # folded into the Model tab (2026-12-11)
+        self.assertIn('class="pf-strip"', model_tab)  # the headline strip
+        self.assertIn("Status", model_tab)
         self.assertEqual(model_tab.count("Throughput per GPU against interactivity, ISL/OSL"), 4)  # a title, aria-label and svg title per workload
-        self.assertIn("ISL/OSL 8192/1024", re.search(r'<svg[^>]*aria-label="Throughput per GPU against interactivity[^"]*"', perf_tab).group(0))
-        self.assertNotIn("ISL/OSL 64/64", perf_tab)  # the headline chart uses the default (customer) workload only
 
     def test_the_pareto_chart_has_no_series_without_data_and_names_only_our_own_configurations(self):
         from sb_charts import pareto
@@ -495,6 +495,38 @@ class StyleTabs(unittest.TestCase):
     def test_every_tab_has_its_show_rules_in_the_stylesheet(self):
         """A tab without its radio and hash rules renders a blank panel (the Fusion tab, 2026-12-11)."""
         css = (pathlib.Path(__file__).resolve().parents[1] / "theme" / "style.css").read_text()
-        for t in ("model", "operator", "kernel", "performance", "fusion", "host"):
+        for t in ("model", "operator", "kernel", "performance", "fusion", "host", "recipe"):
             self.assertIn(f"#mt-{t}:checked ~ .mt-p-{t} {{ display: block; }}", css, t)
             self.assertIn(f".mt:has(#{t}:target) .mt-p-{t} {{ display: block !important; }}", css, t)
+
+
+class RecipeAndBadges(unittest.TestCase):
+    def test_the_recipe_tab_appears_with_a_run_record_and_renders_the_pins_steps_and_expected_rows(self):
+        import re
+        recs = [sweep("W1: first", "2026-12-01T00:00:00Z", c, 10.0 * c) for c in (1, 8)]
+        src = store(recs)
+        sha = recs[0]["provenance"]["git_sha"]
+        runs = pathlib.Path(src) / "docs" / "perf" / "runs" / "m"
+        runs.mkdir(parents=True)
+        (runs / f"{sha[:9]}.txt").write_text("binary tree: abc pipeline 20\nbuild: rustinfer build --model M --ep 8\n"
+                                              "serve: rustinfer serve m.rie --ep 8\nbench C=1: rustinfer bench throughput --concurrency 1\n"
+                                              "accuracy: gsm8k --limit 20 0.95\nprofiles: graph mixed 1 ms\n", encoding="utf-8")
+        page = generate(src)[MODEL_PAGE]
+        self.assertIn('id="panel-recipe"', page)
+        tab = re.search(r'id="panel-recipe".*?</section>', page, re.S).group(0)
+        for text in ("Pinned inputs", "Steps", "Expected result", "rustinfer build --model M --ep 8", "rustinfer serve m.rie",
+                     "rc-table", "Full run record"):
+            self.assertIn(text, tab)
+        self.assertNotIn('id="panel-recipe"', generate(store(recs))[MODEL_PAGE])  # no run record, no tab
+
+    def test_accuracy_renders_as_badges_with_pass_and_fail_against_the_bar(self):
+        from gen_performance import accuracy_badges
+        latest = {"provenance": {"git_sha": "abcdef1234"}}
+        rec = lambda v, metric="exact_match,flexible-extract": {"kind": "accuracy", "task": "gsm8k", "metric": metric,  # noqa: E731
+                                                                "value": v, "samples": 20, "n_shot": 5, "tool": "lm-eval", "date_utc": "2026-12-11T00:00:00Z",
+                                                                "provenance": {"git_sha": "abcdef1234"}}
+        html_ = accuracy_badges("m", [rec(0.95)], {}, latest)
+        self.assertIn('class="pf-badge pf-pass"', html_)
+        self.assertIn("gsm8k 19/20 flexible-extract", html_)
+        self.assertIn('class="pf-badge pf-fail"', accuracy_badges("m", [rec(0.45)], {}, latest))
+        self.assertIn("owner accepted 2026-12-06", accuracy_badges("m", [], {"m": {"accepted_by_owner": {"date": "2026-12-06", "evidence": "x", "scope": "s"}}}, latest))
