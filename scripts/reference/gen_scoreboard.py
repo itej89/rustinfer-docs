@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""The Model Scoreboard tab (library of gen_board.py): our own measured performance per model and run
-configuration, read from docs/perf/history/<model>.jsonl of the rustinfer
-checkout (perfdata.py). Concurrency curves (tokens/s total and per GPU, TTFT
-and TPOT p50 and p99), the improvement over time at fixed concurrencies with
-the milestone labels, the delta tables against the previous milestone and the
-baseline, per-op rows, and the provenance of every run with the pretuned
-catalogue iteration it ran on. Own measurements only: no other system is
-measured, named or compared."""
+"""The drill-down pieces of the Scoreboard (library of gen_board.py): the concurrency
+curves of a run list (tokens/s total and per GPU, TTFT and TPOT p50 and p99, log axis,
+the zone above the profile's max batch), the latest run's points, the delta table
+against the previous milestone and the first, the milestone key, the configuration
+table and the provenance table with the run ids. Own measurements only: no other
+system is measured, named or compared."""
 import html
 import pathlib
 import re
@@ -19,7 +17,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
 
 import perfdata  # noqa: E402
-from sb_charts import chart, fmt, legend, pareto  # noqa: E402
+from sb_charts import chart, fmt, legend  # noqa: E402
 
 METRICS = [  # (key in a point, title, unit, higher is better)
     ("tokens_per_s_total", "Output tokens/s, all GPUs", " tok/s", True),
@@ -120,22 +118,6 @@ def _curve(run, key, cls, faint=False, dash=False, name=""):
             "label": name if faint else None}
 
 
-def over_time(run_list):
-    """The headline metrics at fixed concurrencies as a time series over the milestones."""
-    conc = fixed_concurrencies(run_list)
-    labels = run_labels(run_list)
-    xs = list(range(len(run_list)))
-    xt = {i: f"M{i + 1} {run_list[i]['date_utc'][:10]}" for i in xs}
-    panels = []
-    for key, title, unit, _ in [METRICS[0], METRICS[2], METRICS[3]]:
-        series = []
-        for slot, c in enumerate(conc):
-            pts = [(i, get(p, key)) for i, r in enumerate(run_list) for p in r["points"] if p["concurrency"] == c]
-            series.append({"name": f"C={c}", "pts": pts, "cls": f"sb-s{slot + 1}", "xtext": xt, "label": None})
-        panels.append(chart(title, unit.strip(), xs, labels, series, yunit=unit)
-                      + legend([(f"C={c}", f"sb-s{n + 1}", False, False) for n, c in enumerate(conc)]))
-    return '<div class="sb-grid-charts">' + "".join(f'<figure class="sb-fig">{p}</figure>' for p in panels) + "</div>"
-
 
 def delta_table(run_list):
     conc = fixed_concurrencies(run_list)
@@ -205,15 +187,18 @@ def milestone_key(run_list):
 
 
 def provenance_table(run_list, pretuned):
-    rows = ["| | Git | Binary | Catalog | Which catalogue | Artifact | LLVM | Box | Driver / ROCm |",
-            "|---|---|---|---|---|---|---|---|---|"]
+    """One row per run: the hashes, the LLVM identity, the box class, the driver, the catalogue iteration where the pretuned
+    store names it, and the run id of every point (hover for the full id)."""
+    rows = ["| | Date (UTC) | Git | Binary | Catalog | Which catalogue | Artifact | LLVM | Box | Driver / ROCm | Run ids |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, r in enumerate(run_list):
         p = r["provenance"]
         hit = pretuned.get(p["catalog_sha256"])
         which = (f"`{esc(hit['path'])}`<br>{esc(hit['config'])} / {esc(hit['iteration'])}" if hit
                  else "not in the pretuned store yet")
-        rows.append(f"| M{i + 1} | {code(p['git_sha'], 10)} | {code(p['binary_sha256'])} | {code(p['catalog_sha256'])} | "
-                    f"{which} | {code(p['artifact_sha256'])} | {esc(p['llvm_identity'])} | {esc(p['box_class'])} | {esc(p['driver_rocm'])} |")
+        ids = " ".join(f"C{pt['concurrency']} {code(pt['run_id'], 8)}" for pt in r["points"])
+        rows.append(f"| M{i + 1} | {r['date_utc'][:10]} | {code(p['git_sha'], 10)} | {code(p['binary_sha256'])} | {code(p['catalog_sha256'])} | "
+                    f"{which} | {code(p['artifact_sha256'])} | {esc(p['llvm_identity'])} | {esc(p['box_class'])} | {esc(p['driver_rocm'])} | {ids} |")
     return "\n".join(rows)
 
 
@@ -225,70 +210,3 @@ def md(text):
 def workload_label(w):
     """'8192/1024 (customer workload)' for the customer workload, else 'ISL/OSL'."""
     return f"{w[0]}/{w[1]}" + (" (customer workload)" if w == perfdata.CUSTOMER_WORKLOAD else "")
-
-
-PARETO_X = "interactivity: tokens/s per user = 1000 / TPOT p50"
-PARETO_Y = "output tokens/s per GPU"
-
-
-def pareto_view(records, w):
-    """The Pareto chart of one workload: one curve per configuration (its latest milestone), points labelled by concurrency,
-    a hollow marker for a queued point (above the profile's max batch). Our own measurements only."""
-    latest = {}
-    for r in perfdata.runs(records, only=w):
-        latest[r["config_id"]] = r
-    series, legends = [], []
-    for slot, run in enumerate(latest.values()):
-        limit = run["config"]["profile"]["max_batch"]
-        c = run["config"]
-        name = f"{c['dispatch']}, max batch {limit}, EP{c['parallelism']['ep']}"
-        pts = [(1000.0 / p["tpot_ms"]["p50"], p["tokens_per_s_per_gpu"], str(p["concurrency"]), p["concurrency"] > limit,
-                f"C={p['concurrency']}, ISL/OSL {w[0]}/{w[1]}, {name}: {fmt(1000.0 / p['tpot_ms']['p50'])} tok/s per user, "
-                f"{fmt(p['tokens_per_s_per_gpu'])} tok/s per GPU" + (", queued (above max batch: wait in TTFT)" if p["concurrency"] > limit else ""))
-               for p in run["points"]]
-        cls = f"sb-s{slot + 1}" if slot < 3 else "sb-prev"
-        series.append({"name": name, "cls": cls, "pts": pts})
-        legends.append((name, cls, False, False))
-    chart_svg = pareto(f"Throughput per GPU against interactivity, ISL/OSL {w[0]}/{w[1]}", series, PARETO_X, PARETO_Y)
-    note = '<div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile\'s max batch).</span></div>'
-    return f'<figure class="sb-fig">{chart_svg}{legend(legends)}{note}</figure>'
-
-
-def configs_body(records, w, pretuned):
-    """The per-configuration sections of one workload; the overlay and deltas compare this workload only."""
-    out = ["### Throughput per GPU against interactivity", "", pareto_view(records, w), ""]
-    by_config = {}
-    for r in perfdata.runs(records, only=w):
-        by_config.setdefault(r["config_id"], []).append(r)
-    for cid, run_list in by_config.items():
-        latest = run_list[-1]
-        out += [f"### Run configuration `{cid}`", "", config_table(latest["config"], latest), "",
-                "#### Milestones", "", milestone_key(run_list), "",
-                f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
-                "#### Concurrency curves", "",
-                "Latest milestone in blue; earlier milestones faint grey. Hover a marker for its value.", "",
-                curves(run_list), "", "The latest run's points:", "", latest_table(latest), "", queue_note(latest), "",
-                "#### Improvement over time", "", over_time(run_list), "",
-                delta_table(run_list), "",
-                "#### Provenance", "", provenance_table(run_list, pretuned), ""]
-    return "\n".join(out)
-
-
-def workload_switch(records, pretuned, uid="wl"):
-    """A section per workload with a CSS-only selector (default: the customer workload, else the latest); a single workload has none."""
-    ws = perfdata.workloads(records)
-    default = perfdata.default_workload(records)
-    ordered = [default] + [w for w in ws if w != default]
-    if len(ordered) == 1:
-        return f"**Workload:** ISL/OSL {workload_label(default)}.\n\n" + configs_body(records, default, pretuned)
-    radios = "".join(f'<input type="radio" class="wl-radio" name="{uid}"{" checked" if i == 0 else ""} id="{uid}-{i}">' for i in range(len(ordered)))
-    labels = "".join(f'<label for="{uid}-{i}">ISL/OSL {esc(workload_label(w))}</label>' for i, w in enumerate(ordered))
-    panels = "".join(f'<section class="wl-p">\n{md(configs_body(records, w, pretuned))}\n</section>\n' for w in ordered)
-    return f'<div class="wl">{radios}<div class="wl-bar">{labels}</div>\n{panels}</div>'
-
-
-def model_body(records, pretuned):
-    """The Model Scoreboard tab: a workload selector, then per configuration the table, curves, deltas and provenance."""
-    if not perfdata.sweeps(records):
-        return "Throughput, TTFT and TPOT: not measured yet."
-    return workload_switch(records, pretuned)

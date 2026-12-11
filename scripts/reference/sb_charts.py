@@ -107,33 +107,67 @@ def legend(entries):
     return f'<div class="sb-legend">{"".join(items)}</div>'
 
 
-PW, PH = 560, 330
+TW, TH = 320, 190
+TML, TMR, TMT, TMB = 14, 14, 34, 30
 
 
-def pareto(title, series, xtitle, ytitle):
-    """Throughput per GPU (y) against interactivity (x): one polyline per series in point order, a marker per point labelled
-    with its concurrency; a queued point (above the profile's max batch) has a hollow marker.
-    series: [{name, cls, pts: [(x, y, label, queued, tip)]}]."""
-    pts = [p for s in series for p in s["pts"]]
-    xmax, xstep = nice_max(max((p[0] for p in pts), default=1))
-    ymax, ystep = nice_max(max((p[1] for p in pts), default=1))
-    px = lambda x: ML + x / xmax * (PW - ML - MR)  # noqa: E731
-    py = lambda y: MT + (1 - y / ymax) * (PH - MT - MB)  # noqa: E731
-    out = [f'<svg class="sb-svg" viewBox="0 0 {PW} {PH}" width="{PW}" height="{PH}" role="img" aria-label="{html.escape(title)}">'
-           f'<title>{html.escape(title)}</title>']
-    for i in range(5):
-        out.append(f'<line class="sb-grid" x1="{ML}" x2="{PW - MR}" y1="{py(i * ystep):.1f}" y2="{py(i * ystep):.1f}"/>'
-                   f'<text class="sb-tick" x="{ML - 6}" y="{py(i * ystep) + 4:.1f}" text-anchor="end">{fmt(i * ystep)}</text>'
-                   f'<text class="sb-tick" x="{px(i * xstep):.1f}" y="{PH - MB + 16}" text-anchor="middle">{fmt(i * xstep)}</text>')
-    out.append(f'<line class="sb-axis" x1="{ML}" x2="{PW - MR}" y1="{py(0):.1f}" y2="{py(0):.1f}"/>'
-               f'<text class="sb-tick" x="{ML}" y="{MT - 2}">{html.escape(ytitle)}</text>'
-               f'<text class="sb-tick" x="{PW - MR}" y="{PH - 4}" text-anchor="end">{html.escape(xtitle)}</text>')
-    for s in series:
-        path = " ".join(f"{px(x):.1f},{py(y):.1f}" for x, y, *_ in s["pts"])
-        out.append(f'<polyline class="sb-line {s["cls"]}" fill="none" points="{path}"/>')
-        for x, y, label, queued, tip in s["pts"]:
-            cls = f'sb-dot {s["cls"]}' + (" sb-dot-q" if queued else "")
-            out.append(f'<circle class="{cls}" cx="{px(x):.1f}" cy="{py(y):.1f}" r="4.5"><title>{html.escape(tip)}</title></circle>'
-                       f'<text class="sb-plabel" x="{px(x) + 6:.1f}" y="{py(y) - 7:.1f}">{html.escape(label)}</text>')
+def step_line(title, unit, points, higher):
+    """The tracker chart: a stepped line of one metric over the milestones, a faint baseline and no other gridline,
+    the first and the latest value as direct labels, the latest point in the accent colour and the history in grey.
+    points: [{"label": x axis text, "value": y, "tip": tooltip}] oldest first, value None for a gap."""
+    vals = [p["value"] for p in points if p["value"] is not None]
+    top, _ = nice_max(max(vals) if vals else 1)
+    n = len(points)
+    px = lambda i: TML + 10 + (i / (n - 1) if n > 1 else 0.5) * (TW - TML - TMR - 20)  # noqa: E731
+    py = lambda v: TMT + (1 - v / top) * (TH - TMT - TMB)  # noqa: E731
+    out = [f'<svg class="sb-svg sb-step" viewBox="0 0 {TW} {TH}" role="img" aria-label="{html.escape(title)}">'
+           f'<title>{html.escape(title)}</title>',
+           f'<text class="sb-step-title" x="{TML}" y="16">{html.escape(title)}</text>',
+           f'<line class="sb-axis" x1="{TML}" x2="{TW - TMR}" y1="{py(0):.1f}" y2="{py(0):.1f}"/>']
+    have = [(i, p) for i, p in enumerate(points) if p["value"] is not None]
+    if have:
+        path = []
+        for k, (i, p) in enumerate(have):
+            x, y = px(i), py(p["value"])
+            path.append(f"M{x:.1f},{y:.1f}" if k == 0 else f"H{x:.1f}V{y:.1f}")
+        out.append(f'<path class="sb-line sb-prev sb-step-path" d="{"".join(path)}"/>')
+        last_i = have[-1][0]
+        for i, p in have:
+            x, y = px(i), py(p["value"])
+            last = i == last_i
+            cls = "sb-dot sb-s1 sb-last" if last else "sb-dot sb-prev"
+            out.append(f'<circle class="{cls}" cx="{x:.1f}" cy="{y:.1f}" r="{5 if last else 3.5}"><title>{html.escape(p["tip"])}</title></circle>')
+        first_i, first_p = have[0]
+        if len(have) > 1:
+            out.append(f'<text class="sb-step-val sb-muted" x="{px(first_i):.1f}" y="{py(first_p["value"]) - 9:.1f}" '
+                       f'text-anchor="{"start" if first_i == 0 else "middle"}">{fmt(first_p["value"])}</text>')
+        lp = have[-1][1]
+        out.append(f'<text class="sb-step-val sb-step-last" x="{px(last_i):.1f}" y="{py(lp["value"]) - 10:.1f}" '
+                   f'text-anchor="{"end" if last_i == n - 1 else "middle"}">{fmt(lp["value"])}{html.escape(unit)}</text>')
+    shown = set(range(n)) if n <= 6 else {0, n - 1} | set(range(0, n, max(1, round(n / 5))))
+    for i, p in enumerate(points):
+        if i in shown:
+            anchor = "start" if i == 0 and n > 1 else ("end" if i == n - 1 and n > 1 else "middle")
+            out.append(f'<text class="sb-tick" x="{px(i):.1f}" y="{TH - 10}" text-anchor="{anchor}">{html.escape(p["label"])}</text>')
     out.append("</svg>")
     return "".join(out)
+
+
+SW, SH = 120, 28
+
+
+def sparkline(values):
+    """A 120 px sparkline of a series, the last point in the accent colour (for a compact card)."""
+    vals = [v for v in values if v is not None]
+    if not vals:
+        return ""
+    lo, hi = min(vals), max(vals)
+    n = len(values)
+    px = lambda i: 4 + (i / (n - 1) if n > 1 else 0.5) * (SW - 8)  # noqa: E731
+    py = lambda v: 4 + (1 - ((v - lo) / (hi - lo) if hi > lo else 0.5)) * (SH - 8)  # noqa: E731
+    pts = [(px(i), py(v)) for i, v in enumerate(values) if v is not None]
+    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    x, y = pts[-1]
+    return (f'<svg class="sb-spark" viewBox="0 0 {SW} {SH}" width="{SW}" height="{SH}" aria-hidden="true">'
+            f'<polyline class="sb-line sb-prev" fill="none" points="{path}"/>'
+            f'<circle class="sb-dot sb-s1" cx="{x:.1f}" cy="{y:.1f}" r="3"/></svg>')
