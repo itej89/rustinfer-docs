@@ -80,6 +80,33 @@ switch still works. Printing shows every panel with its heading. The selected ta
 the same CSS. The only script on the page is a small enhancement of the model selector (it appends the current hash to
 the links), and the page works with it removed.
 
+## The published reference and the hardware bound
+
+Two dashed series sit beside the measured rows on every concurrency chart and
+on the Pareto view, read from two more files of the rustinfer checkout and
+never merged into the history (`perfdata.references`, `perfdata.bounds`):
+
+- `docs/perf/references/<model>.json` (schema `rustinfer-perf-reference-v1`,
+  written by `xtask perfboard reference import`): the published incumbent's
+  points, one series per source, device, dtype, workload, framework and
+  speculation method, each with its provenance (URL, retrieval date, run date,
+  framework version, the published recipe and its commit) and its target: the
+  50 tok/s per user point interpolated between the two published frontier
+  points around it. The published axis is total (input + output) tokens per
+  second per GPU; the board draws the output share of the same rows, which is
+  what its own axes show. A series pairs with a row by dtype and by
+  speculation: plain and speculation-off rows against the no-MTP series,
+  speculation-on and auto rows against the MTP series, never across. The
+  target line is the file's target point, and the legend says it is
+  interpolated.
+- `docs/perf/bounds/<model>/<config_id>.json` (schema
+  `rustinfer-perf-bound-v1`, `kind: bound`, `computed: true`, written by
+  `xtask perfboard bound`): the decode step's floor for the row's
+  configuration on the datasheet device, every input in the file. The board
+  labels it computed, not measured, and names the formula and the datasheet.
+
+The provenance of both appears under the Pareto chart and in the Recipe tab.
+
 ## Rules the generators follow
 
 - Units are fixed per metric (tok/s, tok/s per GPU, ms) and every figure states its workload.
