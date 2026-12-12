@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""The content scan of the performance board pages (own measurements only,
-public site): no other system's name, no host or user name, no home or
+"""The content scan of the performance board pages (own measurements, public
+site): no other system's name except in a published reference series carrying
+its source (a line that names InferenceX, the board's imported incumbent data,
+#1920; the owner's 2026-12-11 decision), no host or user name, no home or
 build-machine path, no credential. Exit 1 and the offending lines otherwise.
     python scripts/scan_board.py [content/page.md ...]   (default: every board page)"""
 import pathlib
@@ -17,11 +19,16 @@ RULES = {
 }
 
 
+REFERENCE_SOURCE = r"\bInferenceX\b"  # a published series line names its source; a bare incumbent name never passes
+
+
 def scan(text):
     """[(line number, rule, line)] of the lines that break a rule."""
     hits = []
     for n, line in enumerate(text.splitlines(), 1):
         for rule, pattern in RULES.items():
+            if rule == "another system" and re.search(REFERENCE_SOURCE, line):
+                continue
             if re.search(pattern, line, re.I):
                 hits.append((n, rule, line.strip()[:120]))
     return hits
