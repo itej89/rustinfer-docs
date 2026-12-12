@@ -32,14 +32,23 @@ def sweep(milestone, date, conc, tps, isl=128, osl=256):
             "tokens_per_s_per_gpu": tps / 8, "ttft_ms": pct, "tpot_ms": pct, "failed_requests": 0, "wall_s": 10.0}
 
 
-def store(records, models=("m",), status=True):
-    """A rustinfer checkout stand-in: history of model `m` (records None: no file) and status files."""
+def store(records, models=("m",), status=True, refs=None, bounds=None):
+    """A rustinfer checkout stand-in: history of model `m` (records None: no file), status files, and the model's
+    reference series and bound documents when given."""
     src = pathlib.Path(tempfile.mkdtemp())
     hist, stat = src / "docs" / "perf" / "history", src / "docs" / "perf" / "status"
     hist.mkdir(parents=True)
     stat.mkdir(parents=True)
     if records is not None:
         (hist / "m.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    if refs is not None:
+        refdir = src / "docs" / "perf" / "references"
+        refdir.mkdir(parents=True)
+        (refdir / "m.json").write_text(json.dumps({"schema": perfdata.REFERENCE_SCHEMA, "model": "m", "series": refs}), encoding="utf-8")
+    for doc in bounds or ():
+        bdir = src / "docs" / "perf" / "bounds" / doc["model"]
+        bdir.mkdir(parents=True, exist_ok=True)
+        (bdir / f'{doc["config_id"]}.json').write_text(json.dumps(doc), encoding="utf-8")
     if status:
         for name in models:
             doc = {"schema": "rustinfer-perf-status-v1", "model": name, "vendor": "org", "hf_id": f"org/{name.upper()}",
@@ -95,6 +104,46 @@ def with_maps(src, maps):
     for sha, doc in maps.items():
         (folder / f"{sha}.json").write_text(json.dumps(doc), encoding="utf-8")
     return src
+
+
+def ref_series(method="none", framework="sglang", dtype="fp8", points=((16, 80.0, 1000.0), (32, 50.0, 1600.0), (64, 30.0, 2200.0)),
+               target=None, workload=(128, 256)):
+    """A published reference series: points (concurrency, tok/s per user, total tok/s per GPU) with the output share at
+    OSL / (ISL + OSL); the target at 50 tok/s per user unless given."""
+    share = workload[1] / (workload[0] + workload[1])
+    pts = [{"concurrency": c, "tokens_per_s_per_user": u, "total_tokens_per_s_per_gpu": t, "output_tokens_per_s_per_gpu": t * share,
+            "frontier": True, "run": {"date": "2026-11-05", "gpus": 8, "tp": 8, "spec_method": method}} for c, u, t in points]
+    spec = {"method": method}
+    if method == "mtp":
+        spec.update({"k": 3, "config": {"url": "https://example.invalid/recipe-mtp.yaml", "commit": "2b332612f0130a72a06b0b6175bd09287d400e44",
+                                        "name": "dsr1-fp8-mi355x-sglang-mtp-8k1k"}})
+    at50 = next((p for p in pts if p["tokens_per_s_per_user"] == 50.0), None)
+    if target is None and at50:
+        target = {"tokens_per_s_per_user": 50.0, "total_tokens_per_s_per_gpu": at50["total_tokens_per_s_per_gpu"],
+                  "output_tokens_per_s_per_gpu": at50["output_tokens_per_s_per_gpu"], "between_concurrencies": [32, 32],
+                  "method": "linear interpolation between the two published frontier points around the target"}
+    return {"source": {"name": "InferenceX (SemiAnalysis InferenceMAX)", "url": "https://example.invalid/api/v1/benchmarks?model=x",
+                       "retrieved_utc": "2026-12-12T01:00:00Z", "framework": framework, "framework_version": "img:v1", "run_date": "2026-11-05"},
+            "device": "8xMI355X", "dtype": dtype, "workload": {"input_tokens": workload[0], "output_tokens": workload[1]},
+            "speculation": spec, "results": {"url": "https://example.invalid/api"}, "target": target, "target_note": None, "points": pts}
+
+
+def bound_doc(config_id="c" * 12, workload=(128, 256), concs=(1, 8, 16, 32, 64, 256)):
+    """A computed bound document: step floor 1 ms per 8 of concurrency plus 2 ms (any monotone shape serves the tests)."""
+    pts = []
+    for c in concs:
+        step = 2.0 + c / 8.0
+        out_total = c / (step / 1000.0)
+        pts.append({"concurrency": c, "step_floor_ms": step, "tpot_floor_ms": step, "output_tokens_per_s_total": out_total,
+                    "output_tokens_per_s_per_gpu": out_total / 8, "total_tokens_per_s_per_gpu": out_total / 8 * sum(workload) / workload[1],
+                    "tokens_per_s_per_user": 1000.0 / step})
+    return {"schema": perfdata.BOUND_SCHEMA, "kind": "bound", "computed": True, "model": "m", "config_id": config_id, "config": CONFIG,
+            "date_utc": "2026-12-11", "formula": "ep-decode-memory-floor-v1",
+            "device": {"name": "MI350X", "gpus": 8, "hbm_bandwidth_bytes_per_s": 8e12, "fp8_dense_flops": 4.614e15,
+                       "source": {"name": "datasheet", "url": "https://example.invalid/datasheet.pdf"}},
+            "inputs": {"workload": {"input_tokens": workload[0], "output_tokens": workload[1]}, "ep": 8, "bytes_per_expert": 44040192.0,
+                       "kv_bytes_per_token_per_layer": 656.0},
+            "points": pts}
 
 
 def generate(src):
@@ -555,3 +604,152 @@ class SpeculationVariants(unittest.TestCase):
             self.assertIn(f"{label}", model_tab)
         self.assertIn("The latest run&rsquo;s points, speculation auto", model_tab.replace("'", "&rsquo;"))
         self.assertGreaterEqual(model_tab.count("(latest)"), 3)  # the variants' legend entries
+
+
+class ReferenceAndBound(unittest.TestCase):
+    """The published incumbent's series and the computed bound (#1920): loaders refuse malformed files; the Pareto view
+    draws the paired series dashed with the target line read from the file; speculation never cross-pairs; the
+    concurrency curves overlay the published points at the measured concurrencies; the Recipe tab names both."""
+
+    def recs(self, *concs, spec=None, config_id="c" * 12):
+        out = []
+        for c in concs:
+            rec = sweep("m1", "2026-12-01T00:00:00Z", c, 10.0 * c)
+            rec["tpot_ms"] = {"p50": 1000.0 / (100.0 / c), "p90": 1.0, "p99": 1.0}  # c=2: 50 tok/s per user
+            if spec is not None:
+                rec["config"] = dict(CONFIG, speculation=spec)
+                rec["config_id"] = config_id
+            out.append(rec)
+        return out
+
+    def test_the_loaders_refuse_a_series_without_its_source_and_a_bound_that_is_not_computed(self):
+        good = store([], refs=[ref_series()], bounds=[bound_doc()])
+        self.assertEqual(len(perfdata.references(good)["m"]), 1)
+        self.assertIn("c" * 12, perfdata.bounds(good)["m"])
+        bad = ref_series()
+        del bad["source"]["retrieved_utc"]
+        with self.assertRaises(SystemExit):
+            perfdata.references(store([], refs=[bad]))
+        bad = ref_series()
+        bad["target"] = {"tokens_per_s_per_user": 50.0, "total_tokens_per_s_per_gpu": 1.0}  # no derivation
+        with self.assertRaises(SystemExit):
+            perfdata.references(store([], refs=[bad]))
+        bad = ref_series()
+        bad["speculation"] = {"method": "eagle3"}
+        with self.assertRaises(SystemExit):
+            perfdata.references(store([], refs=[bad]))
+        doc = bound_doc()
+        doc["computed"] = False
+        with self.assertRaises(SystemExit):
+            perfdata.bounds(store([], bounds=[doc]))
+        doc = bound_doc()
+        doc["device"]["source"] = {}
+        with self.assertRaises(SystemExit):
+            perfdata.bounds(store([], bounds=[doc]))
+
+    def test_the_pareto_view_draws_the_paired_series_dashed_with_the_bound_and_the_target_line_from_the_file(self):
+        import re
+        from gen_scoreboard import pareto_view
+        refs = [ref_series("none"), ref_series("mtp"), ref_series("none", dtype="fp4"), ref_series("none", workload=(8192, 1024))]
+        src = store(self.recs(2, 8), refs=refs, bounds=[bound_doc()])
+        os.environ["RUSTINFER_SRC"] = str(src)
+        svg = pareto_view(perfdata.load()["m"], (128, 256), perfdata.references(src)["m"], perfdata.bounds(src)["m"])
+        dashed = re.findall(r'<polyline class="sb-line (sb-[a-z0-9]+) sb-dash"', svg)
+        self.assertEqual(dashed, ["sb-r1", "sb-bound"])  # the fp8 no-MTP series and the bound; not MTP, fp4 or another workload
+        self.assertIn("published InferenceX: sglang, no MTP, 8xMI355X fp8", svg)
+        self.assertNotIn("MTP k=3", svg)
+        self.assertIn("hardware bound (computed): ep-decode-memory-floor-v1, 8xMI350X", svg)
+        # The reference markers carry the output share (1600 * 256/384 = 1066.67 output tok/s per GPU at 50 tok/s per user).
+        self.assertIn("50.0 tok/s per user, 1067 output tok/s per GPU (1600 total)", svg)
+        # The target line stands at the file's target point (50 tok/s per user), labelled, at the same x as that marker.
+        line = re.search(r'<line class="sb-target" x1="([0-9.]+)"', svg)
+        self.assertIsNotNone(line)
+        marker = re.search(r'<circle class="sb-dot sb-r1 sb-dot-ref" cx="([0-9.]+)" cy="[0-9.]+" r="3"><title>[^<]*50.0 tok/s per user', svg)
+        self.assertEqual(line.group(1), marker.group(1))
+        self.assertIn("target: 50.0 tok/s per user", svg)
+        # The provenance under the chart: the source link, retrieval, runs, version, the interpolated target, the datasheet.
+        self.assertIn('href="https://example.invalid/api/v1/benchmarks?model=x"', svg)
+        self.assertIn("retrieved 2026-12-12, runs 2026-11-05, img:v1", svg)
+        self.assertIn("at 50.0 tok/s per user: 1600 total tok/s per GPU (1067 output), interpolated between C=32 and C=32 of the published points", svg)
+        self.assertIn("computed, not measured", svg)
+        self.assertIn('href="https://example.invalid/datasheet.pdf"', svg)
+        self.assertIn("Published axis: total (input + output) tokens/s per GPU", svg)
+        # Without files: no dashed series, no target line, no provenance.
+        plain = pareto_view(perfdata.load()["m"], (128, 256))
+        self.assertNotIn("sb-dash", plain)
+        self.assertNotIn("sb-target", plain)
+        self.assertNotIn("sb-prov", plain)
+
+    def test_speculation_rows_pair_with_the_mtp_series_and_plain_rows_with_the_no_mtp_series_never_across(self):
+        import re
+        from gen_scoreboard import pareto_view
+        refs = [ref_series("none"), ref_series("mtp")]
+        on = self.recs(2, 8, spec={"mode": "on", "draft_tokens": 3}, config_id="spec00000000")
+        off = self.recs(2, 8, spec={"mode": "off"}, config_id="specoff00000")
+        for recs, expect in ((on, ["MTP k=3"]), (off, ["no MTP"]), (self.recs(2, 8) + on, ["no MTP", "MTP k=3"])):
+            src = store(recs, refs=refs)
+            os.environ["RUSTINFER_SRC"] = str(src)
+            svg = pareto_view(perfdata.load()["m"], (128, 256), perfdata.references(src)["m"], {})
+            names = re.findall(r"published InferenceX: sglang, (no MTP|MTP k=3), 8xMI355X fp8", svg)
+            self.assertEqual(sorted(set(names)), sorted(expect), svg[:200])
+        self.assertEqual(perfdata.speculation_method(CONFIG), "none")
+        self.assertEqual(perfdata.speculation_method(dict(CONFIG, speculation={"mode": "auto"})), "mtp")
+        self.assertEqual(perfdata.weights_dtype({"quantization": {"weights": "mxfp4 e2m1, 32-group scales"}}), "fp4")
+
+    def test_the_concurrency_curves_overlay_the_published_points_at_the_measured_concurrencies_only(self):
+        import re
+        from gen_scoreboard import curves, overlays_for
+        src = store(self.recs(8, 16), refs=[ref_series("none")], bounds=[bound_doc()])
+        os.environ["RUSTINFER_SRC"] = str(src)
+        records = perfdata.load()["m"]
+        run = perfdata.runs(records)[-1]
+        overlays = overlays_for(perfdata.references(src)["m"], perfdata.bounds(src)["m"], [run], (128, 256))
+        self.assertEqual([o["cls"] for o in overlays], ["sb-r1", "sb-bound"])
+        html = curves([run], (), overlays)
+        per_gpu = html.split('aria-label="Output tokens/s per GPU')[1].split('aria-label="Time to first token')[0]
+        tips = re.findall(r"<title>(published InferenceX[^<]*|hardware bound[^<]*)</title>", per_gpu)
+        self.assertTrue(any("C=16, sglang no MTP (published): 667 tok/s" in t for t in tips), tips)  # 1000 * 256/384
+        self.assertFalse(any("C=32" in t or "C=64" in t for t in tips), tips)  # only the measured concurrencies
+        self.assertTrue(any(t.startswith("hardware bound (computed), C=8") or "C=8, hardware bound (computed)" in t for t in tips), tips)
+        self.assertIn("sb-r1 sb-dash", per_gpu)
+        self.assertIn("published InferenceX: sglang, no MTP, 8xMI355X fp8", per_gpu)  # the legend
+        total = html.split('aria-label="Output tokens/s per GPU')[0]
+        self.assertIn("C=16, sglang no MTP (published): 5333 tok/s", total)  # per GPU x 8 GPUs on the all-GPU chart
+
+    def test_a_bound_computed_for_another_configuration_with_the_same_inputs_applies_and_says_so(self):
+        from gen_scoreboard import pareto_view
+        other = bound_doc(config_id="other0000000")
+        on = self.recs(2, 8, spec={"mode": "on", "draft_tokens": 3}, config_id="spec00000000")
+        src = store(on, bounds=[other])
+        os.environ["RUSTINFER_SRC"] = str(src)
+        run = perfdata.runs(perfdata.load()["m"])[-1]
+        self.assertEqual(perfdata.bound_for(perfdata.bounds(src)["m"], run)["config_id"], "other0000000")
+        svg = pareto_view(perfdata.load()["m"], (128, 256), (), perfdata.bounds(src)["m"])
+        self.assertIn("sb-bound sb-dash", svg)
+        self.assertIn("for configuration <code>other0000000</code> (it applies to every configuration with the same GPUs, EP cut and dtypes", svg)
+        # Another EP cut or dtype is not the same bound.
+        differs = dict(CONFIG, parallelism={"tp": 8, "ep": 1, "dp_attention": False})
+        self.assertIsNone(perfdata.bound_for(perfdata.bounds(src)["m"], dict(run, config=differs, config_id="x" * 12)))
+        fp4 = dict(CONFIG, quantization={"weights": "mxfp4", "kv_cache": "fp8"})
+        self.assertIsNone(perfdata.bound_for(perfdata.bounds(src)["m"], dict(run, config=fp4, config_id="y" * 12)))
+        # Another workload is not the same bound either.
+        self.assertIsNone(perfdata.bound_for(perfdata.bounds(src)["m"], dict(run, workload=(8192, 1024))))
+
+    def test_the_recipe_tab_names_the_paired_reference_and_the_bound(self):
+        from gen_recipe import reference_lines
+        src = store(self.recs(2, 8), refs=[ref_series("none"), ref_series("mtp")], bounds=[bound_doc()])
+        os.environ["RUSTINFER_SRC"] = str(src)
+        run = perfdata.runs(perfdata.load()["m"])[-1]
+        lines = reference_lines(run, perfdata.references(src)["m"], perfdata.bounds(src)["m"])
+        self.assertEqual(len(lines), 2)
+        self.assertIn("published InferenceX: sglang, no MTP, 8xMI355X fp8", lines[0])
+        self.assertIn("3 published points, retrieved 2026-12-12, runs 2026-11-05, img:v1", lines[0])
+        self.assertIn("at 50 tok/s per user: 1600 total tok/s per GPU (1067 output), interpolated between C=32 and C=32", lines[0])
+        self.assertNotIn("MTP k=3", lines[0])
+        self.assertIn("hardware bound (computed): ep-decode-memory-floor-v1, 8xMI350X", lines[1])
+        self.assertIn("computed, not measured", lines[1])
+        self.assertIn("C=8: 3.00 ms, 333 tok/s per GPU", lines[1])
+        self.assertIn("docs/perf/bounds/m/cccccccccccc.json", lines[1])
+        page = generate(src)[MODEL_PAGE]
+        self.assertIn("sb-prov", page)
+        self.assertIn("published InferenceX: sglang, no MTP", page)

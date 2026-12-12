@@ -93,10 +93,12 @@ def toggle(uid, total, per_gpu, rest=()):
             f'<label for="tg-{uid}-per">Per GPU</label><div class="sb-grid-charts">{figs}</div></div>')
 
 
-def curves(run_list, variants=()):
+def curves(run_list, variants=(), overlays=()):
     """Concurrency curves of the latest run (log x axis, zone above the max batch), earlier runs faint; `variants` are
     (label, run) pairs of the other speculation variants' latest runs, drawn beside it in their own colours so off, on
-    and auto sit on the same chart. Axes are named: y by the metric and its unit, x by the concurrency."""
+    and auto sit on the same chart; `overlays` (from `overlays_for`) are the published incumbent's series and the
+    computed bound, dashed, at the measured concurrencies only, on the two throughput charts. Axes are named: y by the
+    metric and its unit, x by the concurrency."""
     latest, earlier = run_list[-1], run_list[:-1]
     xs = sorted({p["concurrency"] for r in run_list + [v for _, v in variants] for p in r["points"]})
     xl = {x: str(x) for x in xs}
@@ -104,12 +106,14 @@ def curves(run_list, variants=()):
     kw = dict(log=True, zone=zone, xtitle="concurrency (requests in flight)")
     main_name = f"M{len(run_list)} latest" + (f", {perfdata.variant(latest['config'])}" if variants else "")
     extra_legend = [(f"{label} (latest)", f"sb-s{i + 2}", False, False) for i, (label, _) in enumerate(variants)]
-    leg = lambda rows: legend(rows + extra_legend + ([("earlier milestones", "sb-prev", False, True)] if earlier else []))  # noqa: E731
+    overlay_legend = [(o["name"], o["cls"], True, False) for o in overlays if any(c in xs for c in o["per_gpu"])]
+    leg = lambda rows: legend(rows + extra_legend + overlay_legend + ([("earlier milestones", "sb-prev", False, True)] if earlier else []))  # noqa: E731
     charts = []
     for key, title, unit, _ in METRICS[:2]:
         series = [_curve(r, key, "sb-prev", faint=True, name=f"M{i + 1}") for i, r in enumerate(earlier)]
         series.append(_curve(latest, key, "sb-s1", name=main_name))
         series += [_curve(v, key, f"sb-s{i + 2}", name=label) for i, (label, v) in enumerate(variants)]
+        series += [_overlay_curve(o, xs, key == "tokens_per_s_total") for o in overlays]
         charts.append(chart(title, f"{title} ({unit.strip()})", xs, xl, series, yunit=unit, **kw)
                       + leg([(main_name, "sb-s1", False, False)]))
     rest = []
@@ -128,6 +132,109 @@ def _curve(run, key, cls, faint=False, dash=False, name=""):
     xt = {c: f"C={c}, {point_label(run)}" for c, _ in pts}
     return {"name": name, "pts": pts, "cls": cls, "faint": faint, "dash": dash, "xtext": xt,
             "label": name if faint else None}
+
+
+def _overlay_curve(o, xs, total):
+    """An overlay as a dashed series at the measured concurrencies (y per GPU, or times its GPU count for the all-GPU chart)."""
+    pts = [(c, o["per_gpu"][c] * (o["gpus"] if total else 1)) for c in xs if c in o["per_gpu"]]
+    return {"name": o["name"], "pts": pts, "cls": o["cls"], "faint": False, "dash": True,
+            "xtext": {c: f"C={c}, {o['short']}" for c, _ in pts}, "label": None}
+
+
+REF_CLASSES = ("sb-r1", "sb-r2", "sb-r3", "sb-r4")
+
+
+def speculation_label(series):
+    spec = series["speculation"]
+    if spec["method"] == "none":
+        return "no MTP"
+    return "MTP" + (f" k={spec['k']}" if spec.get("k") else "")
+
+
+def reference_name(series):
+    """`published InferenceX: sglang, MTP k=3, 8xMI355X fp8`."""
+    return (f"published {series['source']['name'].split(' (')[0]}: {series['source']['framework']}, "
+            f"{speculation_label(series)}, {series['device']} {series['dtype']}")
+
+
+def bound_name(doc):
+    return f"hardware bound (computed): {doc['formula']}, {doc['device']['gpus']}x{doc['device']['name']}"
+
+
+def paired_references(refs, runs, w):
+    """The published series the runs pair with: the series of the workload whose dtype and speculation method match a
+    run's (plain and speculation-off rows against the no-MTP series, on and auto against the MTP series), in file order,
+    each once."""
+    pairs = []
+    for run in runs:
+        key = (perfdata.weights_dtype(run["config"]), perfdata.speculation_method(run["config"]))
+        if key not in pairs:
+            pairs.append(key)
+    out = []
+    for dtype, method in pairs:
+        for s in perfdata.reference_series(refs, w, dtype, method):
+            if s not in out:
+                out.append(s)
+    return out
+
+
+def overlays_for(refs, bounds, runs, w):
+    """The overlays of the concurrency curves: one per paired published series (output tokens/s per GPU at each published
+    concurrency; a series without the output share is not drawn) and one for the bound of the runs' configuration."""
+    out = []
+    for i, s in enumerate(paired_references(refs, runs, w)):
+        per_gpu = {p["concurrency"]: p["output_tokens_per_s_per_gpu"] for p in perfdata.frontier(s)
+                   if p.get("concurrency") and p.get("output_tokens_per_s_per_gpu")}
+        if per_gpu:
+            gpus = next((p["run"]["gpus"] for p in s["points"] if p.get("run", {}).get("gpus")), 8)
+            out.append({"name": reference_name(s), "short": f"{s['source']['framework']} {speculation_label(s)} (published)",
+                        "cls": REF_CLASSES[i % len(REF_CLASSES)], "per_gpu": per_gpu, "gpus": gpus})
+    seen = set()
+    for run in runs:
+        doc = perfdata.bound_for(bounds, run)
+        if doc and doc["config_id"] not in seen:
+            seen.add(doc["config_id"])
+            out.append({"name": bound_name(doc), "short": "hardware bound (computed)", "cls": "sb-bound",
+                        "per_gpu": {p["concurrency"]: p["output_tokens_per_s_per_gpu"] for p in doc["points"]},
+                        "gpus": doc["device"]["gpus"]})
+    return out
+
+
+def provenance_note(refs_used, bound_docs):
+    """The provenance of the dashed series, under the chart: each published series with its source, retrieval, run date,
+    framework version, recipe and the 50 tok/s per user point; the bound with its formula, device figures and datasheet.
+    Every value is read from the files."""
+    items = []
+    for s in refs_used:
+        src = s["source"]
+        line = (f'<strong>{esc(reference_name(s))}</strong>: <a href="{esc(src["url"])}">{esc(src["name"])}</a>, '
+                f'retrieved {esc(src["retrieved_utc"][:10])}' + (f', runs {esc(src["run_date"])}' if src.get("run_date") else "")
+                + (f', {esc(src["framework_version"])}' if src.get("framework_version") else ""))
+        cfg = (s.get("speculation") or {}).get("config")
+        if cfg:
+            line += (f'; recipe <a href="{esc(cfg["url"])}"><code>{esc(cfg.get("name") or "config")}</code></a>'
+                     + (f' at <code>{esc(cfg["commit"][:9])}</code>' if cfg.get("commit") else ""))
+        t = s.get("target")
+        if t:
+            between = t.get("between_concurrencies")
+            line += (f'; at {fmt(t["tokens_per_s_per_user"])} tok/s per user: {fmt(t["total_tokens_per_s_per_gpu"])} total tok/s per GPU'
+                     + (f' ({fmt(t["output_tokens_per_s_per_gpu"])} output)' if t.get("output_tokens_per_s_per_gpu") else "")
+                     + (f', interpolated between C={between[0]} and C={between[1]} of the published points' if between
+                        else ", interpolated on the published points"))
+        elif s.get("target_note"):
+            line += f'; no 50 tok/s per user point: {esc(s["target_note"])}'
+        line += ". Published axis: total (input + output) tokens/s per GPU; drawn here as the output share of the same rows."
+        items.append(f"<li>{line}</li>")
+    for doc in bound_docs:
+        dev = doc["device"]
+        items.append(f'<li><strong>{esc(bound_name(doc))}</strong>: computed, not measured, for configuration <code>{esc(doc["config_id"])}</code> '
+                     f'(it applies to every configuration with the same GPUs, EP cut and dtypes: the formula reads nothing else); '
+                     f'HBM {fmt(dev["hbm_bandwidth_bytes_per_s"] / 1e12)} TB/s, '
+                     f'dense FP8 {fmt(dev["fp8_dense_flops"] / 1e15)} PFLOPS per GPU from the '
+                     f'<a href="{esc(dev["source"]["url"])}">datasheet</a>; workload {doc["inputs"]["workload"]["input_tokens"]}/'
+                     f'{doc["inputs"]["workload"]["output_tokens"]}, EP{doc["inputs"]["ep"]}, {fmt(doc["inputs"]["bytes_per_expert"] / 1e6)} MB per expert, '
+                     f'{doc["inputs"]["kv_bytes_per_token_per_layer"]} KV bytes per token per layer; every input is in the file.</li>')
+    return f'<ul class="sb-prov">{"".join(items)}</ul>' if items else ""
 
 
 def over_time(run_list):
@@ -245,9 +352,11 @@ PARETO_X = "interactivity: tokens/s per user = 1000 / TPOT p50"
 PARETO_Y = "output tokens/s per GPU"
 
 
-def pareto_view(records, w):
+def pareto_view(records, w, refs=(), bounds=None):
     """The Pareto chart of one workload: one curve per configuration (its latest milestone), points labelled by concurrency,
-    a hollow marker for a queued point (above the profile's max batch). Our own measurements only."""
+    a hollow marker for a queued point (above the profile's max batch); dashed, the published incumbent's series the
+    configurations pair with (dtype and speculation matched, never across) and the computed bound of each configuration,
+    with the target line at the published series' 50 tok/s per user point (read from the file, interpolated there)."""
     latest = {}
     for r in perfdata.runs(records, only=w):
         latest[r["config_id"]] = r
@@ -265,14 +374,43 @@ def pareto_view(records, w):
         cls = f"sb-s{slot + 1}" if slot < 3 else "sb-prev"
         series.append({"name": name, "cls": cls, "pts": pts})
         legends.append((name, cls, False, False))
-    chart_svg = pareto(f"Throughput per GPU against interactivity, ISL/OSL {w[0]}/{w[1]}", series, PARETO_X, PARETO_Y)
-    note = '<div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile\'s max batch).</span></div>'
-    return f'<figure class="sb-fig">{chart_svg}{legend(legends)}{note}</figure>'
+    refs_used = paired_references(refs, list(latest.values()), w)
+    vlines = []
+    for i, s in enumerate(refs_used):
+        name = reference_name(s)
+        cls = REF_CLASSES[i % len(REF_CLASSES)]
+        pts = [(p["tokens_per_s_per_user"], p["output_tokens_per_s_per_gpu"], "", False,
+                f"{name}" + (f", C={p['concurrency']}" if p.get("concurrency") else "") + f": {fmt(p['tokens_per_s_per_user'])} tok/s per user, "
+                f"{fmt(p['output_tokens_per_s_per_gpu'])} output tok/s per GPU ({fmt(p['total_tokens_per_s_per_gpu'])} total)"
+                + (f", {p['run']['date']}" if p.get("run", {}).get("date") else ""))
+               for p in perfdata.frontier(s) if p.get("output_tokens_per_s_per_gpu")]
+        if pts:
+            series.append({"name": name, "cls": cls, "pts": pts, "dash": True})
+            legends.append((name, cls, True, False))
+        t = s.get("target")
+        if t and not any(abs(x - t["tokens_per_s_per_user"]) < 1e-9 for x, _ in vlines):
+            vlines.append((t["tokens_per_s_per_user"], f"target: {fmt(t['tokens_per_s_per_user'])} tok/s per user"))
+    bound_docs = []
+    for run in latest.values():
+        doc = perfdata.bound_for(bounds, run)
+        if doc and doc not in bound_docs:
+            bound_docs.append(doc)
+            name = bound_name(doc)
+            pts = [(p["tokens_per_s_per_user"], p["output_tokens_per_s_per_gpu"], "", False,
+                    f"{name}, C={p['concurrency']}: step floor {fmt(p['step_floor_ms'])} ms, {fmt(p['output_tokens_per_s_per_gpu'])} output tok/s per GPU; computed, not measured")
+                   for p in doc["points"]]
+            series.append({"name": name, "cls": "sb-bound", "pts": pts, "dash": True})
+            legends.append((name, "sb-bound", True, False))
+    chart_svg = pareto(f"Throughput per GPU against interactivity, ISL/OSL {w[0]}/{w[1]}", series, PARETO_X, PARETO_Y, vlines=vlines)
+    note = ('<div class="sb-legend"><span class="sb-key">Labels are concurrency. A hollow marker is a queued point (above the profile\'s max batch).'
+            + (" Dashed: the published incumbent (paired by dtype and speculation) and the computed hardware bound; the target line is the published 50 tok/s per user point." if refs_used or bound_docs else "")
+            + "</span></div>")
+    return f'<figure class="sb-fig">{chart_svg}{legend(legends)}{note}{provenance_note(refs_used, bound_docs)}</figure>'
 
 
-def configs_body(records, w, pretuned):
+def configs_body(records, w, pretuned, refs=(), bounds=None):
     """The per-configuration sections of one workload; the overlay and deltas compare this workload only."""
-    out = ["### Throughput per GPU against interactivity", "", pareto_view(records, w), ""]
+    out = ["### Throughput per GPU against interactivity", "", pareto_view(records, w, refs, bounds), ""]
     by_config = {}
     for r in perfdata.runs(records, only=w):
         by_config.setdefault(perfdata.base_config_id(r["config"]), []).append(r)
@@ -296,11 +434,14 @@ def configs_body(records, w, pretuned):
             sec += ["Speculation variants of this configuration, drawn side by side: "
                     + "; ".join(f"**{esc(primary)}** (`{shown_id}`)" if i == 0 else f"**{esc(l)}** (`{r['config_id']}`)"
                                 for i, (l, r) in enumerate([(primary, latest)] + others)) + ".", ""]
+        overlays = overlays_for(refs, bounds, [latest] + [r for _, r in others], w)
         sec += ["#### Milestones", "", milestone_key(run_list, others), "",
                 f"Everything below compares milestones at the same workload only: ISL/OSL {w[0]}/{w[1]}.", "",
                 "#### Concurrency curves", "",
-                "Latest milestone in blue; earlier milestones faint grey; the other speculation variants' latest runs in their own colours. Hover a marker for its value.", "",
-                curves(run_list, others), "", "The latest run's points:", "", latest_table(latest), ""]
+                "Latest milestone in blue; earlier milestones faint grey; the other speculation variants' latest runs in their own colours"
+                + ("; dashed, the published incumbent the variants pair with and the computed hardware bound, at the measured concurrencies" if overlays else "")
+                + ". Hover a marker for its value.", "",
+                curves(run_list, others, overlays), "", "The latest run's points:", "", latest_table(latest), ""]
         for l, r in others:
             sec += [f"The latest run's points, {esc(l)}:", "", latest_table(r), ""]
         sec += [queue_note(latest), "",
@@ -317,21 +458,22 @@ def configs_body(records, w, pretuned):
     return "\n".join(out)
 
 
-def workload_switch(records, pretuned, uid="wl"):
+def workload_switch(records, pretuned, uid="wl", refs=(), bounds=None):
     """A section per workload with a CSS-only selector (default: the customer workload, else the latest); a single workload has none."""
     ws = perfdata.workloads(records)
     default = perfdata.default_workload(records)
     ordered = [default] + [w for w in ws if w != default]
     if len(ordered) == 1:
-        return f"**Workload:** ISL/OSL {workload_label(default)}.\n\n" + configs_body(records, default, pretuned)
+        return f"**Workload:** ISL/OSL {workload_label(default)}.\n\n" + configs_body(records, default, pretuned, refs, bounds)
     radios = "".join(f'<input type="radio" class="wl-radio" name="{uid}"{" checked" if i == 0 else ""} id="{uid}-{i}">' for i in range(len(ordered)))
     labels = "".join(f'<label for="{uid}-{i}">ISL/OSL {esc(workload_label(w))}</label>' for i, w in enumerate(ordered))
-    panels = "".join(f'<section class="wl-p">\n{md(configs_body(records, w, pretuned))}\n</section>\n' for w in ordered)
+    panels = "".join(f'<section class="wl-p">\n{md(configs_body(records, w, pretuned, refs, bounds))}\n</section>\n' for w in ordered)
     return f'<div class="wl">{radios}<div class="wl-bar">{labels}</div>\n{panels}</div>'
 
 
-def model_body(records, pretuned):
-    """The Model Scoreboard tab: a workload selector, then per configuration the table, curves, deltas and provenance."""
+def model_body(records, pretuned, refs=(), bounds=None):
+    """The Model Scoreboard tab: a workload selector, then per configuration the table, curves, deltas and provenance;
+    `refs` the model's published reference series and `bounds` its computed bounds (perfdata)."""
     if not perfdata.sweeps(records):
         return "Throughput, TTFT and TPOT: not measured yet."
-    return workload_switch(records, pretuned)
+    return workload_switch(records, pretuned, refs=refs, bounds=bounds)

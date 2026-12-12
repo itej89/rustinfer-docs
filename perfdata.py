@@ -11,12 +11,20 @@ Scoreboard page and the Recipes share:
     runs(records)             the runs (config_id + milestone) of the serve sweeps, oldest first
     pretuned_index(src=None)  {catalog_sha256: {"path", "config", "iteration"}} (from each manifest.json: sha256, config, iteration; empty until the store exists)
     fusion_maps(src=None)     {model: [fusion map document, ...]} of docs/perf/fusion-maps/<model>/*.json, oldest first
+    references(src=None)      {model: [series, ...]} of docs/perf/references/<model>.json: the published incumbent's points
+                              with their provenance (schema rustinfer-perf-reference-v1, written by `xtask perfboard reference import`);
+                              drawn dashed beside the measured rows, never merged into the history
+    bounds(src=None)          {model: {config_id: document}} of docs/perf/bounds/<model>/<config_id>.json: the computed hardware
+                              floor (schema rustinfer-perf-bound-v1, `kind: bound, computed: true`, written by `xtask perfboard bound`)
 """
 import json
 import os
 import pathlib
 
 SCHEMA = "rustinfer-perf-history-v1"
+REFERENCE_SCHEMA = "rustinfer-perf-reference-v1"
+BOUND_SCHEMA = "rustinfer-perf-bound-v1"
+SPECULATION_METHODS = ("none", "mtp")
 SITE = pathlib.Path(__file__).resolve().parent
 KINDS = {"serve_sweep", "op", "step_profile", "accuracy", "host_load", "host_step", "host_kv", "host_router"}
 UNMEASURED = {"estimated", "model_derived", "predicted", "projected"}  # never a field of a measured record
@@ -245,3 +253,101 @@ def base_config_id(cfg):
     import hashlib
     base = {k: v for k, v in cfg.items() if k != "speculation"}
     return hashlib.sha256(json.dumps(base, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
+
+
+def references(src=None):
+    """{model: [series, ...]} of docs/perf/references/<model>.json. A series without its source (name, url, retrieved_utc,
+    framework), device, dtype, workload, speculation method or points, or with a target that does not say how it was
+    derived, stops the build. A reference is the published incumbent's figure, never one of our rows."""
+    out = {}
+    folder = source(src) / "docs" / "perf" / "references"
+    for path in sorted(folder.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") != REFERENCE_SCHEMA or doc.get("model") != path.stem:
+            raise SystemExit(f"perfdata: {path.name}: not a {REFERENCE_SCHEMA} file of model {path.stem}")
+        for n, s in enumerate(doc.get("series") or []):
+            where = f"perfdata: {path.name}: series[{n}]"
+            src_ = s.get("source") or {}
+            if not all(src_.get(k) for k in ("name", "url", "retrieved_utc", "framework")):
+                raise SystemExit(f"{where}: lacks its source (name, url, retrieved_utc, framework)")
+            if not s.get("device") or not s.get("dtype") or not s.get("workload") or not s.get("points"):
+                raise SystemExit(f"{where}: lacks device, dtype, workload or points")
+            if (s.get("speculation") or {}).get("method") not in SPECULATION_METHODS:
+                raise SystemExit(f"{where}: speculation.method is not one of {SPECULATION_METHODS}")
+            if s.get("target") is not None and not (s["target"].get("method") and s["target"].get("tokens_per_s_per_user")):
+                raise SystemExit(f"{where}: target does not say how it was derived")
+            for p in s["points"]:
+                if not (p.get("tokens_per_s_per_user", 0) > 0 and p.get("total_tokens_per_s_per_gpu", 0) > 0):
+                    raise SystemExit(f"{where}: a point lacks tokens_per_s_per_user or total_tokens_per_s_per_gpu")
+        out[path.stem] = doc.get("series") or []
+    return out
+
+
+def bounds(src=None):
+    """{model: {config_id: document}} of docs/perf/bounds/<model>/<config_id>.json. A document that is not
+    `kind: bound, computed: true` with its formula, its device's datasheet source and points stops the build."""
+    out = {}
+    folder = source(src) / "docs" / "perf" / "bounds"
+    for path in sorted(folder.glob("*/*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        where = f"perfdata: {path.parent.name}/{path.name}"
+        if doc.get("schema") != BOUND_SCHEMA or doc.get("kind") != "bound" or doc.get("computed") is not True:
+            raise SystemExit(f"{where}: not a {BOUND_SCHEMA} document with kind bound and computed true")
+        if doc.get("model") != path.parent.name or doc.get("config_id") != path.stem:
+            raise SystemExit(f"{where}: model or config_id does not match the path")
+        if not doc.get("formula") or not (doc.get("device") or {}).get("source", {}).get("url") or not doc.get("points"):
+            raise SystemExit(f"{where}: lacks formula, device.source.url or points")
+        out.setdefault(path.parent.name, {})[path.stem] = doc
+    return out
+
+
+def weights_dtype(cfg):
+    """The weight dtype key of a configuration as the published series name it: the first token of quantization.weights
+    (`fp8 e4m3, 128x128 block scales` -> fp8; mxfp4 -> fp4, InferenceX's key)."""
+    words = str((cfg.get("quantization") or {}).get("weights", "")).lower().split()
+    tok = words[0].rstrip(",") if words else ""
+    return {"mxfp4": "fp4"}.get(tok, tok)
+
+
+def speculation_method(cfg):
+    """The published series a row pairs with: `none` for a plain or speculation-off row, `mtp` for speculation on or
+    auto. Never a cross pair."""
+    spec = cfg.get("speculation")
+    if not spec or str(spec.get("mode", "off")) == "off":
+        return "none"
+    return "mtp"
+
+
+def reference_series(series_list, workload, dtype, method):
+    """The series of one workload, dtype and speculation method, in file order."""
+    return [s for s in series_list
+            if (s["workload"]["input_tokens"], s["workload"]["output_tokens"]) == tuple(workload)
+            and {"mxfp4": "fp4"}.get(s["dtype"], s["dtype"]) == dtype
+            and s["speculation"]["method"] == method]
+
+
+def frontier(series):
+    """The series' frontier points (every point when the file marks none), by interactivity."""
+    pts = [p for p in series["points"] if p.get("frontier", True)]
+    return sorted(pts, key=lambda p: p["tokens_per_s_per_user"])
+
+
+def bound_inputs(cfg):
+    """What the bound formula reads from a configuration: GPUs, the EP cut and the weight and KV dtypes. Two configurations
+    equal here (profiles, dispatch and speculation differ) share one bound."""
+    q = cfg.get("quantization") or {}
+    return (cfg.get("gpus"), (cfg.get("parallelism") or {}).get("ep"), weights_dtype(cfg), str(q.get("kv_cache", "")).split()[:1])
+
+
+def bound_for(bounds_of_model, run):
+    """The bound of the run's configuration at the run's workload: the document of its config id, else of the id without
+    the speculation block, else the one computed for a configuration with the same bound inputs (`bound_inputs`); None
+    when there is none."""
+    docs = bounds_of_model or {}
+    at_workload = lambda doc: (doc["inputs"]["workload"]["input_tokens"], doc["inputs"]["workload"]["output_tokens"]) == tuple(run["workload"])  # noqa: E731
+    for cid in (run["config_id"], base_config_id(run["config"])):
+        doc = docs.get(cid)
+        if doc and at_workload(doc):
+            return doc
+    same = [doc for cid, doc in sorted(docs.items()) if at_workload(doc) and bound_inputs(doc["config"]) == bound_inputs(run["config"])]
+    return same[0] if same else None
