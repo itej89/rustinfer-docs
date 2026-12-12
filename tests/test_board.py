@@ -402,6 +402,8 @@ class Board(unittest.TestCase):
     def test_the_scan_catches_other_systems_hosts_paths_and_credentials_and_passes_the_pages(self):
         for text in ("ratio against AITER", "vs vLLM", "host cv350-rck", "/home/someone/x", "token ghp_abcdefghij"):
             self.assertTrue(scan_board.scan(text), text)
+        self.assertEqual(scan_board.scan("incumbent InferenceX: sglang, no MTP, 8xMI355X fp8 (published)"), [])
+        self.assertTrue(scan_board.scan("sglang 8xMI355X fp8 (published)"))
         for name, text in generate(store(self.recs(1, 2, 4))).items():
             self.assertEqual(scan_board.scan(text), [], name)
 
