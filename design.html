@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design — rustinfer</title>
+<meta name="description" content="The three representations, the twenty-three crates and the direction their dependencies may point, the targets, the runtime that serves every shape of run, and the foundations every crate shares; the error contract, the log line, settings and constants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css?v=a9e109180e">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="index.html">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="name">rustinfer</span>
+  </a>
+  <p class="tagline">The inference engine for AMD Instinct and RISC-V, read from the tree</p>
+  <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Contents</button>
+</header>
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation">
+    <details class="nav-group" open><summary class="nav-head">Introduction</summary><ul><li><a href="index.html">rustinfer</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Standards</summary><ul><li><a href="standards.html">Standards map</a></li><li><details class="nav-sub"><summary>Compiler and code generation</summary><ul><li><details class="nav-sub"><summary>AMD CDNA4 ISA (5 August 2025)</summary><ul><li><a href="std-amd-cdna4-isa.html">Overview</a></li><li><a href="std-amd-cdna4-isa-requirements.html">Requirements</a></li><li><a href="std-amd-cdna4-isa-audit.html">Audit</a></li><li><a href="std-amd-cdna4-isa-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU code object V5</summary><ul><li><a href="std-amdgpu-abi.html">Overview</a></li><li><a href="std-amdgpu-abi-requirements.html">Requirements</a></li><li><a href="std-amdgpu-abi-audit.html">Audit</a></li><li><a href="std-amdgpu-abi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU DMA Operations (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-dma.html">Overview</a></li><li><a href="std-llvm-amdgpu-dma-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-dma-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-dma-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMDGPU intrinsics (LLVM 23.1)</summary><ul><li><a href="std-llvm-amdgpu-intrinsics.html">Overview</a></li><li><a href="std-llvm-amdgpu-intrinsics-requirements.html">Requirements</a></li><li><a href="std-llvm-amdgpu-intrinsics-audit.html">Audit</a></li><li><a href="std-llvm-amdgpu-intrinsics-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>LLVM 23.1</summary><ul><li><a href="std-llvm.html">Overview</a></li><li><a href="std-llvm-requirements.html">Requirements</a></li><li><a href="std-llvm-audit.html">Audit</a></li><li><a href="std-llvm-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>MLIR (LLVM 23)</summary><ul><li><a href="std-mlir.html">Overview</a></li><li><a href="std-mlir-requirements.html">Requirements</a></li><li><a href="std-mlir-audit.html">Audit</a></li><li><a href="std-mlir-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RISC-V V 1.0</summary><ul><li><a href="std-rvv-1.0.html">Overview</a></li><li><a href="std-rvv-1.0-requirements.html">Requirements</a></li><li><a href="std-rvv-1.0-audit.html">Audit</a></li><li><a href="std-rvv-1.0-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>SPIR-V 1.6 rev 8</summary><ul><li><a href="std-spir-v.html">Overview</a></li><li><a href="std-spir-v-requirements.html">Requirements</a></li><li><a href="std-spir-v-audit.html">Audit</a></li><li><a href="std-spir-v-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Data and integrity</summary><ul><li><details class="nav-sub"><summary>FIPS 180-4</summary><ul><li><a href="std-fips-180-4.html">Overview</a></li><li><a href="std-fips-180-4-requirements.html">Requirements</a></li><li><a href="std-fips-180-4-audit.html">Audit</a></li><li><a href="std-fips-180-4-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>ISO 8601-1:2019</summary><ul><li><a href="std-iso-8601.html">Overview</a></li><li><a href="std-iso-8601-requirements.html">Requirements</a></li><li><a href="std-iso-8601-audit.html">Audit</a></li><li><a href="std-iso-8601-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>RFC 8259</summary><ul><li><a href="std-rfc-8259.html">Overview</a></li><li><a href="std-rfc-8259-requirements.html">Requirements</a></li><li><a href="std-rfc-8259-audit.html">Audit</a></li><li><a href="std-rfc-8259-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Model formats</summary><ul><li><details class="nav-sub"><summary>AMD Quark MXFP4 export (surveyed 313cb0b)</summary><ul><li><a href="std-quark.html">Overview</a></li><li><a href="std-quark-requirements.html">Requirements</a></li><li><a href="std-quark-audit.html">Audit</a></li><li><a href="std-quark-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>compressed-tensors 0.13.0</summary><ul><li><a href="std-ct.html">Overview</a></li><li><a href="std-ct-requirements.html">Requirements</a></li><li><a href="std-ct-audit.html">Audit</a></li><li><a href="std-ct-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>PEFT v0.21.3</summary><ul><li><a href="std-peft.html">Overview</a></li><li><a href="std-peft-requirements.html">Requirements</a></li><li><a href="std-peft-audit.html">Audit</a></li><li><a href="std-peft-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>safetensors v0.8.0</summary><ul><li><a href="std-safetensors.html">Overview</a></li><li><a href="std-safetensors-requirements.html">Requirements</a></li><li><a href="std-safetensors-audit.html">Audit</a></li><li><a href="std-safetensors-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Tokenizers v0.23.3</summary><ul><li><a href="std-hf-tokenizer.html">Overview</a></li><li><a href="std-hf-tokenizer-requirements.html">Requirements</a></li><li><a href="std-hf-tokenizer-audit.html">Audit</a></li><li><a href="std-hf-tokenizer-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Transformers config v5.23.0</summary><ul><li><a href="std-hf-config.html">Overview</a></li><li><a href="std-hf-config-requirements.html">Requirements</a></li><li><a href="std-hf-config-audit.html">Audit</a></li><li><a href="std-hf-config-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Number formats</summary><ul><li><details class="nav-sub"><summary>AMD FP8 FNUZ (CDNA3 ISA, 5 August 2025)</summary><ul><li><a href="std-amd-fnuz.html">Overview</a></li><li><a href="std-amd-fnuz-requirements.html">Requirements</a></li><li><a href="std-amd-fnuz-audit.html">Audit</a></li><li><a href="std-amd-fnuz-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>IEEE 754-2019</summary><ul><li><a href="std-ieee-754.html">Overview</a></li><li><a href="std-ieee-754-requirements.html">Requirements</a></li><li><a href="std-ieee-754-audit.html">Audit</a></li><li><a href="std-ieee-754-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP MX v1.1.0</summary><ul><li><a href="std-ocp-mx.html">Overview</a></li><li><a href="std-ocp-mx-requirements.html">Requirements</a></li><li><a href="std-ocp-mx-audit.html">Audit</a></li><li><a href="std-ocp-mx-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OCP OFP8 Revision 1.1</summary><ul><li><a href="std-ocp-ofp8.html">Overview</a></li><li><a href="std-ocp-ofp8-requirements.html">Requirements</a></li><li><a href="std-ocp-ofp8-audit.html">Audit</a></li><li><a href="std-ocp-ofp8-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Runtime</summary><ul><li><details class="nav-sub"><summary>AMD Instinct system acceptance (accessed 2026-11-15)</summary><ul><li><a href="std-amd-acc.html">Overview</a></li><li><a href="std-amd-acc-requirements.html">Requirements</a></li><li><a href="std-amd-acc-audit.html">Audit</a></li><li><a href="std-amd-acc-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>AMD SMI 7.2.4</summary><ul><li><a href="std-amd-smi.html">Overview</a></li><li><a href="std-amd-smi-requirements.html">Requirements</a></li><li><a href="std-amd-smi-audit.html">Audit</a></li><li><a href="std-amd-smi-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP and ROCm environment variables 7.2.4</summary><ul><li><a href="std-hip-env.html">Overview</a></li><li><a href="std-hip-env-requirements.html">Requirements</a></li><li><a href="std-hip-env-audit.html">Audit</a></li><li><a href="std-hip-env-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP memory management 7.2.4</summary><ul><li><a href="std-hip-mem.html">Overview</a></li><li><a href="std-hip-mem-requirements.html">Requirements</a></li><li><a href="std-hip-mem-audit.html">Audit</a></li><li><a href="std-hip-mem-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>HIP runtime API ROCm 7.2</summary><ul><li><a href="std-hip.html">Overview</a></li><li><a href="std-hip-requirements.html">Requirements</a></li><li><a href="std-hip-audit.html">Audit</a></li><li><a href="std-hip-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Vulkan 1.4.368</summary><ul><li><a href="std-vulkan.html">Overview</a></li><li><a href="std-vulkan-requirements.html">Requirements</a></li><li><a href="std-vulkan-audit.html">Audit</a></li><li><a href="std-vulkan-tracker.html">Tracker</a></li></ul></details></li></ul></details></li><li><details class="nav-sub"><summary>Serving</summary><ul><li><details class="nav-sub"><summary>HTTP RFC 9110 and RFC 9112</summary><ul><li><a href="std-rfc-9110.html">Overview</a></li><li><a href="std-rfc-9110-requirements.html">Requirements</a></li><li><a href="std-rfc-9110-audit.html">Audit</a></li><li><a href="std-rfc-9110-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>OpenAI API 2.3.0</summary><ul><li><a href="std-openai-api.html">Overview</a></li><li><a href="std-openai-api-requirements.html">Requirements</a></li><li><a href="std-openai-api-audit.html">Audit</a></li><li><a href="std-openai-api-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Prometheus text format 0.0.4</summary><ul><li><a href="std-prom-text.html">Overview</a></li><li><a href="std-prom-text-requirements.html">Requirements</a></li><li><a href="std-prom-text-audit.html">Audit</a></li><li><a href="std-prom-text-tracker.html">Tracker</a></li></ul></details></li><li><details class="nav-sub"><summary>Server-sent events (WHATWG 2026-11-13)</summary><ul><li><a href="std-sse.html">Overview</a></li><li><a href="std-sse-requirements.html">Requirements</a></li><li><a href="std-sse-audit.html">Audit</a></li><li><a href="std-sse-tracker.html">Tracker</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Overview</summary><ul><li><a href="progress.html">Progress</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="supported-models.html">Supported models</a></li><li><a href="features.html">Features</a></li><li><a href="release-plan.html">Release plan</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Design</summary><ul><li><a href="design.html" class="here">Design</a></li><li><a href="architecture-diagram.html">Architecture diagram</a></li><li><a href="design-diagrams.html">Design diagrams</a></li><li><a href="artifact.html">Artifact format (.rie)</a></li><li><a href="lessons.html">Lessons from the incumbents</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Compiler</summary><ul><li><a href="frontend.html">Frontend</a></li><li><a href="graph-compiler.html">Graph compiler</a></li><li><a href="kernel-compiler.html">Kernel compiler</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Runtime</summary><ul><li><a href="runtime.html">Runtime and serving</a></li><li><a href="sluice.html">Sluice, the weight streamer</a></li><li><a href="artifact-cache.html">Artifact as cache, strict mode</a></li><li><a href="planner.html">Topology planner</a></li><li><a href="profiler.html">Profiler (design)</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Hardware</summary><ul><li><a href="hardware.html">Hardware</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Development</summary><ul><li><a href="engineering-rules.html">Engineering rules</a></li><li><a href="build-steps.html">Build steps</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="perf-board-design.html">Performance board design</a></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Trackers</summary><ul><li><a href="issues.html">Issue tracker</a></li><li><a href="open-issues.html">Open issues (OI)</a></li><li><a href="decisions.html">Decisions</a></li><li><details class="nav-sub"><summary>Scoreboard</summary><ul><li><a href="scoreboard.html">Scoreboard</a></li><li><details class="nav-sub"><summary>deepseek-ai</summary><ul><li><a href="scoreboard/deepseek-ai/deepseek-r1.html">deepseek-r1</a></li></ul></details></li></ul></details></li></ul></details>
+<details class="nav-group" open><summary class="nav-head">Reference</summary><ul><li><a href="ref-requirements.html">Requirements (SRS)</a></li><li><a href="ref-constants.html">Constants</a></li><li><a href="ref-error-codes.html">Error codes</a></li><li><a href="ref-crates.html">Crates</a></li></ul></details>
+  </nav>
+  <main id="main">
+    <article class="prose">
+      <h1 id="design">Design</h1>
+<p>Read from ADR-001, ADR-003, ADR-005, ADR-013, ADR-022, ADR-024, ADR-027, SRS §2, <code>docs/uml/component-diagram.md</code>,
+the workspace <code>Cargo.toml</code>, the manifest of every crate under <code>crates/</code>, and the sources of <code>rustinfer-core</code>, <code>rustinfer-mir</code>,
+<code>rustinfer-target</code>, <code>rustinfer-planner</code>, <code>rustinfer-runtime</code> and <code>rustinfer-cli/src/targets.rs</code> at commit <code>01c4ebe</code>. The system as a whole is drawn on the <a href="architecture-diagram.html">architecture diagram</a>, in the C4 model from its context down to its code, with the layer stack, the standards, the build-tune-serve sequence and the deployment; the tree's own UML diagrams are on <a href="design-diagrams.html">design diagrams</a>.</p>
+<h2 id="three-representations">Three representations</h2>
+<p>ADR-005 fixes three representations and says there is no other interface
+between a model file and machine code.</p>
+<table>
+<thead>
+<tr>
+<th>representation</th>
+<th>what it is</th>
+<th>who produces it</th>
+<th>who consumes it</th>
+<th>carried in the artifact as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model IR</strong></td>
+<td>a typed SSA graph: each node applies one operator to named input tensors and defines named outputs; shapes mix static integers with the four named dynamic dimensions <code>batch</code>, <code>num_tokens</code>, <code>seq_len</code>, <code>beam</code>, bounded by a profile; every tensor has a placement slot and every node a device slot. In the code as <code>rustinfer-mir</code> (below)</td>
+<td>the frontend</td>
+<td>the graph compiler, the planner, every target</td>
+<td>canonical JSON (sorted keys, compact, exact integers), versioned on its own (RI-MIR-007, -008)</td>
+</tr>
+<tr>
+<td><strong>Kernel IR</strong></td>
+<td>a tile-level MLIR dialect with explicit layouts: tiles, memory spaces (global, shared, register), barriers, a matrix-multiply op, masked loads and stores, reductions, structured control flow; thread identity does not appear</td>
+<td>Rust generator functions, through a builder</td>
+<td>the kernel compiler's lowerings</td>
+<td>not carried; the lowered binaries are, in the <code>kernels</code> section</td>
+</tr>
+<tr>
+<td><strong>Plan</strong></td>
+<td>the static schedule: an ordered list of launches with kernel id, argument bindings, shape expressions over the dynamic dimensions, and a sub-plan per function and bucket: prefill, decode, a mixed iteration and the named functions of the multimodal and generation models. The launch itself, <code>Launch</code> in <code>rustinfer-target</code> (kernel id, operator, operand ranges with dtype and shape, a host-sync mark), is the target's; the schedule is the graph compiler's (<code>rustinfer-compiler</code>)</td>
+<td>the graph compiler</td>
+<td>the executor, verbatim</td>
+<td>the <code>plan</code> section</td>
+</tr>
+</tbody>
+</table>
+<p>The SRS's §2.1 names the model: Core ML's MIL as the one graph contract, MLX's
+fixed catalog of kernels plus a small fuser, Metal's AIR as portable IR
+finalised on the device, Core ML's scheduler as the planner across units. The
+rationale for a tile IR rather than a thread IR is RI-KC-002's: a tile IR
+retargets to SIMT, vector and mesh devices; a thread IR does not.</p>
+<h2 id="the-model-ir-in-the-code">The Model IR in the code</h2>
+<p>Read from <code>crates/rustinfer-mir/src/</code> and <code>docs/api/model-ir.md</code> at <code>01c4ebe</code>. The crate's public API is
+the <code>pub use</code> list of <code>lib.rs</code>: <code>Document</code>, <code>Function</code>, <code>KvGroup</code>, <code>Node</code>,
+<code>Op</code> with its attribute structs, <code>OpKind</code> and the registry types, <code>Tensor</code>,
+<code>DType</code>, <code>Shape</code>, <code>Dim</code>, <code>DynamicDim</code>, <code>Profile</code>, <code>Encoding</code>,
+<code>PlacementSlot</code>, <code>Location</code>, <code>ShardSpec</code>, <code>MemoryTier</code>, <code>DeviceSlot</code>, <code>Limits</code> and <code>Error</code>.</p>
+<p><strong>The document.</strong> <code>Document</code> holds <code>ir_version</code>, one weight set, the
+functions by name and the KV groups by name. A weight is a <code>Tensor</code>
+descriptor and nothing more: name, dtype, shape, an <code>encoding</code> present
+exactly when the dtype carries one (fp8, the block-scaled MX and int4 forms; RI-MIR-011), and a <code>PlacementSlot</code> whose
+<code>location</code> is empty until the planner fills it with a device index, a
+memory-tier index the device can use and an optional shard spec (RI-MIR-005,
+ADR-009). The document never holds a weight byte; the bytes are the
+weight manifest's and Sluice's business (<a href="artifact.html">artifact</a>,
+<a href="sluice.html">Sluice</a>). The dtypes are <code>bf16</code>, <code>fp16</code>, <code>fp32</code>, the fp8 formats
+<code>e4m3</code>, <code>e4m3fnuz</code> and <code>e5m2</code>, the block-scaled <code>fp4x2</code> and <code>ue8m0</code>, <code>int4x2</code>,
+<code>int8</code>, <code>int32</code>, <code>int64</code> and <code>bool</code>; the encodings are <code>linear</code>, <code>mx</code> and
+<code>lookup_table</code>.</p>
+<p><strong>Functions.</strong> <code>prefill</code>, <code>decode</code> and <code>mixed</code> (the ragged iteration the
+continuous-batching scheduler runs), plus the named functions of the
+multimodal and generation models (<code>encoder</code>, <code>condition</code>, <code>denoise</code>, the VAE
+and codec decoders, <code>vocoder</code>, <code>media_prefill</code>, <code>mtp_mixed</code>), at most eight per
+document; <code>draft</code> and <code>adapter</code> stay reserved and are refused as a later
+release, any other name as unknown. A <code>Function</code> is
+its input tensors, its output names and its nodes in definition-before-use
+order: a node reads only weights, function inputs and the outputs of earlier
+nodes, a cycle is refused naming the first node on it, and an acyclic but
+mis-ordered list is refused as <code>use_before_definition</code>. Every node carries
+an <code>Op</code> and a <code>DeviceSlot</code>, empty until the planner fills it.</p>
+<p><strong>KV groups.</strong> A <code>KvGroup</code> is <code>kind</code>, <code>dtype</code>, <code>num_kv_heads</code>, <code>head_dim</code>, an
+optional <code>window</code> and an optional <code>encoding</code>, at most eight per document. The
+kinds are <code>paged</code> (token blocks through a block table, full attention or a
+sliding window) and <code>latent</code> (MLA's latent cache, and the DSA indexer's keys);
+the recurrent state of the linear-attention layers is a separate state pool
+of the runtime. Every attention and KV-write node names its group in
+<code>attrs.kv_group</code>; a missing or unknown name is refused naming the node.</p>
+<p><strong>Operators.</strong> The operators are one static registry in <code>registry.rs</code>, an
+<code>OperatorSpec</code> of release, arity and dtype rules per operator, 62 of them,
+kept in <code>OpKind::ALL</code> order by a unit test: the 17 dense and attention operators
+of the first release, mixed attention, speculative <code>verify</code> and <code>advance_spec</code> and the
+<code>collective</code> of the second (4), and the MoE, MLA, linear-attention, vision, audio, diffusion
+and adapter operators of the third (41). One <code>operators!</code> list generates <code>Op</code>,
+<code>OpKind</code>, <code>COUNT</code> and <code>ALL</code>, the two enums are not <code>#[non_exhaustive]</code> so a
+new operator fails to compile until every match handles it, and the registry
+has an <code>implicit_operands</code> column naming the operands a launcher adds beyond
+the node's arity (the KV cache pools of the paged operators);
+<code>docs/api/model-ir.md</code> "Adding an operator" lists every place. An operator of
+a release later than the one the build accepts is refused with
+<code>error=unsupported</code> naming the node, the operator and the release, unless the
+registry marks it available.</p>
+<p><strong>The validator.</strong> <code>Document::validate</code> refuses the first fault it meets,
+and the error names the function, the node and the field: a cycle, an
+undefined input, use before definition, a duplicate definition, an arity or
+dtype-rule breach, a non-finite attribute, a missing or unknown KV group, an
+encoding fault, or a later-release operator or feature (RI-MIR-006). Every
+<code>Error</code> maps to the code <code>invalid</code> or <code>unsupported</code> under <code>component=mir</code>,
+following the <a href="#the-error-contract">error contract</a>.</p>
+<p><strong>Canonical JSON.</strong> <code>to_json</code> validates first, then writes sorted keys,
+compact, exact integers, shortest round-trip reals, and empty slots and
+absent encodings as explicit <code>null</code>. <code>from_json(to_json(d)) == d</code> and
+<code>to_json(from_json(text)) == text</code> for any text the writer produced, under
+<code>ir_version</code> 2 since PR #32; the reader also accepts a version 1 document
+whose slots are all empty, reads it as version 2, and refuses a filled
+version 1 slot as <code>FilledLegacySlot</code> because it must be re-planned
+(RI-MIR-007, -008). The
+schema is <code>docs/api/model-ir.md</code> in the tree and the format has its own
+changelog line in <code>docs/api/CHANGELOG.md</code>.</p>
+<p><strong>The bounded reader.</strong> <code>from_json</code> caps the text length, parses, and then
+reads in three phases: an untyped scan of the version, the counts and every
+name (operator, dtype, dimension, encoding, KV group) that refuses naming
+the node or tensor; typed construction that refuses a missing, unknown or
+mistyped field as <code>malformed</code>; then validation. The bounds are the
+<code>MODEL_IR_MAX_*</code> constants in <code>rustinfer-core</code> (<a href="ref-constants.html">constants</a>),
+and every refusal is logged once at <code>error</code> as
+<code>stage=read boundary=model_ir_json reason=...</code> (RI-SEC-003).</p>
+<p><strong>What is not in it.</strong> The <code>Profile</code> is a type of the crate but not part of
+the document: the artifact carries it as its own section (ADR-002) and the
+graph compiler resolves dimensions against it (RI-GC-002). The reserved
+functions <code>draft</code> and <code>adapter</code> and any encoding or dtype the registry does not
+name are refused naming the tensor.</p>
+<h2 id="the-crates-and-the-direction-of-dependencies">The crates and the direction of dependencies</h2>
+<p>One crate per box of the component diagram; the source tree mirrors the
+diagram (SWG-001 §5.9.3) and Cargo refuses a cycle, so the direction is
+enforced by the build, not by review. There are twenty-three crates in the
+workspace, in nine bands computed from the <code>[dependencies]</code> tables: a crate
+sits one band above the highest crate it depends on. The full table with sizes
+and tests is generated on the <a href="ref-crates.html">crates</a> page.</p>
+<table>
+<thead>
+<tr>
+<th>band</th>
+<th>crates</th>
+<th>depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td><code>rustinfer-cli</code> (the one binary: build, inspect, run, tune, bench, serve, profile, logs, catalog)</td>
+<td>every crate of the engine; it names no communication or NIC crate, and reaches the storage crate only through <code>rustinfer-sluice</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>rustinfer-compiler</code> (graph compiler)</td>
+<td>core, mir, artifact, target, kc</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>rustinfer-kc</code> (kernel compiler, autotuner)</td>
+<td>core, mir, target, kir, generators</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>rustinfer-generators</code>; <code>rustinfer-runtime</code></td>
+<td>generators: core, mir, kir; runtime: core, mir, artifact, planner, sluice, target</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>rustinfer-frontend</code>; <code>rustinfer-kir</code>; <code>rustinfer-sluice</code>; <code>rustinfer-target-rocm</code>, <code>-riscv-vector</code>, <code>-riscv-mesh</code>, <code>-spirv-vulkan</code></td>
+<td>frontend: core, mir, artifact; kir: core, target; sluice: core, mir, artifact, storage, target; each backend: core, target (rocm also mir)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>rustinfer-artifact</code>; <code>rustinfer-planner</code>; <code>rustinfer-target</code>; <code>rustinfer-nic-ainic</code>, <code>-nic-mlx5</code></td>
+<td>artifact, planner, target: core, mir; the NIC providers: core, net</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>rustinfer-mir</code>; <code>rustinfer-net</code>; <code>rustinfer-storage</code></td>
+<td>core</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>rustinfer-core</code></td>
+<td>ringmap</td>
+</tr>
+<tr>
+<td>0</td>
+<td><code>rustinfer-ringmap</code>; <code>rustinfer-xtask</code></td>
+<td>nothing in the workspace</td>
+</tr>
+</tbody>
+</table>
+<p>Four things in the table differ from what one might expect. The kernel IR sits
+above the target traits because its host-side value model reuses the target's
+numeric conversions and references, so the bit patterns agree (<code>kir</code> depends on
+<code>target</code>, not the other way round). The runtime does not
+depend on the kernel compiler, the frontend or any backend: it loads what the
+artifact carries and reaches a device only through the <code>Target</code> trait, so the
+binary is the one place that names them. The communication layer
+(<code>rustinfer-net</code>) and the two NIC providers are not depended on by the runtime
+or any backend yet: the collectives of the ROCm target run over peer memory,
+and the transport contract, its simulated backends and the providers'
+encoders are written and tested against it first (ADR-022). The storage crate
+is reached by Sluice for direct checkpoint reads. <code>rustinfer-xtask</code> is the
+repository's own tooling; no product crate depends on it, and it depends on no
+workspace crate.</p>
+<p>A backend crate implements <code>Target</code>; the three that are not ROCm are stubs
+with an empty catalog and no device. The public API of a crate is the <code>pub use</code>
+list in its <code>lib.rs</code>; everything else is crate-private. <code>missing_docs = deny</code>
+makes every public item a documented decision.</p>
+<h2 id="targets-in-the-code">Targets in the code</h2>
+<p>Read from <code>crates/rustinfer-target/src/</code>, the four backend crates and
+<code>crates/rustinfer-cli/src/targets.rs</code> at <code>01c4ebe</code>. ADR-003's one trait composed
+of three capabilities is the <code>pub use</code> list of <code>lib.rs</code>:</p>
+<table>
+<thead>
+<tr>
+<th>trait</th>
+<th>what it carries</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Target</code></td>
+<td><code>architecture</code>, <code>configure</code>, <code>catalog</code>, <code>devices</code>, <code>device(index)</code>, <code>launcher(index)</code>, work-group limits, profiler hooks</td>
+<td><code>NoDevice</code> for an index the host does not have (RI-NFR-016); <code>configure</code> runs before any device opens</td>
+</tr>
+<tr>
+<td><code>Catalog</code></td>
+<td><code>architecture</code>, <code>entries</code>, <code>select(node, query)</code>, compositions for fused kernels</td>
+<td>device-free; <code>select</code> returns the cheapest entry matching operator, every operand's dtype and the encoding, layout and bucket among those whose <code>Validation</code> names this architecture (RI-GC-005, RI-KC-013); <code>CatalogEmpty</code> naming the target when there are no entries (RI-RV-002), <code>NoKernel</code> naming the query when nothing matches</td>
+</tr>
+<tr>
+<td><code>Device</code></td>
+<td>allocation, pinned staging and metadata buffers, mapped files, streams by class, events, copies in every direction, <code>synchronize</code>, <code>capture</code> and <code>replay</code> of a graph, event timing, the profiler, and the counters of host synchronisations and copies</td>
+<td>every method takes <code>&amp;self</code>, a backend serialises its own state; <code>wait</code> makes a stream wait on the device without the host; the host synchronisations are counted (<code>SyncCounters</code>) so a test can prove a path performs none (RI-RT-010); <code>capture</code> splits a sub-plan into graph segments at the host-synchronising launches, keyed by a batch bucket (RI-TGT-005, RI-GC-015)</td>
+</tr>
+<tr>
+<td><code>Launcher</code></td>
+<td><code>load(binary)</code>, <code>unload</code>, <code>launch(launch, stream)</code>, and the prepared form: <code>prepare</code>, <code>launch_prepared</code>, <code>capture_prepared</code>, <code>replay_prepared</code>, <code>reserve_collectives</code></td>
+<td>executes one resolved <code>Launch</code> against bound buffers; refuses an unknown kernel, a mismatched operand, an unsupported dtype or a range outside a live buffer before any byte is read; a prepared launch is resolved once so the hot path makes one HIP call per launch</td>
+</tr>
+</tbody>
+</table>
+<p>All four are object-safe and <code>Send + Sync</code>, so the runtime holds
+<code>Box&lt;dyn Target&gt;</code> (one indirect call per launch, ADR-003's price) and the
+compiler <code>&amp;dyn Catalog</code>, which is why <code>build</code> runs on any host. A
+<code>KernelEntry</code> is a kernel id, the operator, its dtypes, a layout, shape rules,
+a <code>KernelCost</code> (measured, or <code>Untuned</code>), an optional <code>Validation</code> record
+(architecture, driver version, date) and tuned parameters; a <code>KernelBinary</code>
+carries the bytes, their <code>BinaryFormat</code> and the Kernel IR beside them,
+required and refused when empty (RI-ART-013). A <code>Launch</code> is the kernel id, the
+operator, input and output <code>Operand</code>s (a buffer range with dtype and shape) and
+a <code>HostSync</code> mark; <code>segments</code> splits a launch list at the marks.</p>
+<p>A backend exposes one <code>TargetEntry</code> (its architecture strings and a
+constructor) and the <code>Registry</code> resolves a target from an architecture string
+only, validated at the boundary (non-empty, at most 64 bytes, <code>[A-Za-z0-9_-]</code>)
+and never mapped from a product name (RI-TGT-001); the refusal is logged once
+as <code>stage=resolve boundary=architecture_string</code>. The composition root is
+<code>rustinfer-cli/src/targets.rs</code>, one line per backend crate, and a unit test
+there asserts the registry lists exactly <code>cpu</code>, <code>gfx942</code>, <code>gfx950</code>,
+<code>riscv-vector</code>, <code>riscv-mesh</code> and <code>spirv-vulkan</code>; adding a target is a new
+crate and one line there, nothing in the compilers, planner or runtime
+(RI-TGT-004). <code>build</code> and <code>tune</code> resolve <code>--target</code> before any component
+runs.</p>
+<p><strong>The CPU reference</strong> <code>CpuTarget</code> registers <code>cpu</code>: a <code>reference</code> module of
+plain functions over <code>f32</code> slices with <code>f32</code> accumulation, the correctness
+oracle of every other target (RI-TGT-003, RI-KC-007). It covers the dense
+operators and attention, the MX and low-precision forms, MLA and the DSA
+indexer, the MoE and expert-exchange operators, linear attention, the vision,
+audio and diffusion operators, the speculative-decoding operators, sampling,
+and the collectives, which on <code>cpu</code> run over a socket group of processes. The
+<code>numeric</code> module converts <code>bf16</code>, <code>fp16</code> and the fp8 formats, round to nearest
+even and saturating. The catalog lists one <code>Untuned</code> native kernel per compute
+operator, validated on <code>cpu</code>.</p>
+<p><strong>The ROCm backend</strong> <code>RocmTarget</code> registers <code>gfx942</code> and <code>gfx950</code> and
+is the only backend with a device. The HIP runtime major version 7 is opened
+with <code>dlopen</code> behind one FFI module, so nothing else calls the driver
+(RI-ROC-001); the architecture comes from <code>gcnArchName</code>, and a code object's
+resources are checked against the device before it loads. It owns the
+prepared launches, the graph capture and replay of ADR-013, priority streams,
+pinned staging, peer mappings between the GPUs of a node, the cross-process
+collectives (generated kernels over peer memory, ordered by signal words; no
+RCCL, ADR-015), a dispatch tracer and the rocprofiler hook. gfx950 has been run
+on an MI350X; gfx942 has not been run on hardware yet. The three other
+backends (<code>RiscvVectorTarget</code>, <code>RiscvMeshTarget</code>, <code>SpirvVulkanTarget</code>)
+implement <code>Target</code> with an <code>EmptyCatalog</code> and no device, so a build for one
+fails at kernel selection with <code>catalog empty</code> naming the target, which
+RI-RV-002 keeps as the proof that the abstraction holds end to end.</p>
+<h2 id="the-runtime">The runtime</h2>
+<p>Read from <code>crates/rustinfer-runtime/src/</code> and <code>docs/design/</code> at <code>01c4ebe</code>. One
+<code>Engine</code> loads an artifact on a device of a <code>Target</code>, and one <code>Executor</code> runs it
+on its own thread behind <code>enqueue</code>, <code>cancel</code>, <code>await_responses</code> and
+<code>await_stream</code> (RI-RT-003); the CLI and the HTTP server are clients of that API.</p>
+<ul>
+<li><strong>Load.</strong> The engine verifies the target, runs the planner, selects each function by name, loads its
+  kernels, allocates the activation arena, the KV pool of every KV group and the device-resident slot table once,
+  has Sluice stream the weights into device memory, resolves every launch of every bucket, and captures one HIP graph per
+  bucket of every function. Capture is bounded by a budget past which the remaining buckets stay eager by name, and
+  <code>--require-graphs</code> refuses the load naming the first bucket that is not captured. After load an iteration looks up its bucket and
+  replays: no kernel selection, shape inference or allocation (RI-RT-002, RI-GC-015).</li>
+<li><strong>Scheduler.</strong> A pure, deterministic library with no device and no threads, one token-level model for every phase:
+  a request is its token counters, so a prefill, a decode, a chunk, a recompute after a pause and a verify row of
+  speculation are the same thing counted differently. Decode tokens are claimed first, then the prefill of running
+  requests, then resumes and admissions, each prefill a block-aligned chunk of what the token budget leaves;
+  <code>max_prefill_tokens</code> caps the prompt tokens of one iteration without changing any captured shape. The policy is one of
+  <code>static_batch</code>, <code>guaranteed_no_evict</code> and <code>max_utilization</code>; a paused request is recomputed, or with the tier manager
+  swapped to a lower KV tier. The overlap scheduler plans iteration n+1 while n is on the device, so the inputs that depend on n's tokens never cross the host.</li>
+<li><strong>KV cache.</strong> One fixed pool per KV group, an O(1) LRU block pool with reference counts, and a prefix cache of
+  chain-hashed full blocks whose hits are token-verified. The tier manager (<code>tier/</code>) sits between the scheduler and the
+  pool: a tier table that records where each block's valid copies live, a spill-and-restore state machine that keeps a
+  block unreachable from any device table while it moves, a copy-engine trait with a fake and a simulated implementation,
+  and <code>TieredPool</code>. The engine attaches a host tier only on the CPU target today: the device copy path (#1070), the NVMe tier and the remote tiers are designed in
+  <code>docs/design/kv-tier-manager.md</code>, not built.</li>
+<li><strong>Parallel runs.</strong> <code>--tp N</code> and <code>--ep N</code> start one process per rank, each with its own artifact (<code>&lt;out&gt;.rank&lt;r&gt;</code>). The ranks run in
+  lockstep: for data-parallel attention every rank sends in one exchange what it wants to run next, and all derive the same
+  agreement from the same bytes, so no rank can disagree on an iteration; a rank with nothing to run executes the iteration on padding rows so
+  its collectives still happen. Tensor-parallel and expert-parallel plans exist for the DeepSeek-class MLA with MoE models
+  and the dense families; expert parallelism with data-parallel attention is the layout of the eight-GPU target,
+  and a flagged, count-driven expert exchange is designed, not built (<code>docs/collectives.md</code> section 14).</li>
+<li><strong>Two decode plans, one weight set.</strong> The build can write the weights twice over one checkpoint, the expert-parallel layout whole and a
+  tensor-parallel slice per rank (<code>--weight-layout resident</code>, weights named <code>&lt;weight&gt;@tp&lt;N&gt;</code>). The runtime switch between a
+  <code>decode.tp</code> and a <code>decode.dp</code> plan at a drain point (#1026, #1027) is designed and not built.</li>
+<li><strong>Speculative decoding.</strong> The MTP head lowers in the frontend (<code>lower_mtp</code>), the verify and advance-step generators exist, and
+  <code>runtime::spec</code> holds the exact rejection-sampling rule, the committed-length and rollback rules, the survival estimates and
+  <code>SpecController</code>, which picks the drafts per request by a marginal-cost rule. The engine does not drive the controller yet (#1043, #1047).</li>
+<li><strong>Sampling and the rest.</strong> The sampler is the Plan's one <code>sample</code> launch per iteration, its per-row parameters bound from the slot table;
+  guided decoding and beam search are libraries whose engine integration is still open (#854), and LoRA adapters, logprobs, the profiler and the statistics board live in the same crate.</li>
+</ul>
+<h2 id="the-communication-and-storage-layers">The communication and storage layers</h2>
+<p>Two crates hold contracts written before any device is driven. <code>rustinfer-net</code> (ADR-022, <code>docs/comm.md</code>) is the
+transport interface under the collectives and the expert exchange: one-sided <code>put</code>, <code>put_signal</code>, <code>get</code>, <code>signal</code>,
+<code>wait</code>, <code>fence</code>, <code>quiet</code> and atomics over a symmetric heap with stated ordering and completion rules. It holds three simulated backends, an
+IBGDA-style backend over a software NIC and the conformance suite a backend must pass; a real provider is refused by name
+(<code>unverified: no device</code>) until a device run has passed. <code>rustinfer-nic-ainic</code> and <code>rustinfer-nic-mlx5</code> are those providers' pure parts, encoders and decoders of
+queue entries tested against vectors assembled by hand from public layouts. <code>rustinfer-storage</code> (ADR-027, <code>docs/design/storage-transport.md</code>)
+is the storage backend contract with an <code>O_DIRECT</code> pool, an io_uring backend, a software NVMe controller and the NVMe command layer written from the specification,
+the KV cold store, and NVMe-oF over TCP with a software target; Sluice reads checkpoints through it when <code>RUSTINFER_STORAGE_IO=direct</code>.
+Multi-node execution, GPU-initiated RDMA, the remote KV tiers and prefill-to-decode KV handoff are designed (R6) and not built.</p>
+<h2 id="tooling">Tooling</h2>
+<p><code>rustinfer-xtask</code> holds the repository's own tools in Rust: the staged gate (S0 static checks, S1 the changed tests, S2 every affected crate, S3 the
+device tests) and its leak check, the parallel test runner, the performance board (own measurements only, with provenance), the pretuned-catalog archive and the
+fixture and model-verification generators. No product crate depends on it, and the rule that the repository has no Python outside the oracles is enforced there.</p>
+<h2 id="the-error-contract">The error contract</h2>
+<p>Every crate defines one error enum with <code>thiserror</code> and implements the
+<code>StructuredError</code> trait from <code>rustinfer-core::error</code>: <code>component()</code> returns
+the crate's name and <code>code()</code> one of eleven <code>ErrorCode</code> values whose <code>snake_case</code>
+string is the wire value. The entry point prints any failure as one line,</p>
+<div class="codehilite"><pre><span></span><code>error=&lt;code&gt; component=&lt;name&gt; detail="&lt;text&gt;" [status=&lt;path&gt;]
+</code></pre></div>
+
+<p>with the detail quoted and <code>"</code>, <code>\</code> and newlines escaped so the line stays
+one line and parses. The <code>status</code> field is appended only when an error carries a nested device or
+host status code (ADR-023): a 64-bit code whose category tree, with its table of stable names, severities and
+default recoveries, lives in <code>rustinfer-core::status</code>; the flat <code>code</code> is derived from it. The codes are <code>config</code>, <code>usage</code>, <code>not_found</code>, <code>io</code>,
+<code>invalid</code>, <code>unsupported</code>, <code>not_implemented</code>, <code>artifact</code>, <code>device</code>,
+<code>internal</code> and <code>incomplete</code> (the command did part of its work and wrote it); the enum is <code>#[non_exhaustive]</code> and the source says a class may be
+added but never renamed. The CLI's own enum wraps every component's enum and
+delegates component and code to it, so <code>inspect</code> on an existing file reports
+<code>component=artifact</code>, not <code>cli</code>. The generated list is on
+<a href="ref-error-codes.html">error codes</a>.</p>
+<p>What the lints forbid is as much a part of the contract: <code>unwrap_used</code>,
+<code>expect_used</code>, <code>panic</code>, <code>todo</code>, <code>unimplemented</code> and <code>dbg_macro</code> are denied
+workspace-wide, with <code>clippy.toml</code> allowing <code>unwrap</code> and <code>expect</code> in tests
+only. Every error path in production code is a typed value.</p>
+<h2 id="the-log-line">The log line</h2>
+<p><code>rustinfer-core::logging</code> installs one <code>tracing</code> subscriber with a custom
+event formatter. Every line is <code>key=value</code> text on stderr (RI-CLI-011):</p>
+<div class="codehilite"><pre><span></span><code>ts=&lt;ISO-8601, millisecond, Z&gt; level=&lt;level&gt; component=&lt;target&gt; [msg="&lt;quoted&gt;"] &lt;field&gt;=&lt;value&gt;...
+</code></pre></div>
+
+<p>The timestamp is produced without a date crate, by Howard Hinnant's
+<code>civil_from_days</code> in <code>logging.rs</code>. <code>configure(level)</code> is idempotent through a
+<code>OnceLock</code>, and the order at start is fixed by <code>main.rs</code>: parse arguments,
+read settings, configure logging, emit the version manifest, dispatch. The
+manifest (RI-CLI-010) is one <code>info</code> line per entry under <code>component=manifest</code>
+with <code>startup="version_manifest"</code>: the software, the <code>rustc</code> that built it,
+the host OS and architecture, and each direct dependency. Dependency versions
+are read from <code>Cargo.lock</code> by <code>build.rs</code> at compile time and baked in, so the
+list cannot drift from the lock file. stdout carries only results.</p>
+<p>Beside it is the multi-threaded logger of the runtime (<code>rustinfer-core::logger</code>, ADR-024),
+for the processes that serve: each thread owns a single-producer ring of fixed 64-byte records
+in one store per process, a memory-mapped ring file on a memory file system that survives a killed
+process and so is also the flight recorder (the mapping is <code>rustinfer-ringmap</code>'s). One flusher thread drains the
+rings to a GUID-named append-only history file and prints warnings and above to stderr; a full ring drops the newest
+record and says exactly how many. <code>rustinfer logs merge</code> reads the files later in timestamp order, and
+<code>logs prune</code> removes old ones. Every recording part is behind a <code>diag-*</code> Cargo feature, and a build without one contains none of its code.</p>
+<p>The observability document in the tree (<code>docs/observability.md</code>) records the tiers: structured logging, the metrics the server exports in the
+Prometheus text format, and the profiler; see <a href="runtime.html">runtime</a>.</p>
+<h2 id="settings-and-constants">Settings and constants</h2>
+<p>Two files under <code>rustinfer-core::config</code> divide configuration the way SWG-001
+§13.6 asks.</p>
+<p><strong><code>constants.rs</code></strong> is the single definition of every domain string and
+threshold: environment variable names, the default log level and cache
+directory name, the artifact magic <code>RIE\0</code>, extension, format version and
+weight alignment, the KV block size, memory fraction and block priority
+defaults, the two exit codes, and the three field names of the error line.
+The file's header says a literal that encodes a concept appears there and
+nowhere else. The generated table is on <a href="ref-constants.html">constants</a>.</p>
+<p><strong><code>settings.rs</code></strong> reads the environment once, at the process boundary, into a
+typed <code>Settings</code>: the log level and the cache directory, the Sluice staging size,
+copy streams and read threads, registered upload, the storage I/O mode (<code>buffered</code>
+or <code>direct</code>), the HIP library path, the reproducible-build epoch, the host-wait
+mode and the metadata path. <code>Settings::from_env</code> is the only reader of the environment in the workspace;
+<code>from_lookup</code> takes a closure so tests inject values. An invalid
+<code>RUSTINFER_LOG</code> is <code>SettingsError::InvalidLogLevel</code> and a host with neither
+<code>XDG_CACHE_HOME</code> nor <code>HOME</code> is <code>NoCacheDir</code>, both reported as <code>error=config
+component=core</code> before any work starts. Downstream code receives typed values
+and never a raw string.</p>
+<h2 id="rules-the-compiler-enforces">Rules the compiler enforces</h2>
+<p>ADR-001 maps every SWG-001 rule to Rust tooling; <code>CONTRIBUTING.md</code> lists each
+rule beside what enforces it. The ones enforced by the build rather than by
+review: <code>missing_docs</code>, <code>unsafe_code</code> and <code>unused_must_use</code> denied;
+<code>rust_2018_idioms</code> denied; clippy <code>pedantic</code> as warnings promoted to errors by
+<code>-D warnings</code> in CI; <code>print_stdout</code> and <code>print_stderr</code> denied, with one
+<code>#[allow]</code> on the entry point's error path; <code>missing_errors_doc</code> and
+<code>missing_panics_doc</code> denied. <code>unsafe</code> is allowed only in the <code>ffi</code> modules of the backends, the
+storage crate, the ring map and the CLI, and in the MLIR binding layer, each block with a <code>// SAFETY:</code> comment,
+and <code>scripts/ci/check_unsafe_budget.sh</code> fails CI if the count grows past
+<code>scripts/ci/unsafe_budget.txt</code>, which holds the count of occurrences in those places. The rest of the rules, and
+how to contribute, are on <a href="engineering-rules.html">engineering rules</a>.</p>
+    </article>
+  </main>
+  <nav class="toc" aria-label="On this page"><p class="nav-head">On this page</p><ul><li><a href="#three-representations">Three representations</a></li><li><a href="#the-model-ir-in-the-code">The Model IR in the code</a></li><li><a href="#the-crates-and-the-direction-of-dependencies">The crates and the direction of dependencies</a></li><li><a href="#targets-in-the-code">Targets in the code</a></li><li><a href="#the-runtime">The runtime</a></li><li><a href="#the-communication-and-storage-layers">The communication and storage layers</a></li><li><a href="#tooling">Tooling</a></li><li><a href="#the-error-contract">The error contract</a></li><li><a href="#the-log-line">The log line</a></li><li><a href="#settings-and-constants">Settings and constants</a></li><li><a href="#rules-the-compiler-enforces">Rules the compiler enforces</a></li></ul></nav>
+</div>
+<footer class="footpad">
+  <p>Read from the rustinfer tree at commit <code>3afa9f1b3 2026-12-12</code>, branch <code>detached</code> of <a href="https://github.com/itej89/rustinfer">github.com/itej89/rustinfer</a>. Every claim here was read from the source unless a page says otherwise. GPU results are the owner's hardware runs, cited by issue (<a href="https://github.com/itej89/rustinfer/issues/54">#54</a>); this site itself runs nothing.</p>
+</footer>
+<script>
+(function () {
+  // The architecture page: C4 levels as tabs, each with its own link, and
+  // the "show standards" switch, remembered per viewer.
+  var KEY = 'rustinfer-c4-standards';
+  var ALIAS = { 'level-system': 'c4-context', 'level-layers': 'c4-layers',
+                'level-components': 'c4-components', 'level-standards': 'c4-standards' };
+  function init(root) {
+    var c4 = (root || document).querySelector('.c4');
+    if (!c4 || c4.dataset.ready) return;
+    c4.dataset.ready = '1'; c4.classList.add('js');
+    var views = [].slice.call(c4.querySelectorAll('.c4-view'));
+    var tabs = [].slice.call(c4.querySelectorAll('.c4-tab'));
+    var toggle = c4.querySelector('.c4-stdtoggle');
+    function setStd(on, save) {
+      c4.classList.toggle('show-std', on);
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? 'Hide standards' : 'Show standards';
+      if (save) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStd(saved === 'on', false);
+    toggle.addEventListener('click', function () { setStd(!c4.classList.contains('show-std'), true); });
+    function show(v) {
+      views.forEach(function (x) { x.classList.toggle('on', x === v); });
+      tabs.forEach(function (t) { t.setAttribute('aria-current', t.dataset.view === v.id ? 'true' : 'false'); });
+      toggle.hidden = !v.hasAttribute('data-std');
+    }
+    function route(hash, scroll) {
+      var id = decodeURIComponent((hash || '').replace(/^#/, ''));
+      id = ALIAS[id] || id;
+      var el = id && document.getElementById(id);
+      var v = el && (el.classList.contains('c4-view') ? el : el.closest('.c4-view'));
+      if (!v || !c4.contains(v)) { if (!c4.querySelector('.c4-view.on')) show(views[0]); return false; }
+      show(v);
+      if (scroll) (el === v ? c4 : el).scrollIntoView({ block: 'start' });
+      return true;
+    }
+    c4.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!route(h, true)) return;
+      e.preventDefault();
+      try { history.replaceState(history.state, '', h); } catch (x) {}
+      var layer = a.dataset.layer;
+      if (layer) {
+        c4.querySelectorAll('.c4-comp[data-layer="' + layer + '"]').forEach(function (c) {
+          c.classList.add('hl'); setTimeout(function () { c.classList.remove('hl'); }, 2600);
+        });
+      }
+    });
+    window.addEventListener('hashchange', function () { if (document.body.contains(c4)) route(location.hash, true); });
+    if (!route(location.hash, !!location.hash)) show(views[0]);
+  }
+  window.rustinferC4 = init;
+  init(document);
+})();
+(function () {
+  var b = document.querySelector('.navtoggle');
+  var n = document.getElementById('sidenav');
+  if (!b || !n) return;
+  b.addEventListener('click', function () {
+    var open = n.classList.toggle('open');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function () {
+  // Keep the sidebar where the reader left it: every link loads a new page,
+  // and the sidebar scrolls on its own, so it would start at the top again.
+  var n = document.getElementById('sidenav');
+  if (!n) return;
+  var key = 'rustinfer-sidenav-scroll', saved = null;
+  try { saved = sessionStorage.getItem(key); } catch (e) {}
+  var here = n.querySelector('a.here');
+  if (saved !== null) {
+    n.scrollTop = +saved;
+  }
+  if (here) {
+    // Still make sure the current page's entry is visible.
+    var nr = n.getBoundingClientRect(), hr = here.getBoundingClientRect();
+    if (hr.top < nr.top || hr.bottom > nr.bottom) {
+      n.scrollTop += hr.top - nr.top - nr.height / 3;
+    }
+  }
+  var save = function () {
+    try { sessionStorage.setItem(key, String(n.scrollTop)); } catch (e) {}
+  };
+  n.addEventListener('click', save);
+  window.addEventListener('pagehide', save);
+
+  // Sidebar links swap the page body in place instead of reloading, so the
+  // sidebar itself never redraws. Any failure falls back to a normal load.
+  if (!window.fetch || !window.history || !history.pushState) return;
+  function swap(url, push) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var m = doc.getElementById('main'), cur = document.getElementById('main');
+      if (!m || !cur) throw new Error('no main');
+      cur.innerHTML = m.innerHTML;
+      var oldAside = document.querySelector('.shell > .toc');
+      var newAside = doc.querySelector('.shell > .toc');
+      if (oldAside) oldAside.remove();
+      if (newAside) document.querySelector('.shell').appendChild(document.importNode(newAside, true));
+      document.title = doc.title;
+      if (push) history.pushState({}, '', url);
+      var abs = new URL(url, location.href).href;
+      n.querySelectorAll('a.here').forEach(function (a) { a.classList.remove('here'); });
+      n.querySelectorAll('a').forEach(function (a) {
+        if (a.href === abs.split('#')[0]) {
+          a.classList.add('here');
+          for (var d = a.parentElement; d && d !== n; d = d.parentElement)
+            if (d.tagName === 'DETAILS') d.open = true;
+        }
+      });
+      // The architecture page's tabs in the swapped body are not wired yet.
+      if (window.rustinferC4) window.rustinferC4(document.getElementById('main'));
+      var hash = new URL(url, location.href).hash;
+      var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      n.classList.remove('open');
+    });
+  }
+  n.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    swap(a.href, true).catch(function () { location.href = a.href; });
+  });
+  window.addEventListener('popstate', function () {
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>
