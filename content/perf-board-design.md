@@ -105,6 +105,15 @@ never merged into the history (`perfdata.references`, `perfdata.bounds`):
   configuration on the datasheet device, every input in the file. The board
   labels it computed, not measured, and names the formula and the datasheet.
 
+The incumbent to beat is ATOM (owner decision, 2026-12-11): the target line is
+ATOM's 50 tok/s per user point of the paired series, and the latest run's points
+table carries a "vs ATOM" column (our output tok/s per GPU over ATOM's at the
+same concurrency, dtype and speculation matched); SGLang stays drawn as a
+second published series and is labelled so. The hardware bound stays the
+ceiling above both: the row's own cut dashed, the other cut (the TP8 floor
+beside an EP8-DP8 row, where every InferenceX MI355X point is TP8) dotted,
+both named in the legend.
+
 The provenance of both appears under the Pareto chart and in the Recipe tab.
 
 ## Rules the generators follow

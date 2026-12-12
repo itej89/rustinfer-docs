@@ -25,6 +25,7 @@ SCHEMA = "rustinfer-perf-history-v1"
 REFERENCE_SCHEMA = "rustinfer-perf-reference-v1"
 BOUND_SCHEMA = "rustinfer-perf-bound-v1"
 SPECULATION_METHODS = ("none", "mtp")
+INCUMBENT_FRAMEWORK = "atom"  # owner decision 2026-12-11: the incumbent to beat is ATOM; SGLang is a second published series
 SITE = pathlib.Path(__file__).resolve().parent
 KINDS = {"serve_sweep", "op", "step_profile", "accuracy", "host_load", "host_step", "host_kv", "host_router"}
 UNMEASURED = {"estimated", "model_derived", "predicted", "projected"}  # never a field of a measured record
@@ -332,6 +333,28 @@ def frontier(series):
     return sorted(pts, key=lambda p: p["tokens_per_s_per_user"])
 
 
+def config_cut(cfg):
+    """The bound's cut of a configuration: `ep-dp` (EP with DP attention) when ep > 1, else `tp`."""
+    return "ep-dp" if (cfg.get("parallelism") or {}).get("ep", 1) > 1 else "tp"
+
+
+def bound_cut(doc):
+    """The cut a bound document was computed for (`inputs.cut_kind`, else from its configuration)."""
+    return (doc.get("inputs") or {}).get("cut_kind") or config_cut(doc.get("config") or {})
+
+
+def incumbent_series(series_list, workload, dtype, method):
+    """The incumbent's series (INCUMBENT_FRAMEWORK) of the workload, dtype and speculation method, else None."""
+    return next((s for s in reference_series(series_list, workload, dtype, method)
+                 if s["source"]["framework"] == INCUMBENT_FRAMEWORK), None)
+
+
+def incumbent_point(series, concurrency):
+    """The incumbent's point at `concurrency` (the best output share when several), else None."""
+    pts = [p for p in series["points"] if p.get("concurrency") == concurrency and p.get("output_tokens_per_s_per_gpu")]
+    return max(pts, key=lambda p: p["output_tokens_per_s_per_gpu"]) if pts else None
+
+
 def bound_inputs(cfg):
     """What the bound formula reads from a configuration: GPUs, the EP cut and the weight and KV dtypes. Two configurations
     equal here (profiles, dispatch and speculation differ) share one bound."""
@@ -351,3 +374,17 @@ def bound_for(bounds_of_model, run):
             return doc
     same = [doc for cid, doc in sorted(docs.items()) if at_workload(doc) and bound_inputs(doc["config"]) == bound_inputs(run["config"])]
     return same[0] if same else None
+
+
+def other_cut_bound(bounds_of_model, run):
+    """The bound of the other cut for the run's GPUs, dtypes and workload (the TP8 floor beside an EP8-DP8 row), else None."""
+    cfg = run["config"]
+    q = cfg.get("quantization") or {}
+    own = (cfg.get("gpus"), weights_dtype(cfg), str(q.get("kv_cache", "")).split()[:1])
+    for cid, doc in sorted((bounds_of_model or {}).items()):
+        w = doc["inputs"]["workload"]
+        dq = doc["config"].get("quantization") or {}
+        theirs = (doc["config"].get("gpus"), weights_dtype(doc["config"]), str(dq.get("kv_cache", "")).split()[:1])
+        if (w["input_tokens"], w["output_tokens"]) == tuple(run["workload"]) and theirs == own and bound_cut(doc) != config_cut(cfg):
+            return doc
+    return None

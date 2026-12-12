@@ -65,13 +65,14 @@ def reference_lines(run, refs=(), bounds=None):
         elif s.get("target_note"):
             line += f'; no 50 tok/s per user point: {e(s["target_note"])}'
         items.append(f"<li>{line}.</li>")
-    doc = perfdata.bound_for(bounds, run)
-    if doc:
+    for doc, other in ((perfdata.bound_for(bounds, run), False), (perfdata.other_cut_bound(bounds, run), True)):
+        if not doc:
+            continue
         dev = doc["device"]
         concs = {p["concurrency"] for p in run["points"]}
         floors = ", ".join(f'C={p["concurrency"]}: {p["step_floor_ms"]:.2f} ms, {p["output_tokens_per_s_per_gpu"]:.0f} tok/s per GPU'
                            for p in doc["points"] if p["concurrency"] in concs)
-        items.append(f'<li><strong>{e(bound_name(doc))}</strong>: computed, not measured; HBM {dev["hbm_bandwidth_bytes_per_s"] / 1e12:g} TB/s, '
+        items.append(f'<li><strong>{e(bound_name(doc, other))}</strong>: {"the other cut, dotted on the charts; " if other else ""}computed, not measured; HBM {dev["hbm_bandwidth_bytes_per_s"] / 1e12:g} TB/s, '
                      f'dense FP8 {dev["fp8_dense_flops"] / 1e15:g} PFLOPS per GPU (<a href="{e(dev["source"]["url"])}">datasheet</a>); '
                      f'step floor at the row\'s concurrencies: {e(floors) or "none at these concurrencies"}; '
                      f'file <code>docs/perf/bounds/{e(doc["model"])}/{e(doc["config_id"])}.json</code> holds every input.</li>')
