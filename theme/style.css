@@ -1364,6 +1364,7 @@ a.stdchip:hover { background: color-mix(in srgb, var(--std-c) 24%, var(--surface
 .sb-target { stroke: var(--sb-target); stroke-width: 1; stroke-dasharray: 2 3; }
 .sb-target-label { fill: var(--sb-target); }
 .sb-dot-ref { stroke-width: 1; }
+.sb-line.sb-dotted { stroke-dasharray: 1.5 4; }
 .sb-prov { font-size: .8rem; color: var(--ink-3); margin: .25rem 0 0; padding-left: 1.1rem; }
 .sb-prov li { margin: .15rem 0; }
 .rc-refs li { margin: .2rem 0; }
